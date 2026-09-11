@@ -1,0 +1,29 @@
+# Статичний аналіз: половина помилок ловиться тут, ще до запуску.
+# Запуск: flutter analyze
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  errors:
+    # Незакрита підписка чи контролер — найчастіший витік памʼяті у Flutter.
+    close_sinks: error
+    cancel_subscriptions: error
+    # Заборонені частини мови, які тихо ламають продакшн.
+    avoid_print: error
+    unawaited_futures: error
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+
+linter:
+  rules:
+    # Ключі, які реально ловлять баги, а не просто чіпляються до стилю.
+    - always_declare_return_types
+    - avoid_dynamic_calls
+    - prefer_const_constructors
+    - prefer_const_declarations
+    - prefer_final_locals
+    - require_trailing_commas
+    - sort_child_properties_last
+    - unnecessary_await_in_return
+    - use_super_parameters

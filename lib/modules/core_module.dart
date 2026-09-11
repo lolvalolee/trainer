@@ -1,0 +1,28 @@
+import 'package:flutter_modular/flutter_modular.dart';
+
+import '../data/repositories/auth_repository.dart';
+import '../data/repositories/settings_repository.dart';
+import '../data/services/auth_api.dart';
+import 'core/auth_cubit.dart';
+import 'core/settings_cubit.dart';
+
+/// Єдине джерело правди для репозиторіїв і сервісів.
+///
+/// Вони оголошені в [exportedBinds], а не в `binds`: власні binds модуля
+/// приватні для його інжектора, і сусідній модуль, попросивши таку залежність,
+/// отримав би `BindNotFoundException`. Кожен модуль, якому потрібен спільний
+/// стан, імпортує цей — і всі отримують ті самі екземпляри.
+class CoreModule extends Module {
+  @override
+  void exportedBinds(i) {
+    i.addSingleton(AuthApi.new);
+    i.addSingleton(() => AuthRepository(api: i<AuthApi>()));
+    i.addSingleton(SettingsRepository.new);
+
+    // Загальний для застосунку кубіт. Lazy, а не eager: eager-binds будуються
+    // під час commit, ще до того як звʼязані інжектори підключені.
+    i.addLazySingleton(() => SettingsCubit(repository: i<SettingsRepository>()));
+    i.addLazySingleton(() => AuthCubit(repository: i<AuthRepository>()));
+  }
+}
+

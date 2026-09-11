@@ -1,0 +1,31 @@
+{
+  "common": {
+    "cancel": "Cancel",
+    "add": "Add",
+    "retry": "Try again"
+  },
+  "tasks": {
+    "title": "My tasks",
+    "empty": "Nothing here yet",
+    "emptyHint": "Tap “+” to add your first task",
+    "error": "Could not load",
+    "newTask": "New task",
+    "newTaskHint": "What needs doing?"
+  },
+  "detail": {
+    "title": "Task",
+    "done": "Done",
+    "pending": "Not done yet",
+    "complete": "Mark as done",
+    "reopen": "Reopen"
+  },
+  "settings": {
+    "title": "Settings",
+    "darkMode": "Dark theme",
+    "language": "LANGUAGE",
+    "lang": {
+      "uk": "Українська",
+      "en": "English"
+    }
+  }
+}

@@ -1,0 +1,52 @@
+import 'package:flutter_modular/flutter_modular.dart';
+
+import '../../data/repositories/settings_repository.dart';
+import '../core/auth_cubit.dart';
+import '../core_module.dart';
+import '../dashboard_module/dashboard_module.dart';
+import '../dashboard_module/dashboard_routes_config.dart';
+import '../login_module/login_module.dart';
+import '../login_module/login_routes_config.dart';
+import '../settings_module/settings_module.dart';
+import '../settings_module/settings_routes_config.dart';
+import 'cubits/splash/splash_cubit.dart';
+import 'screens/splash/splash_screen.dart';
+
+/// Корінь. Нічого спільного не володіє — це робота [CoreModule] — і лише
+/// каже, який модуль відповідає за який префікс шляху.
+class AppModule extends Module {
+  @override
+  List<Module> get imports => [CoreModule()];
+
+  @override
+  void binds(i) {
+    i.addLazySingleton(
+      () => SplashCubit(
+        settings: i<SettingsRepository>(),
+        auth: i<AuthCubit>(),
+      ),
+    );
+  }
+
+  @override
+  void routes(r) {
+    r.child('/', child: (_) => const SplashScreen());
+    r.module(
+      LoginRoutesConfig.moduleRoute,
+      module: LoginModule(),
+      transition: TransitionType.rightToLeft,
+    );
+    r.module(
+      DashboardRoutesConfig.moduleRoute,
+      module: DashboardModule(),
+      transition: TransitionType.fadeIn,
+    );
+    r.module(
+      SettingsRoutesConfig.moduleRoute,
+      module: SettingsModule(),
+      transition: TransitionType.rightToLeft,
+    );
+  }
+}
+
+
