@@ -1,0 +1,49 @@
+import 'package:flutter_modular/flutter_modular.dart';
+
+import '../../data/repositories/auth_repository.dart';
+import '../../data/repositories/training_repository.dart';
+import '../../data/services/training_api.dart';
+import '../core_module.dart';
+import 'cubits/training/training_cubit.dart';
+import 'cubits/training/training_detail_cubit.dart';
+import 'screens/training_detail/training_detail_screen.dart';
+import 'training_routes_config.dart';
+
+/// Фіча «тренування».
+///
+/// Оголошує api, репозиторій і кубіти. Кубіт списку живе тут і використовується
+/// іншими екранами (dashboard), а кубіт деталей обслуговує власний екран
+/// [TrainingDetailScreen].
+class TrainingModule extends Module {
+  @override
+  List<Module> get imports => [CoreModule()];
+
+  @override
+  void binds(i) {
+    i.addLazySingleton(TrainingApi.new);
+    i.addLazySingleton(
+      () => TrainingRepository(
+        api: i<TrainingApi>(),
+        auth: i<AuthRepository>(),
+      ),
+    );
+    i.addLazySingleton(
+      () => TrainingCubit(repository: i<TrainingRepository>()),
+    );
+    i.addLazySingleton(
+      () => TrainingDetailCubit(repository: i<TrainingRepository>()),
+    );
+  }
+
+  @override
+  void routes(r) {
+    r.child(
+      TrainingDetailRoute.scheme,
+      child: (context) => TrainingDetailScreen(
+        trainingId: Modular.args.data as int,
+      ),
+    );
+  }
+}
+
+

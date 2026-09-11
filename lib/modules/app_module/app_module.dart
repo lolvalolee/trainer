@@ -5,6 +5,8 @@ import '../core/auth_cubit.dart';
 import '../core_module.dart';
 import '../dashboard_module/dashboard_module.dart';
 import '../dashboard_module/dashboard_routes_config.dart';
+import '../exercises_module/exercises_module.dart';
+import '../exercises_module/exercises_routes_config.dart';
 import '../login_module/login_module.dart';
 import '../login_module/login_routes_config.dart';
 import '../settings_module/settings_module.dart';
@@ -42,11 +44,15 @@ class AppModule extends Module {
       transition: TransitionType.fadeIn,
     );
     r.module(
+      ExercisesRoutesConfig.moduleRoute,
+      module: ExercisesModule(),
+      transition: TransitionType.rightToLeft,
+    );
+    r.module(
       SettingsRoutesConfig.moduleRoute,
       module: SettingsModule(),
       transition: TransitionType.rightToLeft,
     );
   }
 }
-
 

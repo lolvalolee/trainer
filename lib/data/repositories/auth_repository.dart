@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../domain/models/auth_session.dart';
+import '../../domain/models/user.dart';
 import '../services/auth_api.dart';
 
 /// Єдине місце, яке знає, як вхід робиться і де лежать токени.
@@ -28,6 +29,9 @@ class AuthRepository {
 
   Stream<AuthSession> get changes => _controller.stream;
 
+  /// Базова адреса сервера — щоб назовні можна було зібрати повний URL медіа.
+  String get baseUrl => _api.baseUrl;
+
   /// Читає збережені токени з диска. Викликається під час старту.
   Future<void> load() async {
     final prefs = _prefs ??= await SharedPreferences.getInstance();
@@ -52,6 +56,18 @@ class AuthRepository {
     await prefs.setString(_kRefresh, session.refresh ?? '');
 
     _publish(session);
+  }
+
+  /// Завантажує профіль поточного користувача за збереженим `access`.
+  ///
+  /// Кидає [StateError], якщо входу немає (немає токена), і [AuthApiException],
+  /// якщо сервер відмовив, — кубіт розрізняє ці випадки.
+  Future<User> loadProfile() async {
+    final token = _current.access;
+    if (token == null || token.isEmpty) {
+      throw StateError('Немає токена доступу — спершу потрібен вхід');
+  }
+    return _api.fetchProfile(accessToken: token);
   }
 
   /// Виходить і затирає токени з диска.

@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../../domain/models/auth_session.dart';
+import '../../domain/models/user.dart';
 
 /// Тонка обгортка над HTTP-клієнтом для авторизації.
 ///
@@ -17,9 +18,14 @@ class AuthApi {
   static const String defaultBaseUrl = 'http://127.0.0.1:8000';
 
   static const String _signInPath = '/api/auth-token/signin/';
+  static const String _profilePath = '/api/profile/';
 
   final Dio _dio;
   final String _baseUrl;
+
+  /// Базова адреса сервера. Потрібна назовні, щоб збирати повні URL медіа
+  /// (сервер віддає `image` відносним шляхом).
+  String get baseUrl => _baseUrl;
 
   /// Обмінює email і пароль на пару токенів.
   ///
@@ -45,6 +51,29 @@ class AuthApi {
       }
 
       return AuthSession(access: access, refresh: refresh);
+    } on DioException catch (e) {
+      throw AuthApiException(_messageFor(e));
+    }
+  }
+
+  /// Завантажує профіль користувача за `access`-токеном.
+  ///
+  /// Бекенд очікує заголовок `Authorization: Bearer <access>` і повертає
+  /// обʼєкт профілю. Кидає [AuthApiException] при будь-якій невдачі.
+  Future<User> fetchProfile({required String accessToken}) async {
+    try {
+      final response = await _dio.get<Map<String, dynamic>>(
+        '$_baseUrl$_profilePath',
+        options: Options(
+          headers: {'Authorization': 'Bearer $accessToken'},
+        ),
+      );
+      final data = response.data;
+      if (data == null) {
+        throw const AuthApiException('Порожня відповідь профілю');
+      }
+
+      return User.fromJson(data);
     } on DioException catch (e) {
       throw AuthApiException(_messageFor(e));
     }
@@ -82,3 +111,4 @@ class AuthApiException implements Exception {
   @override
   String toString() => 'AuthApiException: $message';
 }
+
