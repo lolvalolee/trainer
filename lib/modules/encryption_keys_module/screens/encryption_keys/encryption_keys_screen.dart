@@ -5,6 +5,7 @@ import 'package:flutter_modular/flutter_modular.dart';
 
 import '../../../../domain/models/encryption_key.dart';
 import '../../../../resources/constants.dart';
+import '../../../../utils/cryptojs_aes.dart';
 import '../../../../widgets/app_core/app_message.dart';
 import '../../../../widgets/app_core/app_page.dart';
 import '../../cubits/encryption_keys_cubit.dart';
@@ -34,6 +35,20 @@ class _EncryptionKeysScreenState extends State<EncryptionKeysScreen> {
     await Modular.to.pushNamed(EncryptionKeyFormRoute().path());
     // Форма могла додати ключ — перечитуємо список, щоб він був актуальний.
     if (mounted) _cubit.load();
+  }
+
+  /// Просить ввести ключ і пробує розшифрувати ним `check_phrase`.
+  ///
+  /// Діалог закривається лише на успіху. Якщо ключ не підійшов (або фрази
+  /// немає) — лишаємо вікно відкритим і показуємо помилку прямо в ньому.
+  Future<void> _decryptKey(EncryptionKey key) async {
+    final phrase = key.checkPhrase;
+    if (phrase == null || phrase.isEmpty) return;
+
+    await showDialog<void>(
+      context: context,
+      builder: (context) => _DecryptDialog(cipherText: phrase),
+    );
   }
 
   Future<void> _confirmDelete(EncryptionKey key) async {
@@ -96,18 +111,24 @@ class _EncryptionKeysScreenState extends State<EncryptionKeysScreen> {
                 : _KeysList(
                     keys: keys,
                     onDelete: _confirmDelete,
+                    onDecrypt: _decryptKey,
                   ),
           },
         ),
       );
 }
 
-/// Список ключів: рядок з назвою та кнопкою видалення.
+/// Список ключів: рядок з назвою та кнопками розшифрування й видалення.
 class _KeysList extends StatelessWidget {
-  const _KeysList({required this.keys, required this.onDelete});
+  const _KeysList({
+    required this.keys,
+    required this.onDelete,
+    required this.onDecrypt,
+  });
 
   final List<EncryptionKey> keys;
   final ValueChanged<EncryptionKey> onDelete;
+  final ValueChanged<EncryptionKey> onDecrypt;
 
   @override
   Widget build(BuildContext context) {
@@ -148,6 +169,11 @@ class _KeysList extends StatelessWidget {
                 ),
               ),
               IconButton(
+                icon: const Icon(Icons.lock_open),
+                tooltip: 'encryptionKeys.decrypt'.tr(),
+                onPressed: () => onDecrypt(key),
+              ),
+              IconButton(
                 icon: const Icon(Icons.delete_outline),
                 tooltip: 'common.delete'.tr(),
                 color: theme.colorScheme.error,
@@ -159,6 +185,66 @@ class _KeysList extends StatelessWidget {
       },
     );
   }
+}
+
+/// Модальне вікно розшифрування: просить ключ і пробує ним розшифрувати фразу.
+///
+/// Закривається лише тоді, коли розшифрування вдалося. Інакше показує помилку
+/// й лишається відкритим, щоб можна було спробувати інший ключ.
+class _DecryptDialog extends StatefulWidget {
+  const _DecryptDialog({required this.cipherText});
+
+  /// Зашифрована `check_phrase`.
+  final String cipherText;
+
+  @override
+  State<_DecryptDialog> createState() => _DecryptDialogState();
+}
+
+class _DecryptDialogState extends State<_DecryptDialog> {
+  final _key = TextEditingController();
+  bool _wrongKey = false;
+
+  @override
+  void dispose() {
+    _key.dispose();
+    super.dispose();
+  }
+
+  void _tryDecrypt() {
+    try {
+      CryptoJsAes.decrypt(widget.cipherText, _key.text);
+      // Вдалося — закриваємо вікно.
+      Navigator.of(context).pop();
+    } catch (_) {
+      // Невірний ключ або пошкоджений рядок — лишаємо вікно, показуємо помилку.
+      setState(() => _wrongKey = true);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        title: Text('encryptionKeys.decryptTitle'.tr()),
+        content: TextField(
+          controller: _key,
+          autofocus: true,
+          onSubmitted: (_) => _tryDecrypt(),
+          decoration: InputDecoration(
+            labelText: 'encryptionKeys.key'.tr(),
+            errorText: _wrongKey ? 'encryptionKeys.decryptFailed'.tr() : null,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text('common.cancel'.tr()),
+          ),
+          FilledButton(
+            onPressed: _tryDecrypt,
+            child: Text('common.ok'.tr()),
+          ),
+        ],
+      );
 }
 
 

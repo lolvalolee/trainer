@@ -1,6 +1,7 @@
 {
   "common": {
     "cancel": "Cancel",
+    "ok": "OK",
     "done": "Done",
     "skip": "Skip",
     "add": "Add",
@@ -46,6 +47,9 @@
     "name": "Name",
     "checkPhrase": "Check phrase",
     "key": "Key",
+    "decrypt": "Decrypt",
+    "decryptTitle": "Decryption",
+    "decryptFailed": "Could not decrypt with this key",
     "deleteTitle": "Delete key?",
     "deleteQuestion": "Key \"{}\" will be deleted. This cannot be undone."
   },
