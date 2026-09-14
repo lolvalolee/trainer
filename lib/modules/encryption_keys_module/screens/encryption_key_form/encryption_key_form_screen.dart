@@ -1,0 +1,105 @@
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_modular/flutter_modular.dart';
+
+import '../../../../utils/cryptojs_aes.dart';
+import '../../../../widgets/app_core/app_button.dart';
+import '../../../../widgets/app_core/app_page.dart';
+import '../../cubits/encryption_keys_cubit.dart';
+
+/// Екран створення ключа шифрування.
+///
+/// Поля: назва й перевірочна фраза (їх приймає сервер) та ключ — він
+/// використовується лише для шифрування фрази й на сервер не надсилається.
+class EncryptionKeyFormScreen extends StatefulWidget {
+  const EncryptionKeyFormScreen({super.key});
+
+  @override
+  State<EncryptionKeyFormScreen> createState() =>
+      _EncryptionKeyFormScreenState();
+}
+
+class _EncryptionKeyFormScreenState extends State<EncryptionKeyFormScreen> {
+  final EncryptionKeysCubit _cubit = Modular.get<EncryptionKeysCubit>();
+
+  final _name = TextEditingController();
+  final _checkPhrase = TextEditingController();
+  final _key = TextEditingController();
+
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _checkPhrase.dispose();
+    _key.dispose();
+    super.dispose();
+  }
+
+  /// Зберігає ключ: перевірочну фразу шифрує введеним ключем (як
+  /// `CryptoJS.AES.encrypt`) і відправляє зашифрований рядок на сервер.
+  Future<void> _submit() async {
+    if (_busy) return;
+    final name = _name.text.trim();
+    if (name.isEmpty) return;
+
+    final phrase = _checkPhrase.text;
+    final key = _key.text;
+    final encryptedPhrase =
+        phrase.isEmpty ? null : CryptoJsAes.encrypt(phrase, key);
+
+    setState(() => _busy = true);
+    final ok = await _cubit.add(name: name, checkPhrase: encryptedPhrase);
+    if (!mounted) return;
+    setState(() => _busy = false);
+
+    if (ok) {
+      Modular.to.pop();
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('common.unknownError'.tr())),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => AppPage(
+        title: 'encryptionKeys.createTitle'.tr(),
+        child: ListView(
+          padding: const EdgeInsets.symmetric(vertical: 24),
+          children: [
+            TextField(
+              controller: _name,
+              autofocus: true,
+              decoration: InputDecoration(
+                labelText: 'encryptionKeys.name'.tr(),
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _checkPhrase,
+              decoration: InputDecoration(
+                labelText: 'encryptionKeys.checkPhrase'.tr(),
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _key,
+              maxLines: 5,
+              minLines: 3,
+              decoration: InputDecoration(
+                labelText: 'encryptionKeys.key'.tr(),
+                alignLabelWithHint: true,
+              ),
+            ),
+            const SizedBox(height: 32),
+            AppButton(
+              label: 'common.add'.tr(),
+              busy: _busy,
+              onPressed: _submit,
+            ),
+          ],
+        ),
+      );
+}
+

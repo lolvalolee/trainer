@@ -5,6 +5,8 @@ import '../core/auth_cubit.dart';
 import '../core_module.dart';
 import '../dashboard_module/dashboard_module.dart';
 import '../dashboard_module/dashboard_routes_config.dart';
+import '../encryption_keys_module/encryption_keys_module.dart';
+import '../encryption_keys_module/encryption_keys_routes_config.dart';
 import '../exercises_module/exercises_module.dart';
 import '../exercises_module/exercises_routes_config.dart';
 import '../login_module/login_module.dart';
@@ -58,6 +60,11 @@ class AppModule extends Module {
     r.module(
       SettingsRoutesConfig.moduleRoute,
       module: SettingsModule(),
+      transition: TransitionType.rightToLeft,
+    );
+    r.module(
+      EncryptionKeysRoutesConfig.moduleRoute,
+      module: EncryptionKeysModule(),
       transition: TransitionType.rightToLeft,
     );
   }

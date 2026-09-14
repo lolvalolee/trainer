@@ -1,0 +1,31 @@
+part of 'encryption_keys_cubit.dart';
+
+/// `sealed` — компілятор простежить, щоб `switch` обробив усі стани.
+sealed class EncryptionKeysState extends Equatable {
+  const EncryptionKeysState();
+
+  @override
+  List<Object?> get props => const [];
+}
+
+class EncryptionKeysLoading extends EncryptionKeysState {
+  const EncryptionKeysLoading();
+}
+
+class EncryptionKeysReady extends EncryptionKeysState {
+  const EncryptionKeysReady(this.keys);
+
+  final List<EncryptionKey> keys;
+
+  @override
+  List<Object?> get props => [keys];
+}
+
+class EncryptionKeysFailed extends EncryptionKeysState {
+  const EncryptionKeysFailed(this.message);
+
+  final String message;
+
+  @override
+  List<Object?> get props => [message];
+}

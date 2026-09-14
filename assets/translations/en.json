@@ -4,6 +4,7 @@
     "done": "Done",
     "skip": "Skip",
     "add": "Add",
+    "delete": "Delete",
     "retry": "Try again",
     "noName": "Unnamed",
     "user": "User",
@@ -37,6 +38,16 @@
     "allDone": "All exercises completed",
     "timeUpTitle": "Time is up",
     "timeUpQuestion": "Exercise completed?"
+  },
+  "encryptionKeys": {
+    "title": "Encryption keys",
+    "empty": "No keys yet",
+    "createTitle": "New key",
+    "name": "Name",
+    "checkPhrase": "Check phrase",
+    "key": "Key",
+    "deleteTitle": "Delete key?",
+    "deleteQuestion": "Key \"{}\" will be deleted. This cannot be undone."
   },
   "settings": {
     "title": "Settings",

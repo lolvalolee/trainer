@@ -29,6 +29,11 @@ dependencies:
   shared_preferences: ^2.3.2
   dio: ^5.11.1
 
+  # Шифрування check_phrase сумісно з CryptoJS.AES.encrypt(phrase, key):
+  # AES-256-CBC + EVP_BytesToKey(MD5) у форматі OpenSSL «Salted__».
+  crypto: ^3.0.6
+  pointycastle: ^3.9.1
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

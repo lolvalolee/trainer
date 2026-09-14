@@ -50,6 +50,8 @@ class _LoginScreenState extends State<LoginScreen> with NavigateMixin {
 
     return AppPage(
       title: 'login.title'.tr(),
+      // На вході акаунт ще не залогінений — меню з виходом тут недоречне.
+      showAccountMenu: false,
       child: BlocBuilder<AuthCubit, AuthState>(
         bloc: _cubit,
         builder: (context, state) => ListView(

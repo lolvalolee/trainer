@@ -65,15 +65,6 @@ class _DashboardScreenState extends State<DashboardScreen> with NavigateMixin {
                 label: 'dashboard.exercises'.tr(),
                 onPressed: () => navigatePush(ExercisesListRoute()),
               ),
-              const SizedBox(height: 12),
-              AppButton(
-                label: 'dashboard.signOut'.tr(),
-                onPressed: () async {
-                    await _auth.signOut();
-                  // Після виходу заставка знову покаже екран входу.
-                  Modular.to.navigate('/');
-                },
-              ),
             ],
           );
         },
