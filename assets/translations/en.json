@@ -1,23 +1,42 @@
 {
   "common": {
     "cancel": "Cancel",
-    "add": "Add",
-    "retry": "Try again"
-  },
-  "tasks": {
-    "title": "My tasks",
-    "empty": "Nothing here yet",
-    "emptyHint": "Tap “+” to add your first task",
-    "error": "Could not load",
-    "newTask": "New task",
-    "newTaskHint": "What needs doing?"
-  },
-  "detail": {
-    "title": "Task",
     "done": "Done",
-    "pending": "Not done yet",
-    "complete": "Mark as done",
-    "reopen": "Reopen"
+    "skip": "Skip",
+    "add": "Add",
+    "retry": "Try again",
+    "noName": "Unnamed",
+    "user": "User",
+    "unknownError": "Something went wrong"
+  },
+  "login": {
+    "title": "Login",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "trainings": "Trainings",
+    "noTrainings": "No trainings",
+    "exercises": "Exercises",
+    "signOut": "Sign out",
+    "profileError": "No profile data",
+    "timezone": "Timezone",
+    "language": "Language",
+    "telegram": "Telegram",
+    "todoTrainingName": "Create name"
+  },
+  "exercises": {
+    "title": "Exercises",
+    "empty": "No exercises yet"
+  },
+  "training": {
+    "title": "Training",
+    "empty": "This training has no exercises",
+    "allDone": "All exercises completed",
+    "timeUpTitle": "Time is up",
+    "timeUpQuestion": "Exercise completed?"
   },
   "settings": {
     "title": "Settings",
@@ -25,7 +44,8 @@
     "language": "LANGUAGE",
     "lang": {
       "uk": "Українська",
-      "en": "English"
+      "en": "English",
+      "ru": "Русский"
     }
   }
 }

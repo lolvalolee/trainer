@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_modular/flutter_modular.dart';
@@ -29,7 +30,7 @@ class _ExercisesScreenState extends State<ExercisesScreen> {
 
   @override
   Widget build(BuildContext context) => AppPage(
-        title: 'Вправи',
+        title: 'exercises.title'.tr(),
         child: BlocBuilder<ExercisesCubit, ExercisesState>(
           bloc: _cubit,
           builder: (context, state) => switch (state) {
@@ -52,6 +53,10 @@ class _ExercisesList extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
+    if (exercises.isEmpty) {
+      return Center(child: Text('exercises.empty'.tr()));
+    }
+
     return ListView.separated(
       padding: const EdgeInsets.symmetric(vertical: 16),
       itemCount: exercises.length,
@@ -66,7 +71,9 @@ class _ExercisesList extends StatelessWidget {
             borderRadius: BorderRadius.circular(cardRadius),
           ),
           child: Text(
-            exercise.name.text.isEmpty ? 'Без назви' : exercise.name.text,
+            exercise.name.text.isEmpty
+                ? 'common.noName'.tr()
+                : exercise.name.text,
             style: theme.textTheme.bodyMedium,
           ),
         );
@@ -74,3 +81,4 @@ class _ExercisesList extends StatelessWidget {
     );
   }
 }
+

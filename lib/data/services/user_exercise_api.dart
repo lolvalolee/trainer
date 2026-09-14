@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../../domain/models/user_exercise.dart';
+import '../../utils/json.dart';
 import 'auth_api.dart';
 
 /// Обгортка над `GET /api/user-exercise/`.
@@ -34,9 +35,7 @@ class UserExerciseApi {
         ),
       );
 
-      final results = response.data?['results'] as List<dynamic>? ?? [];
-      return results
-          .whereType<Map<String, dynamic>>()
+      return asMapList(response.data?['results'])
           .map(UserExercise.fromJson)
           .toList();
     } on DioException catch (e) {

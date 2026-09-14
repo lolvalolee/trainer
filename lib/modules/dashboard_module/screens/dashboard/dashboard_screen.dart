@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_modular/flutter_modular.dart';
@@ -37,7 +38,7 @@ class _DashboardScreenState extends State<DashboardScreen> with NavigateMixin {
 
   @override
   Widget build(BuildContext context) => AppPage(
-      title: 'Dashboard',
+      title: 'dashboard.title'.tr(),
       child: BlocBuilder<AuthCubit, AuthState>(
           bloc: _auth,
         builder: (context, state) {
@@ -47,7 +48,7 @@ class _DashboardScreenState extends State<DashboardScreen> with NavigateMixin {
             return Center(
               child: state.busy
                   ? const CircularProgressIndicator()
-                  : Text(state.error ?? 'Немає даних профілю'),
+                  : Text(state.error ?? 'dashboard.profileError'.tr()),
             );
           }
 
@@ -56,17 +57,17 @@ class _DashboardScreenState extends State<DashboardScreen> with NavigateMixin {
             children: [
                 _ProfileHeader(name: user.displayName, nickname: user.telegramNickname),
                 const SizedBox(height: 24),
-                const _SectionTitle('Тренування'),
+                _SectionTitle('dashboard.trainings'.tr()),
                 const SizedBox(height: 12),
                 const _TrainingsList(),
               const SizedBox(height: 32),
               AppButton(
-                label: 'Вправи',
+                label: 'dashboard.exercises'.tr(),
                 onPressed: () => navigatePush(ExercisesListRoute()),
               ),
               const SizedBox(height: 12),
               AppButton(
-                label: 'Вийти',
+                label: 'dashboard.signOut'.tr(),
                 onPressed: () async {
                     await _auth.signOut();
                   // Після виходу заставка знову покаже екран входу.
@@ -92,7 +93,10 @@ class _ProfileHeader extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-        Text(name, style: theme.textTheme.headlineLarge),
+        Text(
+          name.isEmpty ? 'common.user'.tr() : name,
+          style: theme.textTheme.headlineLarge,
+        ),
         if (nickname != null) ...[
           const SizedBox(height: 8),
           Text('@$nickname', style: theme.textTheme.labelSmall),
@@ -129,7 +133,7 @@ class _TrainingsList extends StatelessWidget {
             ),
           TrainingFailed(:final message) => Text(message),
           TrainingReady(:final trainings) => trainings.isEmpty
-              ? const Text('Немає тренувань')
+              ? Text('dashboard.noTrainings'.tr())
               : Column(
                   children: [
                     for (final training in trainings)
@@ -149,6 +153,13 @@ class _TrainingCard extends StatelessWidget {
 
   final Training training;
 
+  /// Текст заголовка. Локалізація живе тут, а не в моделі: модель не має
+  /// доступу до `context`, тому повертає лише «сирі» дані, а переклад робить UI.
+  String get _title {
+    if (training.hasEventTitle) return training.event!.title.text;
+    return 'dashboard.todoTrainingName'.tr();
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -157,14 +168,14 @@ class _TrainingCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(cardRadius),
       child: InkWell(
         borderRadius: BorderRadius.circular(cardRadius),
-        onTap: () => Modular.to
-            .pushNamed(TrainingDetailRoute(training.id).path(), arguments: training.id),
+        onTap: () =>
+            Modular.to.pushNamed(TrainingDetailRoute(training.id).path()),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Row(
             children: [
               Expanded(
-                child: Text(training.title, style: theme.textTheme.bodyMedium),
+                child: Text(_title, style: theme.textTheme.bodyMedium),
               ),
               Icon(Icons.chevron_right, color: theme.colorScheme.outline),
             ],
@@ -174,4 +185,6 @@ class _TrainingCard extends StatelessWidget {
     );
   }
 }
+
+
 

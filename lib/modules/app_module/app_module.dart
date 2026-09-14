@@ -11,6 +11,8 @@ import '../login_module/login_module.dart';
 import '../login_module/login_routes_config.dart';
 import '../settings_module/settings_module.dart';
 import '../settings_module/settings_routes_config.dart';
+import '../training_module/training_module.dart';
+import '../training_module/training_routes_config.dart';
 import 'cubits/splash/splash_cubit.dart';
 import 'screens/splash/splash_screen.dart';
 
@@ -49,10 +51,16 @@ class AppModule extends Module {
       transition: TransitionType.rightToLeft,
     );
     r.module(
+      TrainingRoutesConfig.moduleRoute,
+      module: TrainingModule(),
+      transition: TransitionType.rightToLeft,
+    );
+    r.module(
       SettingsRoutesConfig.moduleRoute,
       module: SettingsModule(),
       transition: TransitionType.rightToLeft,
     );
   }
 }
+
 

@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_modular/flutter_modular.dart';
@@ -48,7 +49,7 @@ class _LoginScreenState extends State<LoginScreen> with NavigateMixin {
     final theme = Theme.of(context);
 
     return AppPage(
-      title: 'Login',
+      title: 'login.title'.tr(),
       child: BlocBuilder<AuthCubit, AuthState>(
         bloc: _cubit,
         builder: (context, state) => ListView(
@@ -58,7 +59,7 @@ class _LoginScreenState extends State<LoginScreen> with NavigateMixin {
               controller: _email,
               keyboardType: TextInputType.emailAddress,
               autofillHints: const [AutofillHints.email],
-              decoration: const InputDecoration(labelText: 'Email'),
+              decoration: InputDecoration(labelText: 'login.email'.tr()),
             ),
             const SizedBox(height: 16),
             TextField(
@@ -66,7 +67,7 @@ class _LoginScreenState extends State<LoginScreen> with NavigateMixin {
               obscureText: true,
               autofillHints: const [AutofillHints.password],
               onSubmitted: (_) => _submit(),
-              decoration: const InputDecoration(labelText: 'Password'),
+              decoration: InputDecoration(labelText: 'login.password'.tr()),
             ),
             if (state.error != null) ...[
               const SizedBox(height: 16),
@@ -78,7 +79,7 @@ class _LoginScreenState extends State<LoginScreen> with NavigateMixin {
             ],
             const SizedBox(height: 24),
             AppButton(
-              label: 'Sign in',
+              label: 'login.submit'.tr(),
               busy: state.busy,
               onPressed: _submit,
             ),
@@ -88,3 +89,4 @@ class _LoginScreenState extends State<LoginScreen> with NavigateMixin {
     );
   }
 }
+

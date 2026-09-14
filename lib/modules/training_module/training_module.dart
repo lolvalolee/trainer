@@ -40,7 +40,7 @@ class TrainingModule extends Module {
     r.child(
       TrainingDetailRoute.scheme,
       child: (context) => TrainingDetailScreen(
-        trainingId: Modular.args.data as int,
+        trainingId: int.parse(Modular.args.params['id'] as String),
       ),
     );
   }

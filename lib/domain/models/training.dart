@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import '../../utils/json.dart';
 import 'localized_value.dart';
 import 'user_exercise.dart';
 
@@ -24,17 +25,15 @@ class Training extends Equatable {
 
   factory Training.fromJson(Map<String, dynamic> json) => Training(
         id: (json['id'] as num).toInt(),
-        exercises: (json['user_training_exercises'] as List<dynamic>? ?? [])
-            .whereType<Map<String, dynamic>>()
+        exercises: asMapList(json['user_training_exercises'])
             .map(TrainingExercise.fromJson)
             .toList(),
-        event: json['event'] is Map<String, dynamic>
-            ? TrainingEvent.fromJson(json['event'] as Map<String, dynamic>)
-            : null,
+        event: switch (asMap(json['event'])) {
+          final e? => TrainingEvent.fromJson(e),
+          _ => null,
+        },
         status: json['status'] as String? ?? '',
-        extraData: json['extra_data'] is Map<String, dynamic>
-            ? json['extra_data'] as Map<String, dynamic>
-            : null,
+        extraData: asMap(json['extra_data']),
       );
 
   final int id;
@@ -71,18 +70,22 @@ class TrainingExercise extends Equatable {
     this.position = 0,
     this.countDone = 0,
     this.done = false,
+    this.extraData,
   });
 
   factory TrainingExercise.fromJson(Map<String, dynamic> json) =>
       TrainingExercise(
         id: (json['id'] as num?)?.toInt() ?? 0,
         exercise: UserExercise.fromJson(
-          json['user_exercise'] as Map<String, dynamic>? ?? const {},
+          asMap(json['user_exercise']) ?? const {},
         ),
         count: (json['count'] as num?)?.toInt() ?? 0,
         position: (json['position'] as num?)?.toInt() ?? 0,
         countDone: (json['count_done'] as num?)?.toInt() ?? 0,
         done: json['done'] as bool? ?? false,
+        // Через [asMap]: на web мапа приходить як ImmutableMap і пряма
+        // перевірка типу хибно дає `false`.
+        extraData: asMap(json['extra_data']),
       );
 
   final int id;
@@ -92,8 +95,28 @@ class TrainingExercise extends Equatable {
   final int countDone;
   final bool done;
 
+  /// Довільні дані призначення. Сервер може віддати `null` або обʼєкт —
+  /// саме сюди дописується `skipped`, коли вправу пропускають.
+  final Map<String, dynamic>? extraData;
+
+  /// `extra_data` з доданим `skipped = 'on'`, не затираючи наявні ключі.
+  Map<String, dynamic> get extraDataWithSkipped => {
+        ...?extraData,
+        'skipped': 'on',
+      };
+
+  /// Чи позначена вправа пропущеною. Дивимось саме на наявність непорожнього
+  /// `extra_data.skipped`: сервер може писати `'on'`, `true` тощо.
+  bool get isSkipped {
+    final value = extraData?['skipped'];
+    if (value == null) return false;
+    if (value is String) return value.trim().isNotEmpty;
+    return true;
+  }
+
   @override
-  List<Object?> get props => [id, exercise, count, position, countDone, done];
+  List<Object?> get props =>
+      [id, exercise, count, position, countDone, done, extraData];
 }
 
 /// Подія, привʼязана до тренування. `title` — обʼєкт `{value, keys}` (може бути

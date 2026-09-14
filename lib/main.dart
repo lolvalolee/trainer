@@ -9,6 +9,7 @@ const String _translationsPath = 'assets/translations';
 
 const Locale ukrainian = Locale('uk');
 const Locale english = Locale('en');
+const Locale russian = Locale('ru');
 
 /// Точка входу. Тут — і тільки тут — живе все, що треба підняти до першого
 /// кадру. Логіки застосунку немає: вона починається з `AppModule`.
@@ -23,7 +24,7 @@ Future<void> main() async {
     ModularApp(
       module: AppModule(),
       child: EasyLocalization(
-        supportedLocales: const [ukrainian, english],
+        supportedLocales: const [ukrainian, english, russian],
         fallbackLocale: english,
         // Підстановка по ключу: рядок, доданий в en.json і ще не перекладений,
         // покаже англійський текст, а не сирий ключ.

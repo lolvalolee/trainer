@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import '../../utils/json.dart';
 import 'localized_value.dart';
 
 /// Вправа користувача з `GET /api/user-exercise/`.
@@ -18,7 +19,9 @@ class UserExercise extends Equatable {
   factory UserExercise.fromJson(Map<String, dynamic> json) => UserExercise(
         id: (json['id'] as num?)?.toInt() ?? 0,
         name: LocalizedValue.fromJson(json['name']),
-        extraData: json['extra_data'] as Map<String, dynamic>?,
+        // Через [asMap]: на web мапа приходить як ImmutableMap і пряме
+        // приведення `as Map<String, dynamic>?` падає.
+        extraData: asMap(json['extra_data']),
       );
 
   final int id;

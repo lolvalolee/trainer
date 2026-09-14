@@ -39,8 +39,9 @@ void main() {
     // заставка встигає доініціалізуватися й піти на екран входу (токена немає).
     await tester.pumpAndSettle(const Duration(seconds: 2));
 
-    expect(find.text('Login'), findsOneWidget);
-    expect(find.text('Sign in'), findsOneWidget);
+    // startLocale — uk, тож перевіряємо українські рядки з uk.json.
+    expect(find.text('Вхід'), findsOneWidget);
+    expect(find.text('Увійти'), findsOneWidget);
   });
 }
 

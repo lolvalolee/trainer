@@ -32,5 +32,31 @@ class TrainingRepository {
     }
     return _api.fetchTraining(accessToken: token, id: id);
   }
+
+  /// Позначає вправу виконаною: `done = true`, `count_done = count`.
+  Future<void> markExerciseDone(TrainingExercise exercise) {
+    final token = _auth.current.access;
+    if (token == null || token.isEmpty) {
+      throw StateError('Немає токена доступу — спершу потрібен вхід');
+    }
+    return _api.markExerciseDone(
+      accessToken: token,
+      exerciseId: exercise.id,
+      count: exercise.count,
+    );
+  }
+
+  /// Позначає вправу пропущеною: у `extra_data` дописує `skipped = 'on'`.
+  Future<void> markExerciseSkipped(TrainingExercise exercise) {
+    final token = _auth.current.access;
+    if (token == null || token.isEmpty) {
+      throw StateError('Немає токена доступу — спершу потрібен вхід');
+    }
+    return _api.markExerciseSkipped(
+      accessToken: token,
+      exerciseId: exercise.id,
+      extraData: exercise.extraDataWithSkipped,
+    );
+  }
 }
 

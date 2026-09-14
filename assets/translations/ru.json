@@ -1,0 +1,51 @@
+{
+  "common": {
+    "cancel": "Отмена",
+    "done": "Сделано",
+    "skip": "Пропустить",
+    "add": "Добавить",
+    "retry": "Попробовать ещё раз",
+    "noName": "Без названия",
+    "user": "Пользователь",
+    "unknownError": "Что-то пошло не так"
+  },
+  "login": {
+    "title": "Вход",
+    "email": "Email",
+    "password": "Пароль",
+    "submit": "Войти"
+  },
+  "dashboard": {
+    "title": "Главная",
+    "trainings": "Тренировки",
+    "noTrainings": "Нет тренировок",
+    "exercises": "Упражнения",
+    "signOut": "Выйти",
+    "profileError": "Нет данных профиля",
+    "timezone": "Часовой пояс",
+    "language": "Язык",
+    "telegram": "Telegram",
+    "todoTrainingName": "Создать название"
+  },
+  "exercises": {
+    "title": "Упражнения",
+    "empty": "Пока нет упражнений"
+  },
+  "training": {
+    "title": "Тренировка",
+    "empty": "В этой тренировке нет упражнений",
+    "allDone": "Все упражнения выполнены",
+    "timeUpTitle": "Время вышло",
+    "timeUpQuestion": "Упражнение выполнено?"
+  },
+  "settings": {
+    "title": "Настройки",
+    "darkMode": "Тёмная тема",
+    "language": "ЯЗЫК",
+    "lang": {
+      "uk": "Українська",
+      "en": "English",
+      "ru": "Русский"
+    }
+  }
+}

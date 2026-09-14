@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../../domain/models/training.dart';
+import '../../utils/json.dart';
 import 'auth_api.dart';
 
 /// Обгортка над `GET /api/user-training/`.
@@ -13,6 +14,7 @@ class TrainingApi {
         _baseUrl = baseUrl ?? AuthApi.defaultBaseUrl;
 
   static const String _path = '/api/user-training/';
+  static const String _exercisePath = '/api/user-training-exercise/';
 
   final Dio _dio;
   final String _baseUrl;
@@ -30,9 +32,7 @@ class TrainingApi {
         ),
       );
 
-      final results = response.data?['results'] as List<dynamic>? ?? [];
-      return results
-          .whereType<Map<String, dynamic>>()
+      return asMapList(response.data?['results'])
           .map(Training.fromJson)
           .toList();
     } on DioException catch (e) {
@@ -60,6 +60,52 @@ class TrainingApi {
         throw const AuthApiException('Порожня відповідь тренування');
       }
       return Training.fromJson(data);
+    } on DioException catch (e) {
+      throw AuthApiException(_messageFor(e));
+    }
+  }
+
+  /// Позначає призначення вправи виконаним.
+  ///
+  /// `PATCH /api/user-training-exercise/{id}/` з `done: true` і
+  /// `count_done`, рівним плану `count`. Слеш у кінці обовʼязковий.
+  /// Відповідь не розбираємо: UI все одно перезавантажить тренування.
+  Future<void> markExerciseDone({
+    required String accessToken,
+    required int exerciseId,
+    required int count,
+  }) async {
+    try {
+      await _dio.patch<Map<String, dynamic>>(
+        '$_baseUrl$_exercisePath$exerciseId/',
+        data: {'done': true, 'count_done': count},
+        options: Options(
+          headers: {'Authorization': 'Bearer $accessToken'},
+        ),
+      );
+    } on DioException catch (e) {
+      throw AuthApiException(_messageFor(e));
+    }
+  }
+
+  /// Позначає призначення вправи пропущеним.
+  ///
+  /// `PATCH /api/user-training-exercise/{id}/` з `extra_data`, де до наявних
+  /// ключів додано `skipped: 'on'`. Наявні дані не затираються — інакше кожен
+  /// пропуск стирав би все, що сервер зберіг раніше.
+  Future<void> markExerciseSkipped({
+    required String accessToken,
+    required int exerciseId,
+    required Map<String, dynamic> extraData,
+  }) async {
+    try {
+      await _dio.patch<Map<String, dynamic>>(
+        '$_baseUrl$_exercisePath$exerciseId/',
+        data: {'extra_data': extraData},
+        options: Options(
+          headers: {'Authorization': 'Bearer $accessToken'},
+        ),
+      );
     } on DioException catch (e) {
       throw AuthApiException(_messageFor(e));
     }

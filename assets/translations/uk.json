@@ -1,23 +1,42 @@
 {
   "common": {
     "cancel": "Скасувати",
+    "done": "Зроблено",
+    "skip": "Пропустити",
     "add": "Додати",
-    "retry": "Спробувати ще раз"
+    "retry": "Спробувати ще раз",
+    "noName": "Без назви",
+    "user": "Користувач",
+    "unknownError": "Щось пішло не так"
   },
-  "tasks": {
-    "title": "Мої справи",
-    "empty": "Поки що порожньо",
-    "emptyHint": "Натисни «+», щоб додати першу справу",
-    "error": "Не вдалося завантажити",
-    "newTask": "Нова справа",
-    "newTaskHint": "Що треба зробити?"
+  "login": {
+    "title": "Вхід",
+    "email": "Email",
+    "password": "Пароль",
+    "submit": "Увійти"
   },
-  "detail": {
-    "title": "Справа",
-    "done": "Виконано",
-    "pending": "Ще не зроблено",
-    "complete": "Позначити виконаною",
-    "reopen": "Повернути в роботу"
+  "dashboard": {
+    "title": "Головна",
+    "trainings": "Тренування",
+    "noTrainings": "Немає тренувань",
+    "exercises": "Вправи",
+    "signOut": "Вийти",
+    "profileError": "Немає даних профілю",
+    "timezone": "Часовий пояс",
+    "language": "Мова",
+    "telegram": "Telegram",
+    "todoTrainingName": "Створити назву"
+  },
+  "exercises": {
+    "title": "Вправи",
+    "empty": "Поки що немає вправ"
+  },
+  "training": {
+    "title": "Тренування",
+    "empty": "У цьому тренуванні немає вправ",
+    "allDone": "Усі вправи виконано",
+    "timeUpTitle": "Час вийшов",
+    "timeUpQuestion": "Вправу виконано?"
   },
   "settings": {
     "title": "Налаштування",
@@ -25,7 +44,8 @@
     "language": "МОВА",
     "lang": {
       "uk": "Українська",
-      "en": "English"
+      "en": "English",
+      "ru": "Русский"
     }
   }
 }

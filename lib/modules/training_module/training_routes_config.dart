@@ -6,18 +6,23 @@ class TrainingRoutesConfig {
   static const String moduleRoute = '/trainingModule/';
 }
 
-/// Екран деталей тренування. Передає `int` id як аргумент переходу.
+/// Екран деталей тренування. Id передається як параметр шляху (`:id`).
+///
+/// Саме шлях, а не `arguments`: Modular очікує в `arguments` мапу, тож число
+/// туди не доїжджає. Параметр у шляху завжди приходить рядком — його й
+/// розбираємо в роутері.
 class TrainingDetailRoute extends RouteDestination {
   TrainingDetailRoute(this.trainingId);
 
   final int trainingId;
 
-  static const String scheme = '${TrainingRoutesConfig.route}detail';
+  /// Шаблон для реєстрації маршруту (без префікса модуля).
+  static const String scheme = '${TrainingRoutesConfig.route}detail/:id';
 
   @override
-  String path() => '${TrainingRoutesConfig.moduleRoute}detail';
+  String path() => '${TrainingRoutesConfig.moduleRoute}detail/$trainingId';
 
   @override
-  Object? args() => trainingId;
+  Object? args() => null;
 }
 

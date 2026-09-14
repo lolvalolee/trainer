@@ -39,14 +39,12 @@ class User extends Equatable {
   final String? language;
   final String? image;
 
-  /// Імʼя для показу. Якщо імені немає — підставляємо нік із телеграма, щоб в
-  /// інтерфейсі ніколи не було пустого рядка.
+  /// Імʼя для показу. Якщо імені й ніка немає — порожній рядок: підставити
+  /// локалізовану заглушку має UI, а не модель (у моделі немає `context`).
   String get displayName {
     final full = '${firstName ?? ''} ${lastName ?? ''}'.trim();
     if (full.isNotEmpty) return full;
-    final nick = telegramNickname?.trim() ?? '';
-    if (nick.isNotEmpty) return nick;
-    return 'Користувач';
+    return telegramNickname?.trim() ?? '';
   }
 
   @override
@@ -61,4 +59,5 @@ class User extends Equatable {
         image,
       ];
 }
+
 

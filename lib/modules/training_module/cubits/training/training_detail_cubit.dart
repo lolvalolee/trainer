@@ -20,6 +20,44 @@ class TrainingDetailCubit extends Cubit<TrainingDetailState> {
 
   Future<void> load(int id) async {
     emit(const TrainingDetailLoading());
+    await _reload(id);
+  }
+
+  /// Позначає вправу виконаною на сервері й перечитує тренування.
+  ///
+  /// Після `done` список змінюється (вправа стає виконаною), тож беремо свіжі
+  /// дані замість ручного оновлення полів — джерело правди лишається сервер.
+  /// Повертає `false`, якщо PATCH не вдався: стан не чіпаємо, щоб екран міг
+  /// показати повідомлення й лишити користувача на тій самій вправі.
+  Future<bool> markDone(int trainingId, TrainingExercise exercise) async {
+    try {
+      await _repository.markExerciseDone(exercise);
+      if (isClosed) return true;
+      await _reload(trainingId);
+      return true;
+    } on AuthApiException {
+      return false;
+    } on StateError {
+      return false;
+    }
+  }
+
+  /// Пропускає вправу: пише `skipped = 'on'` у `extra_data` і перечитує
+  /// тренування. `done` при цьому не змінюється.
+  Future<bool> markSkipped(int trainingId, TrainingExercise exercise) async {
+    try {
+      await _repository.markExerciseSkipped(exercise);
+      if (isClosed) return true;
+      await _reload(trainingId);
+      return true;
+    } on AuthApiException {
+      return false;
+    } on StateError {
+      return false;
+    }
+  }
+
+  Future<void> _reload(int id) async {
     try {
       final training = await _repository.fetchTraining(id);
       if (isClosed) return;
