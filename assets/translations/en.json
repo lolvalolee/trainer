@@ -5,6 +5,8 @@
     "done": "Done",
     "skip": "Skip",
     "add": "Add",
+    "edit": "Edit",
+    "save": "Save",
     "delete": "Delete",
     "retry": "Try again",
     "noName": "Unnamed",
@@ -27,18 +29,30 @@
     "timezone": "Timezone",
     "language": "Language",
     "telegram": "Telegram",
-    "todoTrainingName": "Create name"
+    "todoTrainingName": "Create name",
+    "addTraining": "Add training"
   },
   "exercises": {
     "title": "Exercises",
-    "empty": "No exercises yet"
+    "empty": "No exercises yet",
+    "name": "Name",
+    "keys": "Keys",
+    "createTitle": "New exercise",
+    "editTitle": "Edit exercise",
+    "deleteTitle": "Delete exercise?",
+    "deleteQuestion": "Exercise \"{}\" will be deleted. This cannot be undone.",
+    "tabBasic": "Basic",
+    "tabExtra": "Extra data",
+    "selectForm": "Select form",
+    "selectFormHint": "No form selected"
   },
   "training": {
     "title": "Training",
     "empty": "This training has no exercises",
     "allDone": "All exercises completed",
     "timeUpTitle": "Time is up",
-    "timeUpQuestion": "Exercise completed?"
+    "timeUpQuestion": "Exercise completed?",
+    "createTitle": "New training"
   },
   "encryptionKeys": {
     "title": "Encryption keys",
@@ -62,5 +76,24 @@
       "en": "English",
       "ru": "Русский"
     }
+  },
+  "extraData": {
+    "title": "Extra data",
+    "name": "Name",
+    "type": "Type",
+    "value": "Value",
+    "pick": "Pick…"
+  },
+  "customForms": {
+    "title": "Custom forms",
+    "createTitle": "New form",
+    "name": "Name",
+    "items": "Form fields",
+    "itemName": "Field name",
+    "itemLabel": "Label",
+    "itemType": "Type",
+    "empty": "No forms yet",
+    "deleteTitle": "Delete form",
+    "deleteQuestion": "Delete \"{}\"?"
   }
 }

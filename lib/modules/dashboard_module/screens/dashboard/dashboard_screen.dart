@@ -9,6 +9,8 @@ import '../../../../utils/navigate_mixin.dart';
 import '../../../../widgets/app_core/app_button.dart';
 import '../../../../widgets/app_core/app_page.dart';
 import '../../../core/auth_cubit.dart';
+import '../../../custom_form_module/cubits/custom_forms/custom_forms_cubit.dart';
+import '../../../encryption_keys_module/cubits/encryption_keys_cubit.dart';
 import '../../../exercises_module/exercises_routes_config.dart';
 import '../../../training_module/cubits/training/training_cubit.dart';
 import '../../../training_module/training_routes_config.dart';
@@ -27,6 +29,8 @@ class DashboardScreen extends StatefulWidget {
 class _DashboardScreenState extends State<DashboardScreen> with NavigateMixin {
   final AuthCubit _auth = Modular.get<AuthCubit>();
   final TrainingCubit _trainings = Modular.get<TrainingCubit>();
+  final EncryptionKeysCubit _keys = Modular.get<EncryptionKeysCubit>();
+  final CustomFormsCubit _customForms = Modular.get<CustomFormsCubit>();
 
   @override
   void initState() {
@@ -34,6 +38,10 @@ class _DashboardScreenState extends State<DashboardScreen> with NavigateMixin {
     // Профіль уже міг бути завантажений після входу — тоді не дублюємо запит.
     if (_auth.state.user == null) _auth.loadProfile();
     _trainings.load();
+    // Ключі потрібні іконці в панелі на всіх екранах — вантажимо одразу.
+    _keys.load();
+    // Произвольные форми теж потрібні одразу після входу.
+    _customForms.load();
   }
 
   @override
@@ -58,6 +66,11 @@ class _DashboardScreenState extends State<DashboardScreen> with NavigateMixin {
                 _ProfileHeader(name: user.displayName, nickname: user.telegramNickname),
                 const SizedBox(height: 24),
                 _SectionTitle('dashboard.trainings'.tr()),
+                const SizedBox(height: 12),
+                AppButton(
+                  label: 'dashboard.addTraining'.tr(),
+                  onPressed: () => navigatePush(TrainingCreateRoute()),
+                ),
                 const SizedBox(height: 12),
                 const _TrainingsList(),
               const SizedBox(height: 32),

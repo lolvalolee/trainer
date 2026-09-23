@@ -1,10 +1,12 @@
 import 'package:equatable/equatable.dart';
 
+import '../../utils/cryptojs_aes.dart';
+
 /// Текст із бекенду, який приходить обʼєктом `{ "value": "...", "keys": ... }`.
 ///
-/// Якщо присутній ключ `keys` — значення **зашифроване**, і алгоритму
-/// розшифровки в застосунку поки немає, тож віддаємо заглушку. Якщо `keys`
-/// немає — `value` звичайний текст. `value` завжди рядок (навіть base64).
+/// Якщо присутній ключ `keys` — значення **зашифроване** послойно паролями цих
+/// ключів (у порядку з `keys`). Якщо `keys` немає — `value` звичайний текст.
+/// `value` завжди рядок (навіть base64).
 ///
 /// Правило однакове для будь-якого такого поля (`name`, `event.title` тощо),
 /// тому воно живе в одному місці, а не дублюється в кожній моделі.
@@ -29,7 +31,37 @@ class LocalizedValue extends Equatable {
   /// Зашифроване, якщо сервер надіслав `keys`.
   bool get isEncrypted => keys != null && keys!.isNotEmpty;
 
-  /// Текст для показу. Зашифроване поки що не розшифровуємо.
+  /// Намагається розшифрувати `value`, беручи паролі через [passwordFor].
+  ///
+  /// `value` зашифровано послойно в порядку `keys`: спершу ключем `keys[0]`,
+  /// потім `keys[1]` і т.д. Тому розшифровуємо **у зворотному порядку**.
+  ///
+  /// Якщо для якогось ключа пароля немає ([passwordFor] повернув `null`) або
+  /// розшифрувати не вдалося — повертаємо заглушку «not decrypted». Якщо
+  /// ключів немає — значення вже відкрите.
+  String deciphered(String? Function(String name) passwordFor) {
+    if (!isEncrypted) return value;
+
+    // Паролі для всіх ключів; будь-який відсутній — не розшифровуємо.
+    final passwords = <String>[];
+    for (final name in keys!) {
+      final password = passwordFor(name);
+      if (password == null || password.isEmpty) return 'not decrypted';
+      passwords.add(password);
+    }
+
+    var result = value;
+    for (final password in passwords.reversed) {
+      try {
+        result = CryptoJsAes.decrypt(result, password);
+      } catch (_) {
+        return 'not decrypted';
+      }
+    }
+    return result;
+  }
+
+  /// Текст для показу без розшифровки. Зашифроване дає заглушку.
   String get text => isEncrypted ? 'not decrypted' : value;
 
   @override

@@ -6,6 +6,7 @@ abstract final class AppColors {
   static const Color primary = Color(0xFF4C5FD5);
   static const Color primaryDark = Color(0xFF8A97F0);
   static const Color danger = Color(0xFFE05260);
+  static const Color success = Color(0xFF2E9E5B);
 
   static const Color lightBackground = Color(0xFFF6F7FB);
   static const Color lightSurface = Color(0xFFFFFFFF);

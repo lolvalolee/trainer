@@ -5,6 +5,8 @@
     "done": "Сделано",
     "skip": "Пропустить",
     "add": "Добавить",
+    "edit": "Редактировать",
+    "save": "Сохранить",
     "delete": "Удалить",
     "retry": "Попробовать ещё раз",
     "noName": "Без названия",
@@ -27,18 +29,30 @@
     "timezone": "Часовой пояс",
     "language": "Язык",
     "telegram": "Telegram",
-    "todoTrainingName": "Создать название"
+    "todoTrainingName": "Создать название",
+    "addTraining": "Добавить тренировку"
   },
   "exercises": {
     "title": "Упражнения",
-    "empty": "Пока нет упражнений"
+    "empty": "Пока нет упражнений",
+    "name": "Название",
+    "keys": "Ключи",
+    "createTitle": "Новое упражнение",
+    "editTitle": "Редактировать упражнение",
+    "deleteTitle": "Удалить упражнение?",
+    "deleteQuestion": "Упражнение «{}» будет удалено. Это действие нельзя отменить.",
+    "tabBasic": "Основное",
+    "tabExtra": "Доп. данные",
+    "selectForm": "Выбрать форму",
+    "selectFormHint": "Форма не выбрана"
   },
   "training": {
     "title": "Тренировка",
     "empty": "В этой тренировке нет упражнений",
     "allDone": "Все упражнения выполнены",
     "timeUpTitle": "Время вышло",
-    "timeUpQuestion": "Упражнение выполнено?"
+    "timeUpQuestion": "Упражнение выполнено?",
+    "createTitle": "Новая тренировка"
   },
   "encryptionKeys": {
     "title": "Ключи шифрования",
@@ -62,5 +76,24 @@
       "en": "English",
       "ru": "Русский"
     }
+  },
+  "extraData": {
+    "title": "Доп. данные",
+    "name": "Название",
+    "type": "Тип",
+    "value": "Значение",
+    "pick": "Выберите…"
+  },
+  "customForms": {
+    "title": "Произвольные формы",
+    "createTitle": "Новая форма",
+    "name": "Название",
+    "items": "Поля формы",
+    "itemName": "Имя поля",
+    "itemLabel": "Подпись",
+    "itemType": "Тип",
+    "empty": "Пока нет форм",
+    "deleteTitle": "Удалить форму",
+    "deleteQuestion": "Удалить «{}»?"
   }
 }

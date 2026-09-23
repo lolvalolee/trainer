@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
+import '../../../../data/repositories/key_vault_repository.dart';
 import '../../../../utils/cryptojs_aes.dart';
 import '../../../../widgets/app_core/app_button.dart';
 import '../../../../widgets/app_core/app_page.dart';
@@ -21,6 +22,7 @@ class EncryptionKeyFormScreen extends StatefulWidget {
 
 class _EncryptionKeyFormScreenState extends State<EncryptionKeyFormScreen> {
   final EncryptionKeysCubit _cubit = Modular.get<EncryptionKeysCubit>();
+  final KeyVaultRepository _keyVault = Modular.get<KeyVaultRepository>();
 
   final _name = TextEditingController();
   final _checkPhrase = TextEditingController();
@@ -38,6 +40,9 @@ class _EncryptionKeyFormScreenState extends State<EncryptionKeyFormScreen> {
 
   /// Зберігає ключ: перевірочну фразу шифрує введеним ключем (як
   /// `CryptoJS.AES.encrypt`) і відправляє зашифрований рядок на сервер.
+  ///
+  /// Введений ключ-пароль запам'ятовуємо у сховищі за назвою — щоб надалі
+  /// шифрувати й розшифровувати ним без повторного вводу.
   Future<void> _submit() async {
     if (_busy) return;
     final name = _name.text.trim();
@@ -50,6 +55,9 @@ class _EncryptionKeyFormScreenState extends State<EncryptionKeyFormScreen> {
 
     setState(() => _busy = true);
     final ok = await _cubit.add(name: name, checkPhrase: encryptedPhrase);
+    if (ok && key.isNotEmpty) {
+      await _keyVault.save(name, key);
+    }
     if (!mounted) return;
     setState(() => _busy = false);
 

@@ -30,4 +30,25 @@ class TrainingCubit extends Cubit<TrainingState> {
       if (!isClosed) emit(TrainingFailed(e.message));
     }
   }
+
+  /// Створює тренування і перечитує список. Повертає `true` при успіху.
+  Future<bool> add({
+    required List<Map<String, dynamic>> exercises,
+    required Map<String, dynamic>? event,
+  }) async {
+    try {
+      await _repository.createTraining(
+        exercises: exercises,
+        event: event,
+      );
+    } on AuthApiException catch (e) {
+      if (!isClosed) emit(TrainingFailed(e.message));
+      return false;
+    } on StateError catch (e) {
+      if (!isClosed) emit(TrainingFailed(e.message));
+      return false;
+    }
+    await load();
+    return true;
+  }
 }

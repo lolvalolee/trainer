@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_modular/flutter_modular.dart';
+import 'package:timezone/data/latest.dart' as tz;
 
 import 'app.dart';
 import 'modules/app_module/app_module.dart';
@@ -17,6 +18,9 @@ Future<void> main() async {
   // Обовʼязково перед будь-яким await у main: інакше плагіни (сховище,
   // локалізація) звертаються до платформи, поки канал ще не готовий.
   WidgetsFlutterBinding.ensureInitialized();
+  // База таймзон для пакета `timezone`: потрібна, щоб рахувати офсет зони
+  // профілю (з урахуванням переходів на літній час).
+  tz.initializeTimeZones();
   await EasyLocalization.ensureInitialized();
 
   runApp(

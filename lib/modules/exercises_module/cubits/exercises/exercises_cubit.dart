@@ -12,8 +12,9 @@ part 'exercises_state.dart';
 /// Не зберігає нічого зайвого: лише тягне список із репозиторію й перекладає
 /// результат у стан. Ту саму схему потім повторять інші списки.
 class ExercisesCubit extends Cubit<ExercisesState> {
-  ExercisesCubit({required UserExerciseRepository repository})
-      : _repository = repository,
+  ExercisesCubit({
+    required UserExerciseRepository repository,
+  })  : _repository = repository,
         super(const ExercisesLoading());
 
   final UserExerciseRepository _repository;
@@ -30,4 +31,64 @@ class ExercisesCubit extends Cubit<ExercisesState> {
       if (!isClosed) emit(ExercisesFailed(e.message));
     }
   }
+
+  /// Створює вправу і перечитує список. Повертає `true` при успіху.
+  ///
+  /// [value] — назва (за потреби вже зашифрована), [keys] — назви вибраних
+  /// ключів (порожній список, якщо ключів не вибрано).
+  Future<bool> add({
+    required String value,
+    required List<String> keys,
+    required Map<String, dynamic> extraData,
+  }) {
+    return _mutate(
+      () => _repository.createExercise(
+        value: value,
+        keys: keys,
+        extraData: extraData,
+      ),
+    );
+  }
+
+  /// Перейменовує вправу і перечитує список.
+  Future<bool> update({
+    required int id,
+    required String value,
+    required List<String> keys,
+    required Map<String, dynamic> extraData,
+  }) {
+    return _mutate(
+      () => _repository.updateExercise(
+        id: id,
+        value: value,
+        keys: keys,
+        extraData: extraData,
+      ),
+    );
+  }
+
+  /// Видаляє вправу і перечитує список.
+  Future<bool> remove(int id) {
+    return _mutate(() => _repository.deleteExercise(id: id));
+  }
+
+  /// Спільна обгортка для змінних операцій.
+  ///
+  /// Ловить будь-яку помилку — мережеву ([AuthApiException]) чи відсутність
+  /// токена ([StateError]) — щоб назовні завжди повертався `false`, а не
+  /// вилітало необроблене виключення (інакше екран «мовчки» нічого не робить).
+  Future<bool> _mutate(Future<void> Function() action) async {
+    try {
+      await action();
+    } on AuthApiException catch (e) {
+      if (!isClosed) emit(ExercisesFailed(e.message));
+      return false;
+    } on StateError catch (e) {
+      if (!isClosed) emit(ExercisesFailed(e.message));
+      return false;
+    }
+    await load();
+    return true;
+  }
 }
+

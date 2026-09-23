@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../resources/constants.dart';
 import 'account_menu.dart';
+import 'app_drawer.dart';
 
 /// Однакова «рамка» для кожного екрана: `Scaffold`, заголовок, відступи,
 /// безпечна зона.
@@ -18,6 +19,7 @@ class AppPage extends StatelessWidget {
     required this.title,
     required this.child,
     this.actions,
+    this.bottom,
     this.floatingActionButton,
     this.showAccountMenu = true,
   });
@@ -25,6 +27,9 @@ class AppPage extends StatelessWidget {
   final String title;
   final Widget child;
   final List<Widget>? actions;
+
+  /// Вміст під заголовком у самій панелі — зазвичай `TabBar`.
+  final PreferredSizeWidget? bottom;
   final Widget? floatingActionButton;
   final bool showAccountMenu;
 
@@ -34,7 +39,11 @@ class AppPage extends StatelessWidget {
           title: Text(title),
           actions: actions ??
               (showAccountMenu ? const [AccountMenu()] : null),
+          bottom: bottom,
         ),
+        // Бокове меню — лише на екранах після входу (той самий прапорець, що
+        // й меню акаунта): на вході воно не потрібне.
+        drawer: showAccountMenu ? const AppDrawer() : null,
         floatingActionButton: floatingActionButton,
         body: SafeArea(
           top: false,

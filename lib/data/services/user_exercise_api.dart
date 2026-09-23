@@ -43,6 +43,81 @@ class UserExerciseApi {
     }
   }
 
+  /// Створює вправу (`POST /api/user-exercise/`).
+  ///
+  /// `name` — обʼєкт `{ "value": ..., "keys": [...] }`, як і віддає в GET:
+  /// `value` — текст назви (за потреби вже зашифрований), `keys` — назви
+  /// ключів шифрування. `extra_data` — довільний словник `{ name: value }`.
+  Future<UserExercise> createExercise({
+    required String accessToken,
+    required String value,
+    required List<String> keys,
+    required Map<String, dynamic> extraData,
+  }) async {
+    try {
+      final response = await _dio.post<Map<String, dynamic>>(
+        '$_baseUrl$_path',
+        data: {
+          'name': {'value': value, 'keys': keys},
+          'extra_data': extraData,
+        },
+        options: Options(
+          headers: {'Authorization': 'Bearer $accessToken'},
+        ),
+      );
+      final data = response.data;
+      if (data == null) {
+        throw const AuthApiException('Порожня відповідь сервера');
+      }
+      return UserExercise.fromJson(data);
+    } on DioException catch (e) {
+      throw AuthApiException(_messageFor(e));
+    }
+  }
+
+  /// Оновлює вправу (`PUT /api/user-exercise/{id}/`).
+  ///
+  /// Той самий формат `name`, що й при створенні. `extra_data` шлемо порожнім.
+  Future<void> updateExercise({
+    required String accessToken,
+    required int id,
+    required String value,
+    required List<String> keys,
+    required Map<String, dynamic> extraData,
+  }) async {
+    try {
+      await _dio.put<Map<String, dynamic>>(
+        '$_baseUrl$_path$id/',
+        data: {
+          'name': {'value': value, 'keys': keys},
+          'extra_data': extraData,
+        },
+        options: Options(
+          headers: {'Authorization': 'Bearer $accessToken'},
+        ),
+      );
+    } on DioException catch (e) {
+      throw AuthApiException(_messageFor(e));
+    }
+  }
+
+  /// Видаляє вправу (`DELETE /api/user-exercise/{id}/`).
+  Future<void> deleteExercise({
+    required String accessToken,
+    required int id,
+  }) async {
+    try {
+      await _dio.delete<Map<String, dynamic>>(
+        '$_baseUrl$_path$id/',
+        options: Options(
+          headers: {'Authorization': 'Bearer $accessToken'},
+        ),
+      );
+    } on DioException catch (e) {
+      throw AuthApiException(_messageFor(e));
+    }
+  }
+
   String _messageFor(DioException e) {
     final data = e.response?.data;
     if (data is Map && data['detail'] is String) {

@@ -65,6 +65,38 @@ class TrainingApi {
     }
   }
 
+  /// Створює тренування (`POST /api/user-training/`).
+  ///
+  /// `exercises` — список призначень `{ user_exercise, count, position }`.
+  /// `event` — обʼєкт події (`{ title: {value, keys}, start, end }`) або `null`,
+  /// якщо жодного поля події не заповнено. Слеш у кінці обовʼязковий.
+  /// Кидає [AuthApiException] при невдачі.
+  Future<Training> createTraining({
+    required String accessToken,
+    required List<Map<String, dynamic>> exercises,
+    required Map<String, dynamic>? event,
+  }) async {
+    try {
+      final response = await _dio.post<Map<String, dynamic>>(
+        '$_baseUrl$_path',
+        data: {
+          'user_training_exercises': exercises,
+          'event': event,
+        },
+        options: Options(
+          headers: {'Authorization': 'Bearer $accessToken'},
+        ),
+      );
+      final data = response.data;
+      if (data == null) {
+        throw const AuthApiException('Порожня відповідь сервера');
+      }
+      return Training.fromJson(data);
+    } on DioException catch (e) {
+      throw AuthApiException(_messageFor(e));
+    }
+  }
+
   /// Позначає призначення вправи виконаним.
   ///
   /// `PATCH /api/user-training-exercise/{id}/` з `done: true` і

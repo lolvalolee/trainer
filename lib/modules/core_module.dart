@@ -1,6 +1,7 @@
 import 'package:flutter_modular/flutter_modular.dart';
 
 import '../data/repositories/auth_repository.dart';
+import '../data/repositories/key_vault_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../data/services/auth_api.dart';
 import 'core/auth_cubit.dart';
@@ -18,6 +19,9 @@ class CoreModule extends Module {
     i.addSingleton(AuthApi.new);
     i.addSingleton(() => AuthRepository(api: i<AuthApi>()));
     i.addSingleton(SettingsRepository.new);
+    // Ключі-паролі користувача: живуть на рівні застосунку, бо потрібні й
+    // формі ключа, і розшифруванню, і виходу (де їх стираємо).
+    i.addSingleton(KeyVaultRepository.new);
 
     // Загальний для застосунку кубіт. Lazy, а не eager: eager-binds будуються
     // під час commit, ще до того як звʼязані інжектори підключені.

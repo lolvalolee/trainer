@@ -17,10 +17,51 @@ class UserExerciseRepository {
   final AuthRepository _auth;
 
   Future<List<UserExercise>> fetchExercises() {
+    final token = _requireToken();
+    return _api.fetchExercises(accessToken: token);
+  }
+
+  Future<UserExercise> createExercise({
+    required String value,
+    required List<String> keys,
+    required Map<String, dynamic> extraData,
+  }) {
+    final token = _requireToken();
+    return _api.createExercise(
+      accessToken: token,
+      value: value,
+      keys: keys,
+      extraData: extraData,
+    );
+  }
+
+  Future<void> updateExercise({
+    required int id,
+    required String value,
+    required List<String> keys,
+    required Map<String, dynamic> extraData,
+  }) {
+    final token = _requireToken();
+    return _api.updateExercise(
+      accessToken: token,
+      id: id,
+      value: value,
+      keys: keys,
+      extraData: extraData,
+    );
+  }
+
+  Future<void> deleteExercise({required int id}) {
+    final token = _requireToken();
+    return _api.deleteExercise(accessToken: token, id: id);
+  }
+
+  String _requireToken() {
     final token = _auth.current.access;
     if (token == null || token.isEmpty) {
       throw StateError('Немає токена доступу — спершу потрібен вхід');
     }
-    return _api.fetchExercises(accessToken: token);
+    return token;
   }
 }
+

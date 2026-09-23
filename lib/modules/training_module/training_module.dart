@@ -4,8 +4,11 @@ import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/training_repository.dart';
 import '../../data/services/training_api.dart';
 import '../core_module.dart';
+import '../encryption_keys_module/encryption_keys_module.dart';
+import '../exercises_module/exercises_module.dart';
 import 'cubits/training/training_cubit.dart';
 import 'cubits/training/training_detail_cubit.dart';
+import 'screens/training_create/training_create_screen.dart';
 import 'screens/training_detail/training_detail_screen.dart';
 import 'training_routes_config.dart';
 
@@ -13,10 +16,17 @@ import 'training_routes_config.dart';
 ///
 /// Оголошує api, репозиторій і кубіти. Кубіт списку живе тут і використовується
 /// іншими екранами (dashboard), а кубіт деталей обслуговує власний екран
-/// [TrainingDetailScreen].
+/// [TrainingDetailScreen]. [EncryptionKeysModule] імпортовано заради
+/// `EncryptionKeysCubit` — його читає іконка ключів у панелі ([AppPage]).
+/// [ExercisesModule] — заради `ExercisesCubit`: у формі тренування ним
+/// обираємо вправу для додавання.
 class TrainingModule extends Module {
   @override
-  List<Module> get imports => [CoreModule()];
+  List<Module> get imports => [
+        CoreModule(),
+        EncryptionKeysModule(),
+        ExercisesModule(),
+      ];
 
   @override
   void binds(i) {
@@ -42,6 +52,10 @@ class TrainingModule extends Module {
       child: (context) => TrainingDetailScreen(
         trainingId: int.parse(Modular.args.params['id'] as String),
       ),
+    );
+    r.child(
+      TrainingCreateRoute.scheme,
+      child: (_) => const TrainingCreateScreen(),
     );
   }
 }

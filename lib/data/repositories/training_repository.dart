@@ -33,6 +33,22 @@ class TrainingRepository {
     return _api.fetchTraining(accessToken: token, id: id);
   }
 
+  /// Створює тренування на сервері. `event` — обʼєкт події або `null`.
+  Future<Training> createTraining({
+    required List<Map<String, dynamic>> exercises,
+    required Map<String, dynamic>? event,
+  }) {
+    final token = _auth.current.access;
+    if (token == null || token.isEmpty) {
+      throw StateError('Немає токена доступу — спершу потрібен вхід');
+    }
+    return _api.createTraining(
+      accessToken: token,
+      exercises: exercises,
+      event: event,
+    );
+  }
+
   /// Позначає вправу виконаною: `done = true`, `count_done = count`.
   Future<void> markExerciseDone(TrainingExercise exercise) {
     final token = _auth.current.access;

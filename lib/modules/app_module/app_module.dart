@@ -1,8 +1,11 @@
 import 'package:flutter_modular/flutter_modular.dart';
 
+import '../../data/repositories/key_vault_repository.dart';
 import '../../data/repositories/settings_repository.dart';
 import '../core/auth_cubit.dart';
 import '../core_module.dart';
+import '../custom_form_module/custom_form_module.dart';
+import '../custom_form_module/custom_form_routes_config.dart';
 import '../dashboard_module/dashboard_module.dart';
 import '../dashboard_module/dashboard_routes_config.dart';
 import '../encryption_keys_module/encryption_keys_module.dart';
@@ -30,6 +33,7 @@ class AppModule extends Module {
       () => SplashCubit(
         settings: i<SettingsRepository>(),
         auth: i<AuthCubit>(),
+        keyVault: i<KeyVaultRepository>(),
       ),
     );
   }
@@ -65,6 +69,11 @@ class AppModule extends Module {
     r.module(
       EncryptionKeysRoutesConfig.moduleRoute,
       module: EncryptionKeysModule(),
+      transition: TransitionType.rightToLeft,
+    );
+    r.module(
+      CustomFormRoutesConfig.moduleRoute,
+      module: CustomFormModule(),
       transition: TransitionType.rightToLeft,
     );
   }

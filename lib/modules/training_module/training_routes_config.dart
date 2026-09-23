@@ -26,3 +26,12 @@ class TrainingDetailRoute extends RouteDestination {
   Object? args() => null;
 }
 
+/// Екран створення тренування. Поки що без полів — лише каркас.
+class TrainingCreateRoute extends RouteDestination {
+  /// Шаблон для реєстрації маршруту (без префікса модуля).
+  static const String scheme = '${TrainingRoutesConfig.route}create';
+
+  @override
+  String path() => '${TrainingRoutesConfig.moduleRoute}create';
+}
+

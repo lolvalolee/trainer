@@ -3,11 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
+import '../../../../data/repositories/key_vault_repository.dart';
 import '../../../../domain/models/encryption_key.dart';
 import '../../../../resources/constants.dart';
-import '../../../../utils/cryptojs_aes.dart';
+import '../../../../resources/theme/app_colors.dart';
 import '../../../../widgets/app_core/app_message.dart';
 import '../../../../widgets/app_core/app_page.dart';
+import '../../../../widgets/app_core/decrypt_key_dialog.dart';
 import '../../cubits/encryption_keys_cubit.dart';
 import '../../encryption_keys_routes_config.dart';
 
@@ -24,6 +26,12 @@ class EncryptionKeysScreen extends StatefulWidget {
 
 class _EncryptionKeysScreenState extends State<EncryptionKeysScreen> {
   final EncryptionKeysCubit _cubit = Modular.get<EncryptionKeysCubit>();
+  final KeyVaultRepository _keyVault = Modular.get<KeyVaultRepository>();
+
+  /// Id ключів, які вже успішно розшифрували на цьому екрані.
+  ///
+  /// Лише стан відображення: замок стає відкритим після вдалої спроби.
+  final Set<int> _decrypted = {};
 
   @override
   void initState() {
@@ -39,16 +47,23 @@ class _EncryptionKeysScreenState extends State<EncryptionKeysScreen> {
 
   /// Просить ввести ключ і пробує розшифрувати ним `check_phrase`.
   ///
-  /// Діалог закривається лише на успіху. Якщо ключ не підійшов (або фрази
-  /// немає) — лишаємо вікно відкритим і показуємо помилку прямо в ньому.
+  /// Діалог закривається лише на успіху й повертає введений пароль. Вдалий
+  /// пароль зберігаємо у сховищі, щоб надалі використати його без вводу.
   Future<void> _decryptKey(EncryptionKey key) async {
     final phrase = key.checkPhrase;
     if (phrase == null || phrase.isEmpty) return;
 
-    await showDialog<void>(
+    final password = await showDialog<String>(
       context: context,
-      builder: (context) => _DecryptDialog(cipherText: phrase),
+      builder: (context) => DecryptKeyDialog(
+        cipherText: phrase,
+        initialKey: _keyVault.passwordFor(key.name),
+      ),
     );
+    if (password == null || !mounted) return;
+
+    await _keyVault.save(key.name, password);
+    if (mounted) setState(() => _decrypted.add(key.id));
   }
 
   Future<void> _confirmDelete(EncryptionKey key) async {
@@ -110,6 +125,7 @@ class _EncryptionKeysScreenState extends State<EncryptionKeysScreen> {
                   )
                 : _KeysList(
                     keys: keys,
+                    decryptedIds: _decrypted,
                     onDelete: _confirmDelete,
                     onDecrypt: _decryptKey,
                   ),
@@ -122,11 +138,15 @@ class _EncryptionKeysScreenState extends State<EncryptionKeysScreen> {
 class _KeysList extends StatelessWidget {
   const _KeysList({
     required this.keys,
+    required this.decryptedIds,
     required this.onDelete,
     required this.onDecrypt,
   });
 
   final List<EncryptionKey> keys;
+
+  /// Id уже розшифрованих ключів — щоб намалювати відкритий замок.
+  final Set<int> decryptedIds;
   final ValueChanged<EncryptionKey> onDelete;
   final ValueChanged<EncryptionKey> onDecrypt;
 
@@ -169,7 +189,16 @@ class _KeysList extends StatelessWidget {
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.lock_open),
+                // Закритий червоний замок — ключ ще не розшифровано.
+                // Після вдалого розшифрування стає відкритим і зеленим.
+                icon: Icon(
+                  decryptedIds.contains(key.id)
+                      ? Icons.lock_open
+                      : Icons.lock,
+                ),
+                color: decryptedIds.contains(key.id)
+                    ? AppColors.success
+                    : theme.colorScheme.error,
                 tooltip: 'encryptionKeys.decrypt'.tr(),
                 onPressed: () => onDecrypt(key),
               ),
@@ -187,64 +216,6 @@ class _KeysList extends StatelessWidget {
   }
 }
 
-/// Модальне вікно розшифрування: просить ключ і пробує ним розшифрувати фразу.
-///
-/// Закривається лише тоді, коли розшифрування вдалося. Інакше показує помилку
-/// й лишається відкритим, щоб можна було спробувати інший ключ.
-class _DecryptDialog extends StatefulWidget {
-  const _DecryptDialog({required this.cipherText});
 
-  /// Зашифрована `check_phrase`.
-  final String cipherText;
-
-  @override
-  State<_DecryptDialog> createState() => _DecryptDialogState();
-}
-
-class _DecryptDialogState extends State<_DecryptDialog> {
-  final _key = TextEditingController();
-  bool _wrongKey = false;
-
-  @override
-  void dispose() {
-    _key.dispose();
-    super.dispose();
-  }
-
-  void _tryDecrypt() {
-    try {
-      CryptoJsAes.decrypt(widget.cipherText, _key.text);
-      // Вдалося — закриваємо вікно.
-      Navigator.of(context).pop();
-    } catch (_) {
-      // Невірний ключ або пошкоджений рядок — лишаємо вікно, показуємо помилку.
-      setState(() => _wrongKey = true);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) => AlertDialog(
-        title: Text('encryptionKeys.decryptTitle'.tr()),
-        content: TextField(
-          controller: _key,
-          autofocus: true,
-          onSubmitted: (_) => _tryDecrypt(),
-          decoration: InputDecoration(
-            labelText: 'encryptionKeys.key'.tr(),
-            errorText: _wrongKey ? 'encryptionKeys.decryptFailed'.tr() : null,
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text('common.cancel'.tr()),
-          ),
-          FilledButton(
-            onPressed: _tryDecrypt,
-            child: Text('common.ok'.tr()),
-          ),
-        ],
-      );
-}
 
 
