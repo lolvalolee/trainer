@@ -6,6 +6,15 @@ class TrainingRoutesConfig {
   static const String moduleRoute = '/trainingModule/';
 }
 
+/// Екран списку тренувань.
+class TrainingListRoute extends RouteDestination {
+  /// Шаблон для реєстрації маршруту (без префікса модуля).
+  static const String scheme = '${TrainingRoutesConfig.route}list';
+
+  @override
+  String path() => '${TrainingRoutesConfig.moduleRoute}list';
+}
+
 /// Екран деталей тренування. Id передається як параметр шляху (`:id`).
 ///
 /// Саме шлях, а не `arguments`: Modular очікує в `arguments` мапу, тож число

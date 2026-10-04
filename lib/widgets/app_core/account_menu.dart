@@ -5,6 +5,7 @@ import 'package:flutter_modular/flutter_modular.dart';
 
 import '../../data/repositories/key_vault_repository.dart';
 import '../../modules/core/auth_cubit.dart';
+import '../../utils/decrypted_cache.dart';
 import '../../modules/custom_form_module/custom_form_routes_config.dart';
 import '../../modules/encryption_keys_module/cubits/encryption_keys_cubit.dart';
 import '../../modules/encryption_keys_module/encryption_keys_routes_config.dart';
@@ -110,6 +111,8 @@ Future<void> _signOut() async {
   // Спершу затираємо збережені ключі-паролі: вони належать саме цьому
   // користувачу, і після виходу лишатися на пристрої не повинні.
   await Modular.get<KeyVaultRepository>().clear();
+  // І скидаємо кеш розшифровок — без паролів старі значення показувати не можна.
+  DecryptedCache.instance.clear();
   await Modular.get<AuthCubit>().signOut();
   // Після виходу заставка знову покаже екран входу.
   Modular.to.navigate('/');

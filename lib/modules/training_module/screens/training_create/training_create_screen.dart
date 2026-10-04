@@ -5,6 +5,7 @@ import 'package:flutter_modular/flutter_modular.dart';
 
 import '../../../../data/repositories/key_vault_repository.dart';
 import '../../../../domain/models/encryption_key.dart';
+import '../../../../domain/models/regular_event.dart';
 import '../../../../domain/models/user_exercise.dart';
 import '../../../../utils/cryptojs_aes.dart';
 import '../../../../utils/timezone_iso.dart';
@@ -15,7 +16,9 @@ import '../../../../widgets/app_core/keys_multi_select.dart';
 import '../../../core/auth_cubit.dart';
 import '../../../encryption_keys_module/cubits/encryption_keys_cubit.dart';
 import '../../../exercises_module/cubits/exercises/exercises_cubit.dart';
+import '../../cubits/regular_events/regular_events_cubit.dart';
 import '../../cubits/training/training_cubit.dart';
+import '../../training_routes_config.dart';
 
 /// Екран створення тренування.
 ///
@@ -33,6 +36,7 @@ class _TrainingCreateScreenState extends State<TrainingCreateScreen> {
   final TrainingCubit _cubit = Modular.get<TrainingCubit>();
   final AuthCubit _auth = Modular.get<AuthCubit>();
   final EncryptionKeysCubit _keysCubit = Modular.get<EncryptionKeysCubit>();
+  final RegularEventsCubit _regularEvents = Modular.get<RegularEventsCubit>();
   final KeyVaultRepository _keyVault = Modular.get<KeyVaultRepository>();
 
   final TextEditingController _title = TextEditingController();
@@ -43,6 +47,9 @@ class _TrainingCreateScreenState extends State<TrainingCreateScreen> {
   /// Обраний час початку й завершення події — локальні дати без зони.
   DateTime? _start;
   DateTime? _end;
+
+  /// id обраної регулярної події, якщо користувач її вибрав.
+  int? _regularEventId;
 
   /// Вправи тренування з унікальним id для стабільних ключів у списку.
   final List<_TrainEntry> _entries = [];
@@ -56,6 +63,7 @@ class _TrainingCreateScreenState extends State<TrainingCreateScreen> {
     // Вправи й ключі могли ще не завантажитись — підстрахуємось.
     _exercises.load();
     _keysCubit.load();
+    _regularEvents.load();
   }
 
   @override
@@ -113,6 +121,39 @@ class _TrainingCreateScreenState extends State<TrainingCreateScreen> {
     ];
   }
 
+  /// Застосовує обране регулярне событие: копіює його назву в поле заголовка
+  /// й обирає його ключі шифрування (з вимогою пароля).
+  ///
+  /// Назву копіюємо лише якщо вона **розшифрована** — інакше показувати
+  /// заглушку «not decrypted» у полі безглуздо. Ключі обираємо завжди, щоб
+  /// заголовок шифрувався так само, як було зашифровано джерело.
+  Future<void> _applyRegularEvent(RegularEvent event) async {
+    setState(() => _regularEventId = event.id);
+
+    // 1) Ключі события — за назвами знаходимо id й обираємо через _toggleKey
+    //    (він сам спитає пароль, якщо ключ ще не розшифровано).
+    final nameKeys = event.name.keys ?? const <String>[];
+    if (nameKeys.isNotEmpty) {
+      final state = _keysCubit.state;
+      final byName = state is EncryptionKeysReady
+          ? {for (final key in state.keys) key.name: key}
+          : const <String, EncryptionKey>{};
+      for (final keyName in nameKeys) {
+        final key = byName[keyName];
+        if (key == null || !mounted) continue;
+        if (!_selectedKeys.contains(key.id)) {
+          await _toggleKey(key);
+        }
+      }
+    }
+
+    // 2) Назва — лише розшифрована.
+    final deciphered = event.name.deciphered(_keyVault.passwordFor);
+    if (deciphered.isNotEmpty && deciphered != 'not decrypted') {
+      setState(() => _title.text = deciphered);
+    }
+  }
+
   /// ISO-рядок з офсетом зони профілю; якщо час не обрано — `null`.
   String? _iso(DateTime? value, String? timezone) =>
       value == null ? null : toIsoWithTimezone(value, timezone);
@@ -124,12 +165,18 @@ class _TrainingCreateScreenState extends State<TrainingCreateScreen> {
     final start = _iso(_start, timezone);
     final end = _iso(_end, timezone);
 
-    if (title.isEmpty && start == null && end == null) return null;
+    if (title.isEmpty &&
+        start == null &&
+        end == null &&
+        _regularEventId == null) {
+      return null;
+    }
 
     return {
       'title': {'value': _encrypt(title, keys), 'keys': keys},
       'start': start,
       'end': end,
+      'regular_event': _regularEventId,
     };
   }
 
@@ -158,7 +205,8 @@ class _TrainingCreateScreenState extends State<TrainingCreateScreen> {
 
     setState(() => _saving = false);
     if (ok) {
-      Navigator.of(context).pop();
+      // Успіх — переходимо на список тренувань (кубіт уже перечитав дані).
+      Modular.to.navigate(TrainingListRoute().path());
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('common.unknownError'.tr())),
@@ -251,12 +299,27 @@ class _TrainingCreateScreenState extends State<TrainingCreateScreen> {
         },
       );
 
-  /// Таб «Подія» — зашифрований заголовок і час початку/кінця.
+  /// Таб «Подія» — регулярна подія, зашифрований заголовок і час.
   Widget _eventTab() => SingleChildScrollView(
         padding: const EdgeInsets.symmetric(vertical: 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            BlocBuilder<RegularEventsCubit, RegularEventsState>(
+              bloc: _regularEvents,
+              builder: (context, state) {
+                final events = state is RegularEventsReady
+                    ? state.events
+                    : const <RegularEvent>[];
+                return _RegularEventPicker(
+                  events: events,
+                  selectedId: _regularEventId,
+                  passwordFor: _keyVault.passwordFor,
+                  onSelected: _applyRegularEvent,
+                );
+              },
+            ),
+            const SizedBox(height: 16),
             TextField(
               controller: _title,
               decoration: InputDecoration(labelText: 'training.title'.tr()),
@@ -367,6 +430,64 @@ class _ExerciseRow extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Випадаючий список регулярних подій — першим полем таба «Подія».
+///
+/// Показує розшифровані назви; вибір віддає батько ([onChanged]).
+/// Показується завжди, навіть поки список порожній.
+class _RegularEventPicker extends StatelessWidget {
+  const _RegularEventPicker({
+    required this.events,
+    required this.selectedId,
+    required this.passwordFor,
+    required this.onSelected,
+  });
+
+  final List<RegularEvent> events;
+  final int? selectedId;
+  final String? Function(String name) passwordFor;
+  final ValueChanged<RegularEvent> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final hasEvents = events.isNotEmpty;
+
+    return DropdownButtonFormField<int>(
+      initialValue: hasEvents ? selectedId : null,
+      isDense: true,
+      decoration: InputDecoration(
+        labelText: 'training.regularEvent'.tr(),
+        isDense: true,
+      ),
+      hint: Text(
+        hasEvents ? 'training.selectRegularEvent'.tr() : 'training.noEvents'.tr(),
+      ),
+      items: [
+        for (final event in events)
+          DropdownMenuItem(
+            value: event.id,
+            child: Text(
+              event.name.deciphered(passwordFor).isEmpty
+                  ? 'common.noName'.tr()
+                  : event.name.deciphered(passwordFor),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+      ],
+      onChanged: hasEvents
+          ? (id) {
+              if (id == null) return;
+              for (final event in events) {
+                if (event.id == id) {
+                  onSelected(event);
+                  return;
+                }
+              }
+            }
+          : null,
     );
   }
 }

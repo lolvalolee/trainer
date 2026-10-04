@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../../utils/cryptojs_aes.dart';
+import '../../utils/decrypted_cache.dart';
 
 /// Текст із бекенду, який приходить обʼєктом `{ "value": "...", "keys": ... }`.
 ///
@@ -42,6 +43,10 @@ class LocalizedValue extends Equatable {
   String deciphered(String? Function(String name) passwordFor) {
     if (!isEncrypted) return value;
 
+    // Раніше вже розшифровували це саме значення тими самими ключами?
+    final cached = DecryptedCache.instance.get(value, keys!);
+    if (cached != null) return cached;
+
     // Паролі для всіх ключів; будь-який відсутній — не розшифровуємо.
     final passwords = <String>[];
     for (final name in keys!) {
@@ -55,9 +60,13 @@ class LocalizedValue extends Equatable {
       try {
         result = CryptoJsAes.decrypt(result, password);
       } catch (_) {
+        // Невдачу не кешуємо: пароль міг бути хибним і його введуть знову.
         return 'not decrypted';
       }
     }
+
+    // Запамʼятовуємо лише успішну розшифровку.
+    DecryptedCache.instance.put(value, keys!, result);
     return result;
   }
 

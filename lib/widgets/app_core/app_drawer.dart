@@ -5,6 +5,7 @@ import 'package:flutter_modular/flutter_modular.dart';
 import '../../modules/dashboard_module/dashboard_routes_config.dart';
 import '../../modules/exercises_module/exercises_routes_config.dart';
 import '../../modules/settings_module/settings_routes_config.dart';
+import '../../modules/training_module/training_routes_config.dart';
 
 /// Бокове меню верхньої панелі.
 ///
@@ -52,6 +53,11 @@ List<_DrawerItem> get _items => [
         Icons.home_outlined,
         'dashboard.title'.tr(),
         DashboardRoute().path(),
+      ),
+      _DrawerItem(
+        Icons.event_note_outlined,
+        'training.listTitle'.tr(),
+        TrainingListRoute().path(),
       ),
       _DrawerItem(
         Icons.fitness_center,
