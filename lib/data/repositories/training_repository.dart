@@ -37,6 +37,7 @@ class TrainingRepository {
   Future<Training> createTraining({
     required List<Map<String, dynamic>> exercises,
     required Map<String, dynamic>? event,
+    required Map<String, dynamic>? mainPageDisplay,
   }) {
     final token = _auth.current.access;
     if (token == null || token.isEmpty) {
@@ -46,6 +47,7 @@ class TrainingRepository {
       accessToken: token,
       exercises: exercises,
       event: event,
+      mainPageDisplay: mainPageDisplay,
     );
   }
 

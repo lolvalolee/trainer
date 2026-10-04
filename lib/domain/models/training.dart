@@ -23,6 +23,11 @@ class Training extends Equatable {
     this.extraData,
   });
 
+  /// Технічна назва моделі — те саме `verbose_name`, що й на сервері
+  /// (`UserTraining`). Використовується там, де потрібен стабільний
+  /// машинний ідентифікатор типу контенту, а не локалізований підпис.
+  static const String verboseName = 'UserTraining';
+
   factory Training.fromJson(Map<String, dynamic> json) => Training(
         id: (json['id'] as num).toInt(),
         exercises: asMapList(json['user_training_exercises'])

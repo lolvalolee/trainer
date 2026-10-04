@@ -7,6 +7,7 @@ import 'modules/core/auth_cubit.dart';
 import 'modules/core/settings_cubit.dart';
 import 'resources/constants.dart';
 import 'resources/theme/app_theme.dart';
+import 'widgets/app_core/app_notice.dart';
 
 /// Кореневий віджет: тема, мова, роутер.
 ///
@@ -40,6 +41,10 @@ class App extends StatelessWidget {
           locale: context.locale,
           routeInformationParser: Modular.routeInformationParser,
           routerDelegate: Modular.routerDelegate,
+          // Хост сповіщень стоїть над усіма екранами: короткі алерти
+          // (напр. «тренування створено») видно незалежно від навігації.
+          builder: (context, child) =>
+              AppNoticeHost(child: child ?? const SizedBox.shrink()),
         ),
       ),
     );

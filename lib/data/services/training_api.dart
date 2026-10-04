@@ -68,13 +68,15 @@ class TrainingApi {
   /// Створює тренування (`POST /api/user-training/`).
   ///
   /// `exercises` — список призначень `{ user_exercise, count, position }`.
-  /// `event` — обʼєкт події (`{ title: {value, keys}, start, end }`) або `null`,
-  /// якщо жодного поля події не заповнено. Слеш у кінці обовʼязковий.
-  /// Кидає [AuthApiException] при невдачі.
+  /// `event` — обʼєкт події (`{ title: {value, keys}, start, end }`) або `null`.
+  /// `mainPageDisplay` — межі показу на головній
+  /// (`{ display_from, display_to }`) або `null`, якщо час не задано.
+  /// Слеш у кінці обовʼязковий. Кидає [AuthApiException] при невдачі.
   Future<Training> createTraining({
     required String accessToken,
     required List<Map<String, dynamic>> exercises,
     required Map<String, dynamic>? event,
+    required Map<String, dynamic>? mainPageDisplay,
   }) async {
     try {
       final response = await _dio.post<Map<String, dynamic>>(
@@ -82,6 +84,7 @@ class TrainingApi {
         data: {
           'user_training_exercises': exercises,
           'event': event,
+          'main_page_display': mainPageDisplay,
         },
         options: Options(
           headers: {'Authorization': 'Bearer $accessToken'},

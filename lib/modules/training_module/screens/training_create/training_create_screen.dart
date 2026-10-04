@@ -9,6 +9,8 @@ import '../../../../domain/models/regular_event.dart';
 import '../../../../domain/models/user_exercise.dart';
 import '../../../../utils/cryptojs_aes.dart';
 import '../../../../utils/timezone_iso.dart';
+import '../../../../widgets/app_core/app_notice.dart';
+import '../../../../widgets/app_core/assign_to_main_page_tab.dart';
 import '../../../../widgets/app_core/app_page.dart';
 import '../../../../widgets/app_core/datetime_field.dart';
 import '../../../../widgets/app_core/decrypt_key_dialog.dart';
@@ -50,6 +52,10 @@ class _TrainingCreateScreenState extends State<TrainingCreateScreen> {
 
   /// id обраної регулярної події, якщо користувач її вибрав.
   int? _regularEventId;
+
+  /// Межі показу на головній (ISO з офсетом) — з таба «assign to main page».
+  String? _displayFrom;
+  String? _displayTo;
 
   /// Вправи тренування з унікальним id для стабільних ключів у списку.
   final List<_TrainEntry> _entries = [];
@@ -200,29 +206,32 @@ class _TrainingCreateScreenState extends State<TrainingCreateScreen> {
     final ok = await _cubit.add(
       exercises: exercises,
       event: _buildEvent(timezone),
+      mainPageDisplay: _buildMainPageDisplay(),
     );
     if (!mounted) return;
 
     setState(() => _saving = false);
     if (ok) {
-      // Успіх — переходимо на список тренувань (кубіт уже перечитав дані).
+      // Успіх — коротке сповіщення й перехід на список тренувань.
+      AppNotice.success('training.created'.tr());
       Modular.to.navigate(TrainingListRoute().path());
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('common.unknownError'.tr())),
-      );
+      AppNotice.error('training.createError'.tr());
     }
   }
 
   @override
   Widget build(BuildContext context) => DefaultTabController(
-        length: 2,
+        length: 3,
         child: AppPage(
           title: 'training.createTitle'.tr(),
           bottom: TabBar(
+            // Табів може ставати більше — дозволяємо горизонтальний скрол.
+            isScrollable: true,
             tabs: [
               Tab(text: 'training.tabExercises'.tr()),
               Tab(text: 'training.tabEvent'.tr()),
+              Tab(text: 'training.tabAssignToMainPage'.tr()),
             ],
           ),
           child: Column(
@@ -232,6 +241,7 @@ class _TrainingCreateScreenState extends State<TrainingCreateScreen> {
                   children: [
                     _exercisesTab(),
                     _eventTab(),
+                    _assignTab(),
                   ],
                 ),
               ),
@@ -254,6 +264,27 @@ class _TrainingCreateScreenState extends State<TrainingCreateScreen> {
             ],
           ),
         ),
+      );
+
+  /// Обʼєкт показу на головній або `null`, якщо обидві межі не задані.
+  Map<String, dynamic>? _buildMainPageDisplay() {
+    if (_displayFrom == null && _displayTo == null) return null;
+    return {
+      'display_from': _displayFrom,
+      'display_to': _displayTo,
+    };
+  }
+
+  /// Таб «assign to main page» — універсальний блок із межами показу.
+  ///
+  /// Результат (ISO з офсетом) складаємо у власні поля — вони підуть у payload.
+  Widget _assignTab() => AssignToMainPageTab(
+        initialFrom: _displayFrom,
+        initialTo: _displayTo,
+        onChanged: (from, to) => setState(() {
+          _displayFrom = from;
+          _displayTo = to;
+        }),
       );
 
   /// Таб «Вправи» — список вправ тренування.

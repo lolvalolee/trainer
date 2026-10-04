@@ -35,11 +35,13 @@ class TrainingCubit extends Cubit<TrainingState> {
   Future<bool> add({
     required List<Map<String, dynamic>> exercises,
     required Map<String, dynamic>? event,
+    required Map<String, dynamic>? mainPageDisplay,
   }) async {
     try {
       await _repository.createTraining(
         exercises: exercises,
         event: event,
+        mainPageDisplay: mainPageDisplay,
       );
     } on AuthApiException catch (e) {
       if (!isClosed) emit(TrainingFailed(e.message));
