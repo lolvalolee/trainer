@@ -33,11 +33,12 @@ class HabitsCubit extends Cubit<HabitsState> {
   /// Створює привычку і перечитує список. Повертає `true` при успіху.
   ///
   /// [value] — назва (за потреби вже зашифрована), [keys] — назви вибраних
-  /// ключів (порожній список, якщо ключів не вибрано).
+  /// ключів (порожній список, якщо ключів не вибрано). [countPerDay] — скільки
+  /// разів на день; `null`, якщо не задано.
   Future<bool> add({
     required String value,
     required List<String> keys,
-    required int countPerDay,
+    int? countPerDay,
   }) async {
     try {
       await _repository.createHabit(

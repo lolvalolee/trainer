@@ -4,9 +4,11 @@ import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/habit_repository.dart';
 import '../../data/services/habit_api.dart';
 import '../core_module.dart';
+import 'cubits/habit_detail/habit_detail_cubit.dart';
 import 'cubits/habits/habits_cubit.dart';
 import 'habits_routes_config.dart';
 import 'screens/habit_create/habit_form_screen.dart';
+import 'screens/habit_detail/habit_detail_screen.dart';
 import 'screens/habits/habits_screen.dart';
 
 /// Фіча «привычки»: свій api, репозиторій, кубіт і екран.
@@ -28,6 +30,9 @@ class HabitsModule extends Module {
     i.addLazySingleton(
       () => HabitsCubit(repository: i<HabitRepository>()),
     );
+    i.addLazySingleton(
+      () => HabitDetailCubit(repository: i<HabitRepository>()),
+    );
   }
 
   @override
@@ -39,6 +44,12 @@ class HabitsModule extends Module {
     r.child(
       HabitCreateRoute.scheme,
       child: (_) => const HabitFormScreen(),
+    );
+    r.child(
+      HabitDetailRoute.scheme,
+      child: (context) => HabitDetailScreen(
+        habitId: int.parse(Modular.args.params['id'] as String),
+      ),
     );
   }
 }

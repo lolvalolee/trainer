@@ -35,25 +35,50 @@ class HabitApi {
     }
   }
 
+  /// Завантажує одну привычку за id (`GET /api/user-habit/<id>/`).
+  ///
+  /// Кидає [AuthApiException] при будь-якій невдачі.
+  Future<Habit> fetchHabit({
+    required String accessToken,
+    required int id,
+  }) async {
+    try {
+      final response = await _dio.get<Map<String, dynamic>>(
+        '$_baseUrl$_path$id/',
+        options: Options(
+          headers: {'Authorization': 'Bearer $accessToken'},
+        ),
+      );
+      final data = response.data;
+      if (data == null) {
+        throw const AuthApiException('Порожня відповідь сервера');
+      }
+      return Habit.fromJson(data);
+    } on DioException catch (e) {
+      throw AuthApiException(_messageFor(e));
+    }
+  }
+
   /// Створює привычку (`POST /api/user-habit/`).
   ///
   /// `value` — назва (уже зашифрована вибраними ключами, або відкрита, якщо
   /// ключів не вибрано), `keys` — назви цих ключів у порядку шифрування
-  /// (порожній список — без шифрування). [countPerDay] — кількість на день.
+  /// (порожній список — без шифрування). [countPerDay] — кількість на день;
+  /// якщо `null`, поле взагалі не надсилаємо.
   ///
   /// Кидає [AuthApiException] при будь-якій невдачі.
   Future<Habit> createHabit({
     required String accessToken,
     required String value,
     required List<String> keys,
-    required int countPerDay,
+    int? countPerDay,
   }) async {
     try {
       final response = await _dio.post<Map<String, dynamic>>(
         '$_baseUrl$_path',
         data: {
           'name': {'value': value, 'keys': keys},
-          'count_daily': countPerDay,
+          if (countPerDay != null) 'count_daily': countPerDay,
         },
         options: Options(
           headers: {'Authorization': 'Bearer $accessToken'},

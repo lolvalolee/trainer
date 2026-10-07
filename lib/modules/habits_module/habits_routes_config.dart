@@ -21,3 +21,22 @@ class HabitCreateRoute extends RouteDestination {
   @override
   String path() => '${HabitsRoutesConfig.moduleRoute}create';
 }
+
+/// Екран деталей привычки. Id передається як параметр шляху (`:id`).
+///
+/// Саме шлях, а не `arguments`: Modular очікує в `arguments` мапу, тож число
+/// туди не доїжджає. Параметр у шляху завжди приходить рядком — його й
+/// розбираємо в роутері.
+class HabitDetailRoute extends RouteDestination {
+  HabitDetailRoute(this.habitId);
+
+  final int habitId;
+
+  static const String scheme = '${HabitsRoutesConfig.route}detail/:id';
+
+  @override
+  String path() => '${HabitsRoutesConfig.moduleRoute}detail/$habitId';
+
+  @override
+  Object? args() => null;
+}

@@ -89,16 +89,28 @@ class _HabitsList extends StatelessWidget {
       itemBuilder: (context, index) {
         final habit = habits[index];
         final name = habit.name.deciphered(passwordFor);
-        return Container(
+        return Material(
           key: ValueKey(habit.id),
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
             color: theme.colorScheme.surface,
+          borderRadius: BorderRadius.circular(cardRadius),
+          child: InkWell(
             borderRadius: BorderRadius.circular(cardRadius),
-          ),
-          child: Text(
-            name.isEmpty ? 'common.noName'.tr() : name,
-            style: theme.textTheme.bodyMedium,
+            onTap: () =>
+                Modular.to.pushNamed(HabitDetailRoute(habit.id).path()),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      name.isEmpty ? 'common.noName'.tr() : name,
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                  ),
+                  Icon(Icons.chevron_right, color: theme.colorScheme.outline),
+                ],
+              ),
+            ),
           ),
         );
       },

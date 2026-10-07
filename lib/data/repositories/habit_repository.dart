@@ -17,12 +17,18 @@ class HabitRepository {
     return _api.fetchHabits(accessToken: _requireToken());
   }
 
+  /// Одна привычка за id — для екрана деталей.
+  Future<Habit> fetchHabit(int id) {
+    return _api.fetchHabit(accessToken: _requireToken(), id: id);
+  }
+
   /// Створює привычку. `value` — уже зашифрована назва (або відкрита, якщо
   /// ключів не вибрано), `keys` — назви вибраних ключів у порядку шифрування.
+  /// [countPerDay] — скільки разів на день; `null`, якщо не задано.
   Future<Habit> createHabit({
     required String value,
     required List<String> keys,
-    required int countPerDay,
+    int? countPerDay,
   }) {
     return _api.createHabit(
       accessToken: _requireToken(),

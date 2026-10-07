@@ -25,8 +25,19 @@ class _SplashScreenState extends State<SplashScreen> with NavigateMixin {
   @override
   void initState() {
     super.initState();
-    _cubit.initialise();
+    // Ініціалізацію застосунку вже запускає `App` — ще до побудови роутера.
+    // Тож на момент відкриття цього екрана стан може бути вже готовим, а
+    // BlocListener реагує лише на зміни. Тому перевіряємо поточний стан самі.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _cubit.state is SplashReady) {
+        _goNext(_cubit.state as SplashReady);
+      }
+    });
   }
+
+  void _goNext(SplashReady state) => navigateReplaceAll(
+        state.isLoggedIn ? DashboardRoute() : LoginRoute(),
+      );
 
   @override
   Widget build(BuildContext context) => BlocListener<SplashCubit, SplashState>(
@@ -34,9 +45,7 @@ class _SplashScreenState extends State<SplashScreen> with NavigateMixin {
         // listener, а не builder: перехід — це побічний ефект, а не малювання.
         listener: (context, state) {
           if (state is! SplashReady) return;
-          navigateReplaceAll(
-            state.isLoggedIn ? DashboardRoute() : LoginRoute(),
-          );
+          _goNext(state);
         },
         child: const Scaffold(
           body: Center(

@@ -31,7 +31,7 @@ class _HabitFormScreenState extends State<HabitFormScreen> {
   final EncryptionKeysCubit _keysCubit = Modular.get<EncryptionKeysCubit>();
 
   final TextEditingController _name = TextEditingController();
-  final TextEditingController _count = TextEditingController(text: '1');
+  final TextEditingController _count = TextEditingController();
 
   /// Вибрані ключі — списком, бо важливий порядок шифрування.
   final List<int> _selectedKeys = [];
@@ -90,10 +90,10 @@ class _HabitFormScreenState extends State<HabitFormScreen> {
 
   Future<void> _save() async {
     final name = _name.text.trim();
-    final countPerDay = int.tryParse(_count.text.trim());
-    if (name.isEmpty || countPerDay == null || countPerDay < 1 || _saving) {
-      return;
-    }
+    // Порожнє поле — `countPerDay` лишається `null` (не задаємо значення).
+    final rawCount = _count.text.trim();
+    final countPerDay = rawCount.isEmpty ? null : int.tryParse(rawCount);
+    if (name.isEmpty || _saving) return;
 
     // Назви вибраних ключів у порядку вибору — саме їх чекає сервер.
     final state = _keysCubit.state;
@@ -143,6 +143,13 @@ class _HabitFormScreenState extends State<HabitFormScreen> {
                       ),
                     ),
                     const SizedBox(height: 16),
+                    // Ключі — завжди одразу під полем, яке можна зашифрувати.
+                    KeysMultiSelect(
+                      cubit: _keysCubit,
+                      selected: _selectedKeys,
+                      onToggle: _toggleKey,
+                    ),
+                    const SizedBox(height: 16),
                     TextField(
                       controller: _count,
                       keyboardType: TextInputType.number,
@@ -152,12 +159,6 @@ class _HabitFormScreenState extends State<HabitFormScreen> {
                       decoration: InputDecoration(
                         labelText: 'habits.countPerDay'.tr(),
                       ),
-                    ),
-                    const SizedBox(height: 16),
-                    KeysMultiSelect(
-                      cubit: _keysCubit,
-                      selected: _selectedKeys,
-                      onToggle: _toggleKey,
                     ),
                   ],
                 ),

@@ -43,22 +43,35 @@ class _MessagesIcon extends StatelessWidget {
   const _MessagesIcon();
 
   @override
-  Widget build(BuildContext context) =>
-      BlocBuilder<MessagesCubit, MessagesState>(
-        bloc: Modular.get<MessagesCubit>(),
-        builder: (context, state) {
-          final count = state is MessagesReady ? state.count : 0;
-          const icon = Icon(Icons.mail_outline);
-          return IconButton(
-            tooltip: 'messages.title'.tr(),
-            // Бейдж лише коли є непрочитані.
-            icon: count > 0
-                ? Badge(label: Text('$count'), child: icon)
-                : icon,
-            onPressed: () => Modular.to.pushNamed(MessagesListRoute().path()),
-          );
-        },
+  Widget build(BuildContext context) {
+    // Бин може бути ще не зареєстрований — напр. при холодному перезапуску
+    // (F5), коли спільна шапка будується раніше за модуль повідомлень.
+    // `tryGet` тоді поверне `null`: показуємо іконку без бейджа, не падаємо.
+    final cubit = Modular.tryGet<MessagesCubit>();
+    if (cubit == null) {
+      return IconButton(
+        tooltip: 'messages.title'.tr(),
+        icon: const Icon(Icons.mail_outline),
+        onPressed: () => Modular.to.pushNamed(MessagesListRoute().path()),
       );
+    }
+
+    return BlocBuilder<MessagesCubit, MessagesState>(
+      bloc: cubit,
+      builder: (context, state) {
+        final count = state is MessagesReady ? state.count : 0;
+        const icon = Icon(Icons.mail_outline);
+        return IconButton(
+          tooltip: 'messages.title'.tr(),
+          // Бейдж лише коли є непрочитані.
+          icon: count > 0
+              ? Badge(label: Text('$count'), child: icon)
+              : icon,
+          onPressed: () => Modular.to.pushNamed(MessagesListRoute().path()),
+        );
+      },
+    );
+  }
 }
 
 /// Індикатор наявності ключів шифрування.
@@ -70,20 +83,34 @@ class _KeysStatusIcon extends StatelessWidget {
   const _KeysStatusIcon();
 
   @override
-  Widget build(BuildContext context) => BlocBuilder<EncryptionKeysCubit,
-      EncryptionKeysState>(
-        bloc: Modular.get<EncryptionKeysCubit>(),
-        builder: (context, state) {
-          final hasKeys =
-              state is EncryptionKeysReady && state.keys.isNotEmpty;
-          return IconButton(
-            tooltip: 'encryptionKeys.title'.tr(),
-            icon: Icon(hasKeys ? Icons.lock : Icons.lock_open),
-            onPressed: () =>
-                Modular.to.pushNamed(EncryptionKeysListRoute().path()),
-          );
-        },
+  Widget build(BuildContext context) {
+    // Див. [_MessagesIcon]: шапка спільна для всіх екранів і може будуватись
+    // до реєстрації бинів — тоді `tryGet` дає `null` і показуємо нейтральний
+    // стан (відкритий замок), не падаючи.
+    final cubit = Modular.tryGet<EncryptionKeysCubit>();
+    if (cubit == null) {
+      return IconButton(
+        tooltip: 'encryptionKeys.title'.tr(),
+        icon: const Icon(Icons.lock_open),
+        onPressed: () =>
+            Modular.to.pushNamed(EncryptionKeysListRoute().path()),
       );
+    }
+
+    return BlocBuilder<EncryptionKeysCubit, EncryptionKeysState>(
+      bloc: cubit,
+      builder: (context, state) {
+        final hasKeys =
+            state is EncryptionKeysReady && state.keys.isNotEmpty;
+        return IconButton(
+          tooltip: 'encryptionKeys.title'.tr(),
+          icon: Icon(hasKeys ? Icons.lock : Icons.lock_open),
+          onPressed: () =>
+              Modular.to.pushNamed(EncryptionKeysListRoute().path()),
+        );
+      },
+    );
+  }
 }
 
 /// Кнопка, що відкриває випадаюче меню.
