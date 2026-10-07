@@ -25,8 +25,16 @@ class _CustomFormsScreenState extends State<CustomFormsScreen> {
   final CustomFormsCubit _cubit = Modular.get<CustomFormsCubit>();
   final KeyVaultRepository _keyVault = Modular.get<KeyVaultRepository>();
 
-  // Список уже завантажено після входу (див. dashboard), тож тут зайвий запит
-  // не робимо. Перечитуємо лише після повернення з форми створення.
+  @override
+  void initState() {
+    super.initState();
+    // Вантажимо самі, якщо даних ще немає. Сподіватись на dashboard не варто:
+    // якщо екран відкрили, а список ще в `Loading` — показувався б вічний
+    // спіннер. Якщо ж стан уже `Ready` — зайвий запит не робимо.
+    if (_cubit.state is! CustomFormsReady) _cubit.load();
+  }
+
+  // Перечитуємо список після повернення з форми створення.
 
   Future<void> _openCreateForm() async {
     await Modular.to.pushNamed(CustomFormCreateRoute().path());

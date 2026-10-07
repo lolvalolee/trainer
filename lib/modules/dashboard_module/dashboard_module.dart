@@ -1,9 +1,13 @@
 import 'package:flutter_modular/flutter_modular.dart';
 
+import '../../data/repositories/auth_repository.dart';
+import '../../data/repositories/main_page_display_repository.dart';
+import '../../data/services/main_page_display_api.dart';
 import '../core_module.dart';
-import '../custom_form_module/custom_form_module.dart';
 import '../encryption_keys_module/encryption_keys_module.dart';
+import '../messages_module/messages_module.dart';
 import '../training_module/training_module.dart';
+import 'cubits/main_page_display/main_page_display_cubit.dart';
 import 'dashboard_routes_config.dart';
 import 'screens/dashboard/dashboard_screen.dart';
 
@@ -13,16 +17,28 @@ import 'screens/dashboard/dashboard_screen.dart';
 /// [TrainingCubit]. Так dashboard не володіє чужою логікою — лише споживає її.
 /// [EncryptionKeysModule] імпортовано заради `EncryptionKeysCubit`: dashboard
 /// вантажить ключі на старті, а іконка в панелі показує їхній стан.
-/// [CustomFormModule] — заради `CustomFormsCubit`, який теж вантажиться одразу
-/// після входу.
 class DashboardModule extends Module {
   @override
   List<Module> get imports => [
         CoreModule(),
         TrainingModule(),
         EncryptionKeysModule(),
-        CustomFormModule(),
+        MessagesModule(),
       ];
+
+  @override
+  void binds(i) {
+    i.addLazySingleton(MainPageDisplayApi.new);
+    i.addLazySingleton(
+      () => MainPageDisplayRepository(
+        api: i<MainPageDisplayApi>(),
+        auth: i<AuthRepository>(),
+      ),
+    );
+    i.addLazySingleton(
+      () => MainPageDisplayCubit(repository: i<MainPageDisplayRepository>()),
+    );
+  }
 
   @override
   void routes(r) {

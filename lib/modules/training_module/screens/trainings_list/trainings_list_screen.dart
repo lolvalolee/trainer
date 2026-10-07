@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
+import '../../../../domain/models/related_object.dart';
 import '../../../../domain/models/training.dart';
 import '../../../../resources/constants.dart';
 import '../../../../widgets/app_core/app_button.dart';
 import '../../../../widgets/app_core/app_page.dart';
+import '../../../notes_module/notes_routes_config.dart';
 import '../../cubits/training/training_cubit.dart';
 import '../../training_routes_config.dart';
 
@@ -27,8 +29,10 @@ class _TrainingsListScreenState extends State<TrainingsListScreen> {
   @override
   void initState() {
     super.initState();
-    // Список міг ще не завантажитись (його тягне цей екран) — оновлюємо.
-    _trainings.load();
+    // Вантажимо лише якщо даних ще немає. Після створення тренування
+    // `TrainingCubit.add` уже перечитав список (стан `Ready`) — тоді повторний
+    // запит зайвий і давав дубль при переході на цей екран.
+    if (_trainings.state is! TrainingReady) _trainings.load();
   }
 
   @override
@@ -78,7 +82,8 @@ class _TrainingsList extends StatelessWidget {
       );
 }
 
-/// Картка одного тренування. Клік веде на екран деталей.
+/// Картка одного тренування. Клік веде на екран деталей, кнопка — на форму
+/// створення коментаря з привʼязкою до цього тренування.
 class _TrainingCard extends StatelessWidget {
   const _TrainingCard(this.training);
 
@@ -89,6 +94,18 @@ class _TrainingCard extends StatelessWidget {
   String get _title {
     if (training.hasEventTitle) return training.event!.title.text;
     return 'dashboard.todoTrainingName'.tr();
+  }
+
+  /// Відкриває форму коментаря, привʼязаного до цього тренування.
+  void _comment(BuildContext context) {
+    Modular.to.pushNamed(
+      NoteCreateRoute().path(),
+      arguments: RelatedObject(
+        title: _title,
+        objectId: training.id,
+        contentTypeName: Training.verboseName,
+      ),
+    );
   }
 
   @override
@@ -102,11 +119,16 @@ class _TrainingCard extends StatelessWidget {
         onTap: () =>
             Modular.to.pushNamed(TrainingDetailRoute(training.id).path()),
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
           child: Row(
             children: [
               Expanded(
                 child: Text(_title, style: theme.textTheme.bodyMedium),
+              ),
+              IconButton(
+                icon: const Icon(Icons.comment_outlined),
+                tooltip: 'notes.comment'.tr(),
+                onPressed: () => _comment(context),
               ),
               Icon(Icons.chevron_right, color: theme.colorScheme.outline),
             ],

@@ -4,6 +4,7 @@ import 'package:flutter_modular/flutter_modular.dart';
 
 import '../../modules/dashboard_module/dashboard_routes_config.dart';
 import '../../modules/exercises_module/exercises_routes_config.dart';
+import '../../modules/habits_module/habits_routes_config.dart';
 import '../../modules/settings_module/settings_routes_config.dart';
 import '../../modules/training_module/training_routes_config.dart';
 
@@ -16,6 +17,10 @@ class AppDrawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Drawer(
+        // ПРОБНО: без висоти й бокової тіні. Тіньовий Material перекомпоновує
+        // шар щокадру анімації — на web це могло гальмувати виїзд меню.
+        elevation: 0,
+        shape: const Border(),
         child: SafeArea(
           child: ListView(
             padding: EdgeInsets.zero,
@@ -63,6 +68,11 @@ List<_DrawerItem> get _items => [
         Icons.fitness_center,
         'exercises.title'.tr(),
         ExercisesListRoute().path(),
+      ),
+      _DrawerItem(
+        Icons.repeat_outlined,
+        'habits.title'.tr(),
+        HabitsListRoute().path(),
       ),
       _DrawerItem(
         Icons.settings_outlined,

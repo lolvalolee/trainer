@@ -12,7 +12,13 @@ import '../encryption_keys_module/encryption_keys_module.dart';
 import '../encryption_keys_module/encryption_keys_routes_config.dart';
 import '../exercises_module/exercises_module.dart';
 import '../exercises_module/exercises_routes_config.dart';
+import '../habits_module/habits_module.dart';
+import '../habits_module/habits_routes_config.dart';
 import '../login_module/login_module.dart';
+import '../messages_module/messages_module.dart';
+import '../messages_module/messages_routes_config.dart';
+import '../notes_module/notes_module.dart';
+import '../notes_module/notes_routes_config.dart';
 import '../login_module/login_routes_config.dart';
 import '../settings_module/settings_module.dart';
 import '../settings_module/settings_routes_config.dart';
@@ -74,6 +80,21 @@ class AppModule extends Module {
     r.module(
       CustomFormRoutesConfig.moduleRoute,
       module: CustomFormModule(),
+      transition: TransitionType.rightToLeft,
+    );
+    r.module(
+      NotesRoutesConfig.moduleRoute,
+      module: NotesModule(),
+      transition: TransitionType.rightToLeft,
+    );
+    r.module(
+      MessagesRoutesConfig.moduleRoute,
+      module: MessagesModule(),
+      transition: TransitionType.rightToLeft,
+    );
+    r.module(
+      HabitsRoutesConfig.moduleRoute,
+      module: HabitsModule(),
       transition: TransitionType.rightToLeft,
     );
   }

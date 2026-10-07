@@ -75,8 +75,9 @@ class _ExerciseFormScreenState extends State<ExerciseFormScreen> {
       }
     }
     _keysCubit.load();
-    // Форми зазвичай уже завантажені після входу — переконаймось.
-    _formsCubit.load();
+    // Форми потрібні для вибору у табі extra_data. Вантажимо самі, якщо
+    // даних ще немає — не сподіваємось на попередні екрани.
+    if (_formsCubit.state is! CustomFormsReady) _formsCubit.load();
   }
 
   @override
@@ -283,8 +284,8 @@ class _ExerciseFormScreenState extends State<ExerciseFormScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Селектор форм стежить за станом кубіта: щойно форми підвантажаться
-            // (вони тягнуться одразу після входу), він одразу зʼявиться.
+            // Селектор стежить за станом кубіта: форми вантажаться в initState
+            // цього екрана, тож щойно прийдуть — список одразу зʼявиться.
             BlocBuilder<CustomFormsCubit, CustomFormsState>(
               bloc: _formsCubit,
               builder: (context, state) {

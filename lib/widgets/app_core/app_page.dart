@@ -44,6 +44,11 @@ class AppPage extends StatelessWidget {
         // Бокове меню — лише на екранах після входу (той самий прапорець, що
         // й меню акаунта): на вході воно не потрібне.
         drawer: showAccountMenu ? const AppDrawer() : null,
+        // Без затемнення під меню. Анімований scrim змушував Flutter щокадру
+        // перемальовувати весь екран крізь прозорий чорний шар — на web це
+        // помітно гальмувало виїзд drawer (і в release теж). Прозорий колір
+        // прибирає цей шар і робить анімацію плавною.
+        drawerScrimColor: Colors.transparent,
         floatingActionButton: floatingActionButton,
         body: SafeArea(
           top: false,

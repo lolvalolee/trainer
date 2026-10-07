@@ -9,6 +9,9 @@ import '../../utils/decrypted_cache.dart';
 import '../../modules/custom_form_module/custom_form_routes_config.dart';
 import '../../modules/encryption_keys_module/cubits/encryption_keys_cubit.dart';
 import '../../modules/encryption_keys_module/encryption_keys_routes_config.dart';
+import '../../modules/messages_module/cubits/messages/messages_cubit.dart';
+import '../../modules/messages_module/messages_routes_config.dart';
+import '../../modules/notes_module/notes_routes_config.dart';
 
 /// Випадаюче меню акаунта у правій частині верхньої панелі.
 ///
@@ -25,9 +28,36 @@ class AccountMenu extends StatelessWidget {
   Widget build(BuildContext context) => const Row(
         mainAxisSize: MainAxisSize.min,
         children: [
+          _MessagesIcon(),
           _KeysStatusIcon(),
           _AccountMenuButton(),
         ],
+      );
+}
+
+/// Кнопка переходу до списку повідомлень із бейджем непрочитаних.
+///
+/// Кількість бере зі стану [MessagesCubit] (його вантажить dashboard на старті).
+/// Самі повідомлення тягне екран — тут лише перехід і лічильник.
+class _MessagesIcon extends StatelessWidget {
+  const _MessagesIcon();
+
+  @override
+  Widget build(BuildContext context) =>
+      BlocBuilder<MessagesCubit, MessagesState>(
+        bloc: Modular.get<MessagesCubit>(),
+        builder: (context, state) {
+          final count = state is MessagesReady ? state.count : 0;
+          const icon = Icon(Icons.mail_outline);
+          return IconButton(
+            tooltip: 'messages.title'.tr(),
+            // Бейдж лише коли є непрочитані.
+            icon: count > 0
+                ? Badge(label: Text('$count'), child: icon)
+                : icon,
+            onPressed: () => Modular.to.pushNamed(MessagesListRoute().path()),
+          );
+        },
       );
 }
 
@@ -70,6 +100,8 @@ class _AccountMenuButton extends StatelessWidget {
             Modular.to.pushNamed(EncryptionKeysListRoute().path()),
           _AccountMenuAction.customForms =>
             Modular.to.pushNamed(CustomFormsListRoute().path()),
+          _AccountMenuAction.notes =>
+            Modular.to.pushNamed(NotesListRoute().path()),
           _AccountMenuAction.signOut => _signOut(),
         },
         itemBuilder: (context) => [
@@ -90,6 +122,16 @@ class _AccountMenuButton extends StatelessWidget {
                 const Icon(Icons.description_outlined, size: 20),
                 const SizedBox(width: 12),
                 Text('customForms.title'.tr()),
+              ],
+            ),
+          ),
+          PopupMenuItem(
+            value: _AccountMenuAction.notes,
+            child: Row(
+              children: [
+                const Icon(Icons.sticky_note_2_outlined, size: 20),
+                const SizedBox(width: 12),
+                Text('notes.title'.tr()),
               ],
             ),
           ),
@@ -119,5 +161,5 @@ Future<void> _signOut() async {
 }
 
 /// Пункти випадаючого меню акаунта.
-enum _AccountMenuAction { encryptionKeys, customForms, signOut }
+enum _AccountMenuAction { encryptionKeys, customForms, notes, signOut }
 
