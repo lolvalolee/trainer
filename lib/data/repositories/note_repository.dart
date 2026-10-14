@@ -1,9 +1,8 @@
-import '../../domain/models/content_type.dart';
 import '../../domain/models/note.dart';
 import '../../domain/models/tag.dart';
-import '../services/content_type_api.dart';
 import '../services/note_api.dart';
 import 'auth_repository.dart';
+import 'content_type_repository.dart';
 
 /// Джерело записок користувача.
 ///
@@ -11,14 +10,14 @@ import 'auth_repository.dart';
 class NoteRepository {
   NoteRepository({
     required NoteApi api,
-    required ContentTypeApi contentTypeApi,
+    required ContentTypeRepository contentTypes,
     required AuthRepository auth,
   })  : _api = api,
-        _contentTypeApi = contentTypeApi,
+        _contentTypes = contentTypes,
         _auth = auth;
 
   final NoteApi _api;
-  final ContentTypeApi _contentTypeApi;
+  final ContentTypeRepository _contentTypes;
   final AuthRepository _auth;
 
   Future<List<Note>> fetchNotes() {
@@ -30,10 +29,11 @@ class NoteRepository {
     return _api.fetchTags(accessToken: _requireToken());
   }
 
-  /// Типи контенту — щоб знайти `content_type_id` за назвою для привʼязки.
-  Future<List<ContentType>> fetchContentTypes() {
-    return _contentTypeApi.fetchContentTypes(accessToken: _requireToken());
-  }
+  /// `content_type_id` за технічною назвою типу — зі спільного довідника.
+  ///
+  /// Довідник вантажиться на старті застосунку (див. `SplashCubit`), тож тут
+  /// запитів немає. `null`, якщо типу немає або довідник ще не завантажено.
+  int? contentTypesIdByName(String name) => _contentTypes.idByName(name);
 
   /// Створює записку. `value` — уже зашифрований текст, `keys` — назви ключів,
   /// `tags` — назви тегів (відсутні сервер створить сам). `objectId` +

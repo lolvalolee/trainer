@@ -40,3 +40,20 @@ class HabitDetailRoute extends RouteDestination {
   @override
   Object? args() => null;
 }
+
+/// Екран створення умови для привычки. Id привычки — параметром шляху.
+class ConditionCreateRoute extends RouteDestination {
+  ConditionCreateRoute(this.habitId);
+
+  final int habitId;
+
+  static const String scheme =
+      '${HabitsRoutesConfig.route}detail/:id/condition/create';
+
+  @override
+  String path() =>
+      '${HabitsRoutesConfig.moduleRoute}detail/$habitId/condition/create';
+
+  @override
+  Object? args() => null;
+}

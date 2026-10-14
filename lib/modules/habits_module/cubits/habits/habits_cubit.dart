@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../data/repositories/habit_repository.dart';
 import '../../../../data/services/auth_api.dart';
 import '../../../../domain/models/habit.dart';
+import '../../../../utils/timezone_iso.dart';
 
 part 'habits_state.dart';
 
@@ -55,5 +56,31 @@ class HabitsCubit extends Cubit<HabitsState> {
     }
     await load();
     return true;
+  }
+
+  /// Надсилає звіт про виконання привычки [id] зі статусом [status].
+  ///
+  /// [timezone] — назва зони профілю (напр. `Europe/Kyiv`): нею формуємо дату
+  /// з офсетом, який чекає сервер. Повертає `true` при успіху; список не
+  /// перечитуємо, бо звіт не змінює самі привычки.
+  Future<bool> report({
+    required int id,
+    required HabitReportStatus status,
+    String? timezone,
+  }) async {
+    try {
+      await _repository.report(
+        id: id,
+        date: toIsoWithTimezone(DateTime.now(), timezone),
+        status: status.wireValue,
+      );
+      return true;
+    } on AuthApiException catch (e) {
+      if (!isClosed) emit(HabitsFailed(e.message));
+      return false;
+    } on StateError catch (e) {
+      if (!isClosed) emit(HabitsFailed(e.message));
+      return false;
+    }
   }
 }

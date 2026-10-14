@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../data/repositories/note_repository.dart';
 import '../../../../data/services/auth_api.dart';
-import '../../../../domain/models/content_type.dart';
 import '../../../../domain/models/note.dart';
 import '../../../../domain/models/related_object.dart';
 import '../../../../domain/models/tag.dart';
@@ -49,10 +48,10 @@ class NotesCubit extends Cubit<NotesState> {
 
   /// Створює записку і перечитує список. Повертає `true` при успіху.
   ///
-  /// Якщо передано [related] — коментар привʼязуємо до обʼєкта: спершу знаходимо
-  /// `content_type_id` за назвою типу (зі списку `/api/content-type/`), потім
-  /// шлемо його разом з `object_id`. Якщо тип не знайдено — привʼязки не буде,
-  /// але коментар усе одно створиться.
+  /// Якщо передано [related] — коментар привʼязуємо до обʼєкта: беремо
+  /// `content_type_id` за назвою типу зі спільного довідника (він завантажений
+  /// на старті), потім шлемо його разом з `object_id`. Якщо тип не знайдено —
+  /// привʼязки не буде, але коментар усе одно створиться.
   Future<bool> add({
     required String value,
     required List<String> keys,
@@ -60,16 +59,10 @@ class NotesCubit extends Cubit<NotesState> {
     RelatedObject? related,
   }) async {
     try {
-      int? contentTypeId;
-      if (related != null) {
-        final types = await _repository.fetchContentTypes();
-        for (final ContentType type in types) {
-          if (type.name == related.contentTypeName) {
-            contentTypeId = type.id;
-            break;
-          }
-        }
-      }
+      final contentTypeId =
+          related == null ? null : _repository.contentTypesIdByName(
+        related.contentTypeName,
+      );
       await _repository.createNote(
         value: value,
         keys: keys,

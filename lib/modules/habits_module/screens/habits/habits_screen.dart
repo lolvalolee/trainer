@@ -7,9 +7,12 @@ import '../../../../data/repositories/key_vault_repository.dart';
 import '../../../../domain/models/habit.dart';
 import '../../../../resources/constants.dart';
 import '../../../../widgets/app_core/app_message.dart';
+import '../../../../widgets/app_core/app_notice.dart';
 import '../../../../widgets/app_core/app_page.dart';
+import '../../../core/auth_cubit.dart';
 import '../../cubits/habits/habits_cubit.dart';
 import '../../habits_routes_config.dart';
+import 'habit_report_dialog.dart';
 
 /// Список привычок: поки лише назви.
 class HabitsScreen extends StatefulWidget {
@@ -63,20 +66,52 @@ class _HabitsScreenState extends State<HabitsScreen> {
                 : _HabitsList(
                     habits: habits,
                     passwordFor: _keyVault.passwordFor,
+                    onReport: _report,
                   ),
           },
         ),
       );
+
+  /// Відкриває вікно звіту й надсилає вибір на сервер.
+  ///
+  /// Дату формує кубіт за зоною профілю. Повідомляємо результат лише коли
+  /// вибір справді зроблено (крестик — тихе закриття).
+  Future<void> _report(Habit habit) async {
+    final status = await showDialog<HabitReportStatus>(
+      context: context,
+      builder: (_) => const HabitReportDialog(),
+    );
+    if (status == null || !mounted) return;
+
+    final ok = await _cubit.report(
+      id: habit.id,
+      status: status,
+      timezone: Modular.get<AuthCubit>().state.user?.timezone,
+    );
+    if (!mounted) return;
+    if (ok) {
+      AppNotice.success('habits.reportSent'.tr());
+    } else {
+      AppNotice.error('common.unknownError'.tr());
+    }
+  }
 }
 
 /// Список назв привычок.
 class _HabitsList extends StatelessWidget {
-  const _HabitsList({required this.habits, required this.passwordFor});
+  const _HabitsList({
+    required this.habits,
+    required this.passwordFor,
+    required this.onReport,
+  });
 
   final List<Habit> habits;
 
   /// Пароль ключа за його назвою — щоб розшифрувати назву привычки.
   final String? Function(String name) passwordFor;
+
+  /// Відкрити вікно звіту для цієї привычки.
+  final ValueChanged<Habit> onReport;
 
   @override
   Widget build(BuildContext context) {
@@ -106,6 +141,11 @@ class _HabitsList extends StatelessWidget {
                       name.isEmpty ? 'common.noName'.tr() : name,
                       style: theme.textTheme.bodyMedium,
                     ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.assignment_turned_in_outlined),
+                    tooltip: 'habits.reportTitle'.tr(),
+                    onPressed: () => onReport(habit),
                   ),
                   Icon(Icons.chevron_right, color: theme.colorScheme.outline),
                 ],

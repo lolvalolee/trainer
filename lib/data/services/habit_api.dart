@@ -94,6 +94,32 @@ class HabitApi {
     }
   }
 
+  /// Надсилає звіт про виконання привычки
+  /// (`POST /api/user-habit/<id>/report/`).
+  ///
+  /// `date` — уже готовий ISO-рядок з офсетом зони користувача, `status` —
+  /// один зі `completed` / `skipped` / `failed`.
+  ///
+  /// Кидає [AuthApiException] при будь-якій невдачі.
+  Future<void> report({
+    required String accessToken,
+    required int id,
+    required String date,
+    required String status,
+  }) async {
+    try {
+      await _dio.post<void>(
+        '$_baseUrl$_path$id/report/',
+        data: {'date': date, 'status': status},
+        options: Options(
+          headers: {'Authorization': 'Bearer $accessToken'},
+        ),
+      );
+    } on DioException catch (e) {
+      throw AuthApiException(_messageFor(e));
+    }
+  }
+
   String _messageFor(DioException e) {
     final data = e.response?.data;
     if (data is Map && data['detail'] is String) {

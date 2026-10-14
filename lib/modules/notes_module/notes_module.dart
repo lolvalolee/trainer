@@ -1,8 +1,8 @@
 import 'package:flutter_modular/flutter_modular.dart';
 
 import '../../data/repositories/auth_repository.dart';
+import '../../data/repositories/content_type_repository.dart';
 import '../../data/repositories/note_repository.dart';
-import '../../data/services/content_type_api.dart';
 import '../../data/services/note_api.dart';
 import '../../domain/models/related_object.dart';
 import '../core_module.dart';
@@ -21,11 +21,11 @@ class NotesModule extends Module {
   @override
   void binds(i) {
     i.addLazySingleton(NoteApi.new);
-    i.addLazySingleton(ContentTypeApi.new);
     i.addLazySingleton(
       () => NoteRepository(
         api: i<NoteApi>(),
-        contentTypeApi: i<ContentTypeApi>(),
+        // Довідник типів контенту спільний для застосунку — беремо з ядра.
+        contentTypes: i<ContentTypeRepository>(),
         auth: i<AuthRepository>(),
       ),
     );

@@ -1,19 +1,24 @@
 import 'package:flutter_modular/flutter_modular.dart';
 
 import '../../data/repositories/auth_repository.dart';
+import '../../data/repositories/content_type_repository.dart';
 import '../../data/repositories/habit_repository.dart';
+import '../../data/services/condition_api.dart';
 import '../../data/services/habit_api.dart';
+import '../../data/services/handler_api.dart';
 import '../core_module.dart';
 import 'cubits/habit_detail/habit_detail_cubit.dart';
 import 'cubits/habits/habits_cubit.dart';
 import 'habits_routes_config.dart';
+import 'screens/condition_create/condition_form_screen.dart';
 import 'screens/habit_create/habit_form_screen.dart';
 import 'screens/habit_detail/habit_detail_screen.dart';
 import 'screens/habits/habits_screen.dart';
 
 /// Фіча «привычки»: свій api, репозиторій, кубіт і екран.
 ///
-/// Залежить від [CoreModule] — заради `AuthRepository` (щоб брати токен).
+/// Залежить від [CoreModule] — заради `AuthRepository` (щоб брати токен) і
+/// `ContentTypeRepository` (щоб знайти `content_type` привычки для умов).
 class HabitsModule extends Module {
   @override
   List<Module> get imports => [CoreModule()];
@@ -21,9 +26,13 @@ class HabitsModule extends Module {
   @override
   void binds(i) {
     i.addLazySingleton(HabitApi.new);
+    i.addLazySingleton(ConditionApi.new);
+    i.addLazySingleton(HandlerApi.new);
     i.addLazySingleton(
       () => HabitRepository(
         api: i<HabitApi>(),
+        conditionApi: i<ConditionApi>(),
+        handlerApi: i<HandlerApi>(),
         auth: i<AuthRepository>(),
       ),
     );
@@ -31,7 +40,10 @@ class HabitsModule extends Module {
       () => HabitsCubit(repository: i<HabitRepository>()),
     );
     i.addLazySingleton(
-      () => HabitDetailCubit(repository: i<HabitRepository>()),
+      () => HabitDetailCubit(
+        repository: i<HabitRepository>(),
+        contentTypes: i<ContentTypeRepository>(),
+      ),
     );
   }
 
@@ -48,6 +60,12 @@ class HabitsModule extends Module {
     r.child(
       HabitDetailRoute.scheme,
       child: (context) => HabitDetailScreen(
+        habitId: int.parse(Modular.args.params['id'] as String),
+      ),
+    );
+    r.child(
+      ConditionCreateRoute.scheme,
+      child: (context) => ConditionFormScreen(
         habitId: int.parse(Modular.args.params['id'] as String),
       ),
     );

@@ -4,6 +4,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../data/repositories/auth_repository.dart';
+import '../../data/repositories/content_type_repository.dart';
 import '../../data/services/auth_api.dart';
 import '../../domain/models/auth_session.dart';
 import '../../domain/models/user.dart';
@@ -16,8 +17,11 @@ part 'auth_state.dart';
 /// мають бачити той самий стан. Підписаний на репозиторій, тож єдине джерело
 /// правди — сховище, а не поля кубіта.
 class AuthCubit extends Cubit<AuthState> {
-  AuthCubit({required AuthRepository repository})
-      : _repository = repository,
+  AuthCubit({
+    required AuthRepository repository,
+    required ContentTypeRepository contentTypes,
+  })  : _repository = repository,
+        _contentTypes = contentTypes,
         super(AuthState(repository.current)) {
     _subscription = _repository.changes.listen(
       (session) => emit(state.copyWith(session: session, clearError: true)),
@@ -25,6 +29,7 @@ class AuthCubit extends Cubit<AuthState> {
   }
 
   final AuthRepository _repository;
+  final ContentTypeRepository _contentTypes;
   late final StreamSubscription<AuthSession> _subscription;
 
   /// Базова адреса сервера — щоб екран зібрав повний URL зображення профілю.
@@ -55,7 +60,20 @@ class AuthCubit extends Cubit<AuthState> {
     }
 
     await loadProfile();
+    // Довідник типів контенту спільний для застосунку — тримаємо його готовим
+    // одразу після входу (на старті для вже залогіненого це робить заставка).
+    await _loadContentTypes();
     return true;
+  }
+
+  /// Тягне довідник типів контенту, не валячи вхід при невдачі: без нього
+  /// застосунок працює, лише привʼязка коментарів не спрацює.
+  Future<void> _loadContentTypes() async {
+    try {
+      await _contentTypes.load();
+    } catch (_) {
+      // Ігноруємо — довідник не критичний для входу.
+    }
   }
 
   /// Завантажує профіль користувача і кладе його у стан.

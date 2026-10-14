@@ -1,9 +1,11 @@
 import 'package:flutter_modular/flutter_modular.dart';
 
 import '../data/repositories/auth_repository.dart';
+import '../data/repositories/content_type_repository.dart';
 import '../data/repositories/key_vault_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../data/services/auth_api.dart';
+import '../data/services/content_type_api.dart';
 import 'core/auth_cubit.dart';
 import 'core/settings_cubit.dart';
 
@@ -23,10 +25,26 @@ class CoreModule extends Module {
     // формі ключа, і розшифруванню, і виходу (де їх стираємо).
     i.addSingleton(KeyVaultRepository.new);
 
+    // Довідник типів контенту спільний для всього застосунку (привʼязка
+    // коментарів до обʼєктів тощо), тож тримаємо його в ядрі, а не у фічі
+    // notes, і вантажимо один раз на старті.
+    i.addSingleton(ContentTypeApi.new);
+    i.addSingleton(
+      () => ContentTypeRepository(
+        api: i<ContentTypeApi>(),
+        auth: i<AuthRepository>(),
+      ),
+    );
+
     // Загальний для застосунку кубіт. Lazy, а не eager: eager-binds будуються
     // під час commit, ще до того як звʼязані інжектори підключені.
     i.addLazySingleton(() => SettingsCubit(repository: i<SettingsRepository>()));
-    i.addLazySingleton(() => AuthCubit(repository: i<AuthRepository>()));
+    i.addLazySingleton(
+      () => AuthCubit(
+        repository: i<AuthRepository>(),
+        contentTypes: i<ContentTypeRepository>(),
+      ),
+    );
   }
 }
 

@@ -95,5 +95,29 @@
     "empty": "No forms yet",
     "deleteTitle": "Delete form",
     "deleteQuestion": "Delete \"{}\"?"
+  },
+  "scripts": {
+    "title": "Scripts",
+    "empty": "No scripts yet"
+  },
+  "regularEvents": {
+    "title": "Regular events",
+    "empty": "No regular events yet",
+    "createTitle": "New regular event",
+    "name": "Name",
+    "weekdays": "Weekdays",
+    "tags": "Tags",
+    "public": "Public",
+    "created": "Regular event created",
+    "createError": "Could not create regular event"
+  },
+  "weekdays": {
+    "sunday": "Sunday",
+    "monday": "Monday",
+    "tuesday": "Tuesday",
+    "wednesday": "Wednesday",
+    "thursday": "Thursday",
+    "friday": "Friday",
+    "saturday": "Saturday"
   }
 }

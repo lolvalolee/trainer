@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../data/repositories/content_type_repository.dart';
 import '../../../../data/repositories/key_vault_repository.dart';
 import '../../../../data/repositories/settings_repository.dart';
 import '../../../../resources/constants.dart';
@@ -19,14 +20,17 @@ class SplashCubit extends Cubit<SplashState> {
     required SettingsRepository settings,
     required AuthCubit auth,
     required KeyVaultRepository keyVault,
+    required ContentTypeRepository contentTypes,
   })  : _settings = settings,
         _auth = auth,
         _keyVault = keyVault,
+        _contentTypes = contentTypes,
         super(const SplashLoading());
 
   final SettingsRepository _settings;
   final AuthCubit _auth;
   final KeyVaultRepository _keyVault;
+  final ContentTypeRepository _contentTypes;
 
   Future<void> initialise() async {
     // Усі операції стартують одночасно: пауза не додається до завантаження,
@@ -38,9 +42,27 @@ class SplashCubit extends Cubit<SplashState> {
       Future<void>.delayed(splashMinimumDuration),
     ]);
 
+    // Довідник типів контенту потрібен застосунку загалом, тож вантажимо тут,
+    // а не ліниво в екрані. Лише для залогіненого: без токена запит впаде, а
+    // після входу профіль усе одно перебудує сесію (див. `AuthCubit`).
+    await _loadContentTypes();
+
     // Екран міг зникнути, поки ми чекали. emit() у закритий кубіт кидає.
     if (isClosed) return;
     emit(SplashReady(isLoggedIn: _auth.state.isLoggedIn));
+  }
+
+  /// Тягне довідник типів контенту, не валячи старт при невдачі.
+  ///
+  /// Помилку ковтаємо навмисно: без довідника застосунок працює (привʼязка
+  /// коментарів просто не спрацює), а от падіння заставки заблокувало б усе.
+  Future<void> _loadContentTypes() async {
+    if (!_auth.state.isLoggedIn) return;
+    try {
+      await _contentTypes.load();
+    } catch (_) {
+      // Ігноруємо — довідник не критичний для входу в застосунок.
+    }
   }
 }
 

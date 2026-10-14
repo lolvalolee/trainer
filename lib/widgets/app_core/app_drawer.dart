@@ -5,6 +5,7 @@ import 'package:flutter_modular/flutter_modular.dart';
 import '../../modules/dashboard_module/dashboard_routes_config.dart';
 import '../../modules/exercises_module/exercises_routes_config.dart';
 import '../../modules/habits_module/habits_routes_config.dart';
+import '../../modules/regular_events_module/regular_events_routes_config.dart';
 import '../../modules/settings_module/settings_routes_config.dart';
 import '../../modules/training_module/training_routes_config.dart';
 
@@ -73,6 +74,11 @@ List<_DrawerItem> get _items => [
         Icons.repeat_outlined,
         'habits.title'.tr(),
         HabitsListRoute().path(),
+      ),
+      _DrawerItem(
+        Icons.event_available_outlined,
+        'regularEvents.title'.tr(),
+        RegularEventsListRoute().path(),
       ),
       _DrawerItem(
         Icons.settings_outlined,

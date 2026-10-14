@@ -1,5 +1,6 @@
 import 'package:flutter_modular/flutter_modular.dart';
 
+import '../../data/repositories/content_type_repository.dart';
 import '../../data/repositories/key_vault_repository.dart';
 import '../../data/repositories/settings_repository.dart';
 import '../core/auth_cubit.dart';
@@ -19,7 +20,11 @@ import '../messages_module/messages_module.dart';
 import '../messages_module/messages_routes_config.dart';
 import '../notes_module/notes_module.dart';
 import '../notes_module/notes_routes_config.dart';
+import '../regular_events_module/regular_events_module.dart';
+import '../regular_events_module/regular_events_routes_config.dart';
 import '../login_module/login_routes_config.dart';
+import '../scripts_module/scripts_module.dart';
+import '../scripts_module/scripts_routes_config.dart';
 import '../settings_module/settings_module.dart';
 import '../settings_module/settings_routes_config.dart';
 import '../training_module/training_module.dart';
@@ -40,6 +45,7 @@ class AppModule extends Module {
         settings: i<SettingsRepository>(),
         auth: i<AuthCubit>(),
         keyVault: i<KeyVaultRepository>(),
+        contentTypes: i<ContentTypeRepository>(),
       ),
     );
   }
@@ -95,6 +101,16 @@ class AppModule extends Module {
     r.module(
       HabitsRoutesConfig.moduleRoute,
       module: HabitsModule(),
+      transition: TransitionType.rightToLeft,
+    );
+    r.module(
+      RegularEventsRoutesConfig.moduleRoute,
+      module: RegularEventsModule(),
+      transition: TransitionType.rightToLeft,
+    );
+    r.module(
+      ScriptsRoutesConfig.moduleRoute,
+      module: ScriptsModule(),
       transition: TransitionType.rightToLeft,
     );
   }

@@ -14,6 +14,11 @@ class Habit extends Equatable {
     this.countPerDay,
   });
 
+  /// Технічна назва моделі — те саме `verbose_name`, що й на сервері
+  /// (`UserHabit`). Використовується там, де потрібен стабільний машинний
+  /// ідентифікатор типу контенту, а не локалізований підпис.
+  static const String verboseName = 'UserHabit';
+
   factory Habit.fromJson(Map<String, dynamic> json) => Habit(
         id: (json['id'] as num).toInt(),
         name: LocalizedValue.fromJson(json['name']),
@@ -28,4 +33,18 @@ class Habit extends Equatable {
 
   @override
   List<Object?> get props => [id, name, countPerDay];
+}
+
+/// Статус звіту про виконання привычки.
+///
+/// `wireValue` — саме те значення, яке чекає сервер у полі `status`.
+enum HabitReportStatus {
+  completed('completed'),
+  skipped('skipped'),
+  failed('failed');
+
+  const HabitReportStatus(this.wireValue);
+
+  /// Значення для відправки на сервер.
+  final String wireValue;
 }
