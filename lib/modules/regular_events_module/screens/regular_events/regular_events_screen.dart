@@ -33,16 +33,27 @@ class _RegularEventsScreenState extends State<RegularEventsScreen> {
   }
 
   Future<void> _openCreate() async {
+    // Список не перечитуємо: створення прилетить по WebSocket і оновить стан.
     await Modular.to.pushNamed(RegularEventCreateRoute().path());
-    if (mounted) _cubit.load();
+  }
+
+  /// Гарантує, що профіль завантажено, і повертає зону користувача.
+  ///
+  /// Профіль тягне dashboard, але екран може відкритися й без нього (прямий
+  /// перехід) — тоді `user.timezone` порожній, і час пішов би як UTC. Тому
+  /// перед запитом догружаємо профіль, якщо його ще немає.
+  Future<String?> _resolveTimezone() async {
+    if (_auth.state.user == null) {
+      await _auth.loadProfile();
+    }
+    return _auth.state.user?.timezone;
   }
 
   /// Запускає подію [event]. Час старту береться за зоною профілю.
   Future<void> _start(RegularEvent event) async {
-    final ok = await _cubit.start(
-      event: event,
-      timezone: _auth.state.user?.timezone,
-    );
+    final timezone = await _resolveTimezone();
+    if (!mounted) return;
+    final ok = await _cubit.start(event: event, timezone: timezone);
     if (!mounted) return;
     if (ok) {
       AppNotice.success('regularEvents.started'.tr());
@@ -53,10 +64,9 @@ class _RegularEventsScreenState extends State<RegularEventsScreen> {
 
   /// Завершує подію [event]. Час завершення береться за зоною профілю.
   Future<void> _end(RegularEvent event) async {
-    final ok = await _cubit.end(
-      id: event.id,
-      timezone: _auth.state.user?.timezone,
-    );
+    final timezone = await _resolveTimezone();
+    if (!mounted) return;
+    final ok = await _cubit.end(id: event.id, timezone: timezone);
     if (!mounted) return;
     if (ok) {
       AppNotice.success('regularEvents.finished'.tr());

@@ -8,6 +8,7 @@ import '../data/services/auth_api.dart';
 import '../data/services/content_type_api.dart';
 import 'core/auth_cubit.dart';
 import 'core/settings_cubit.dart';
+import 'core/user_socket_cubit.dart';
 
 /// Єдине джерело правди для репозиторіїв і сервісів.
 ///
@@ -43,6 +44,13 @@ class CoreModule extends Module {
       () => AuthCubit(
         repository: i<AuthRepository>(),
         contentTypes: i<ContentTypeRepository>(),
+      ),
+    );
+    // Канал користувача: слідкує за сесією і тримає WebSocket `/ws/user/<id>/`.
+    i.addLazySingleton(
+      () => UserSocketCubit(
+        auth: i<AuthCubit>(),
+        authRepository: i<AuthRepository>(),
       ),
     );
   }

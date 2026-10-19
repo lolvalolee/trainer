@@ -24,6 +24,11 @@ class RegularEvent extends Equatable {
     this.tags = const [],
   });
 
+  /// Технічна назва моделі — те саме `verbose_name`, що й на сервері
+  /// (`RegularEvent`). Сервер кладе його у вебсокет-повідомлення як
+  /// `object_type`, тож за ним знаходимо, який кубіт має оновити список.
+  static const String verboseName = 'RegularEvent';
+
   factory RegularEvent.fromJson(Map<String, dynamic> json) => RegularEvent(
         id: (json['id'] as num).toInt(),
         name: LocalizedValue.fromJson(json['name']),

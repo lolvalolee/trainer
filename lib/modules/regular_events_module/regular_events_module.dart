@@ -3,6 +3,7 @@ import 'package:flutter_modular/flutter_modular.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/regular_event_repository.dart';
 import '../../data/services/regular_event_api.dart';
+import '../core/user_socket_cubit.dart';
 import '../core_module.dart';
 import 'cubits/regular_events/regular_events_cubit.dart';
 import 'regular_events_routes_config.dart';
@@ -27,7 +28,11 @@ class RegularEventsModule extends Module {
       ),
     );
     i.addLazySingleton(
-      () => RegularEventsCubit(repository: i<RegularEventRepository>()),
+      () => RegularEventsCubit(
+        repository: i<RegularEventRepository>(),
+        // Канал користувача з ядра: список оновлюється «наживо» на зміни.
+        userSocket: i<UserSocketCubit>(),
+      ),
     );
   }
 

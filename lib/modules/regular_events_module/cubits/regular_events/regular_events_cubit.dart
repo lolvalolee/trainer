@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -5,7 +7,10 @@ import '../../../../data/repositories/regular_event_repository.dart';
 import '../../../../data/services/auth_api.dart';
 import '../../../../domain/models/regular_event.dart';
 import '../../../../domain/models/tag.dart';
+import '../../../../domain/models/user_socket_message.dart';
+import '../../../../utils/json.dart';
 import '../../../../utils/timezone_iso.dart';
+import '../../../core/user_socket_cubit.dart';
 
 part 'regular_events_state.dart';
 
@@ -13,12 +18,21 @@ part 'regular_events_state.dart';
 ///
 /// Тягне список із репозиторію, уміє створювати події, а теги (для форми)
 /// вантажить окремо — вони не залежать від списку.
+///
+/// Також слухає [UserSocketCubit]: коли канал повідомляє про зміни обʼєктів
+/// типу [RegularEvent.verboseName], список оновлюється на місці (upsert), без
+/// повторного запиту до сервера.
 class RegularEventsCubit extends Cubit<RegularEventsState> {
-  RegularEventsCubit({required RegularEventRepository repository})
-      : _repository = repository,
-        super(const RegularEventsLoading());
+  RegularEventsCubit({
+    required RegularEventRepository repository,
+    UserSocketCubit? userSocket,
+  })  : _repository = repository,
+        super(const RegularEventsLoading()) {
+    _socketSub = userSocket?.itemsChanged.listen(_onSocketMessage);
+  }
 
   final RegularEventRepository _repository;
+  StreamSubscription<UserSocketMessage>? _socketSub;
 
   Future<void> load() async {
     emit(const RegularEventsLoading());
@@ -45,7 +59,7 @@ class RegularEventsCubit extends Cubit<RegularEventsState> {
     }
   }
 
-  /// Створює регулярну подію і перечитує список. Повертає `true` при успіху.
+  /// Створює регулярну подію. Повертає `true` при успіху.
   Future<bool> add({
     required String value,
     required List<String> keys,
@@ -70,16 +84,16 @@ class RegularEventsCubit extends Cubit<RegularEventsState> {
       if (!isClosed) emit(RegularEventsFailed(e.message));
       return false;
     }
-    await load();
+    // Список не перечитуємо: сервер розішле зміну по WebSocket, і
+    // `_onSocketMessage` доллє обʼєкт у поточний стан (upsert).
     return true;
   }
 
-  /// Запускає регулярну подію [event] і перечитує список.
+  /// Запускає регулярну подію [event]. `true` при успіху.
   ///
   /// `title` — повна копія назви події (`value` + `keys`), як того чекає
   /// сервер. `start` формуємо з поточного часу за зоною профілю [timezone]
-  /// (той самий формат, що й в інших datetime-полях). Повертає `true` при
-  /// успіху.
+  /// (той самий формат, що й в інших datetime-полях).
   Future<bool> start({
     required RegularEvent event,
     String? timezone,
@@ -98,11 +112,11 @@ class RegularEventsCubit extends Cubit<RegularEventsState> {
       if (!isClosed) emit(RegularEventsFailed(e.message));
       return false;
     }
-    await load();
+    // Стан оновить WebSocket-повідомлення, а не повторний запит списку.
     return true;
   }
 
-  /// Завершує регулярну подію [id] і перечитує список. `true` при успіху.
+  /// Завершує регулярну подію [id]. `true` при успіху.
   ///
   /// `end` формуємо з поточного часу за зоною профілю [timezone].
   Future<bool> end({required int id, String? timezone}) async {
@@ -118,7 +132,46 @@ class RegularEventsCubit extends Cubit<RegularEventsState> {
       if (!isClosed) emit(RegularEventsFailed(e.message));
       return false;
     }
-    await load();
+    // Стан оновить WebSocket-повідомлення, а не повторний запит списку.
     return true;
+  }
+
+  /// Реагує на повідомлення каналу: якщо це зміни регулярних подій — робимо
+  /// upsert у поточний список. Інші `objectType` ігноруємо.
+  void _onSocketMessage(UserSocketMessage message) {
+    if (message.objectType != RegularEvent.verboseName) return;
+
+    final incoming = [
+      for (final item in message.data)
+        if (asMap(item) case final map?) RegularEvent.fromJson(map),
+    ];
+    if (incoming.isEmpty) return;
+
+    // Оновлюємо лише коли список уже показано: інакше немає сенсу — `load()`
+    // однаково принесе свіжі дані. Поки стан інший (`loading`/`failed`) — нічого.
+    final state = this.state;
+    if (state is! RegularEventsReady) return;
+    if (isClosed) return;
+
+    emit(RegularEventsReady(_upsert(state.events, incoming)));
+  }
+
+  /// Зливає [incoming] у [current] за `id`: наявні замінює, відсутні додає.
+  /// Обʼєкти, яких немає в [incoming], лишаються як були.
+  List<RegularEvent> _upsert(
+    List<RegularEvent> current,
+    List<RegularEvent> incoming,
+  ) {
+    final byId = {for (final event in current) event.id: event};
+    for (final event in incoming) {
+      byId[event.id] = event;
+    }
+    return byId.values.toList();
+  }
+
+  @override
+  Future<void> close() async {
+    await _socketSub?.cancel();
+    return super.close();
   }
 }

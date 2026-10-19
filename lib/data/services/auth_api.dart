@@ -13,9 +13,16 @@ class AuthApi {
       : _dio = dio ?? Dio(),
         _baseUrl = baseUrl ?? defaultBaseUrl;
 
-  /// Базова адреса бекенду. Для Android-емулятора `127.0.0.1` — це сам
-  /// емулятор, тому за потреби заміни на `http://10.0.2.2:8000`.
-  static const String defaultBaseUrl = 'http://127.0.0.1:8000';
+  /// Базова адреса бекенду.
+  ///
+  /// Задається при збірці `--dart-define=API_BASE_URL=...`. Порожній рядок
+  /// (типово) — це **відносні** запити до того ж хоста, з якого відкрито
+  /// застосунок: так працює і за ngrok/проксі, і в проді, коли фронт і API на
+  /// одному домені. Абсолютну адресу вказуй лише коли API справді окремо.
+  static const String defaultBaseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: '',
+  );
 
   static const String _signInPath = '/api/auth-token/signin/';
   static const String _profilePath = '/api/profile/';

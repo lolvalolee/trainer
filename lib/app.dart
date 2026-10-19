@@ -8,6 +8,7 @@ import 'data/repositories/settings_repository.dart';
 import 'modules/app_module/cubits/splash/splash_cubit.dart';
 import 'modules/core/auth_cubit.dart';
 import 'modules/core/settings_cubit.dart';
+import 'modules/core/user_socket_cubit.dart';
 import 'resources/constants.dart';
 import 'resources/theme/app_text_styles.dart';
 import 'resources/theme/app_theme.dart';
@@ -67,7 +68,24 @@ class _AppState extends State<App> {
       // Ініціалізація не вдалась (напр. проблеми зі сховищем) — усе одно
       // показуємо застосунок: екран входу зможе відпрацювати далі.
     }
+
+    // Піднімаємо канал користувача: він сам підпишеться на сесію і відкриє
+    // WebSocket `/ws/user/<id>/`, щойно зʼявиться залогінений профіль.
+    _startUserSocket();
+
     if (mounted) setState(() => _ready = true);
+  }
+
+  /// Створює [UserSocketCubit], щоб він почав слідкувати за сесією.
+  ///
+  /// Сам кубіт нічого не рендерить — він лише тримає канал у відповідності до
+  /// стану авторизації. Тут ми змушуємо його інстанціюватися на старті.
+  void _startUserSocket() {
+    try {
+      Modular.get<UserSocketCubit>();
+    } catch (_) {
+      // Канал не критичний для роботи застосунку — мовчки продовжуємо.
+    }
   }
 
   @override
