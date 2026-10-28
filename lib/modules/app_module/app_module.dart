@@ -20,6 +20,8 @@ import '../messages_module/messages_module.dart';
 import '../messages_module/messages_routes_config.dart';
 import '../notes_module/notes_module.dart';
 import '../notes_module/notes_routes_config.dart';
+import '../private_settings_module/private_settings_module.dart';
+import '../private_settings_module/private_settings_routes_config.dart';
 import '../regular_events_module/regular_events_module.dart';
 import '../regular_events_module/regular_events_routes_config.dart';
 import '../login_module/login_routes_config.dart';
@@ -91,6 +93,11 @@ class AppModule extends Module {
     r.module(
       NotesRoutesConfig.moduleRoute,
       module: NotesModule(),
+      transition: TransitionType.rightToLeft,
+    );
+    r.module(
+      PrivateSettingsRoutesConfig.moduleRoute,
+      module: PrivateSettingsModule(),
       transition: TransitionType.rightToLeft,
     );
     r.module(

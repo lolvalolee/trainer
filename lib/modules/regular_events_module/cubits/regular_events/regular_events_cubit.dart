@@ -89,6 +89,58 @@ class RegularEventsCubit extends Cubit<RegularEventsState> {
     return true;
   }
 
+  /// Оновлює регулярну подію [id]. Повертає `true` при успіху.
+  Future<bool> update({
+    required int id,
+    required String value,
+    required List<String> keys,
+    required List<String> tags,
+    bool? public,
+  }) async {
+    try {
+      await _repository.updateEvent(
+        id: id,
+        value: value,
+        keys: keys,
+        tags: tags,
+        public: public,
+      );
+    } on AuthApiException catch (e) {
+      if (!isClosed) emit(RegularEventsFailed(e.message));
+      return false;
+    } on StateError catch (e) {
+      if (!isClosed) emit(RegularEventsFailed(e.message));
+      return false;
+    }
+    return true;
+  }
+
+  /// Видаляє регулярну подію [id]. `true` при успіху.
+  ///
+  /// Список не перечитуємо: сервер розішле зміну по WebSocket. Але одразу
+  /// прибираємо подію локально, щоб інтерфейс реагував без затримки.
+  Future<bool> delete(int id) async {
+    try {
+      await _repository.deleteEvent(id);
+    } on AuthApiException catch (e) {
+      if (!isClosed) emit(RegularEventsFailed(e.message));
+      return false;
+    } on StateError catch (e) {
+      if (!isClosed) emit(RegularEventsFailed(e.message));
+      return false;
+    }
+    final state = this.state;
+    if (state is RegularEventsReady && !isClosed) {
+      emit(
+        RegularEventsReady([
+          for (final event in state.events)
+            if (event.id != id) event,
+        ]),
+      );
+    }
+    return true;
+  }
+
   /// Запускає регулярну подію [event]. `true` при успіху.
   ///
   /// `title` — повна копія назви події (`value` + `keys`), як того чекає

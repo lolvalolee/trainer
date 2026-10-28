@@ -4,7 +4,7 @@ import '../../domain/models/script.dart';
 import '../../utils/json.dart';
 import 'auth_api.dart';
 
-/// Обгортка над `GET /api/handler/`.
+/// Обгортка над `GET/DELETE /api/handler/` і `POST /api/handler/<id>/execute/`.
 ///
 /// Ендпоінт захищений — потрібен `access`-токен у заголовку `Authorization`.
 /// Сервер віддає пагінований список, беремо `results`.
@@ -36,6 +36,42 @@ class ScriptApi {
     }
   }
 
+  /// Запускає скрипт (`POST /api/handler/<id>/execute/`).
+  ///
+  /// Кидає [AuthApiException] при будь-якій невдачі.
+  Future<void> executeScript({
+    required String accessToken,
+    required int id,
+  }) async {
+    try {
+      await _dio.post<void>(
+        '$_baseUrl$_path$id/execute/',
+        options: Options(
+          headers: {'Authorization': 'Bearer $accessToken'},
+        ),
+      );
+    } on DioException catch (e) {
+      throw AuthApiException(_messageFor(e));
+    }
+  }
+
+  /// Видаляє скрипт (`DELETE /api/handler/<id>/`).
+  Future<void> deleteScript({
+    required String accessToken,
+    required int id,
+  }) async {
+    try {
+      await _dio.delete<void>(
+        '$_baseUrl$_path$id/',
+        options: Options(
+          headers: {'Authorization': 'Bearer $accessToken'},
+        ),
+      );
+    } on DioException catch (e) {
+      throw AuthApiException(_messageFor(e));
+    }
+  }
+
   String _messageFor(DioException e) {
     final data = e.response?.data;
     if (data is Map && data['detail'] is String) {
@@ -53,3 +89,4 @@ class ScriptApi {
     }
   }
 }
+

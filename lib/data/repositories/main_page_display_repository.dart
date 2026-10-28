@@ -22,4 +22,20 @@ class MainPageDisplayRepository {
     }
     return _api.fetchItems(accessToken: token);
   }
+
+  /// Додає обʼєкт на головну за `contentTypeId` + `objectId`.
+  Future<void> assign({
+    required int contentTypeId,
+    required int objectId,
+  }) {
+    final token = _auth.current.access;
+    if (token == null || token.isEmpty) {
+      throw StateError('Немає токена доступу — спершу потрібен вхід');
+    }
+    return _api.assign(
+      accessToken: token,
+      contentTypeId: contentTypeId,
+      objectId: objectId,
+    );
+  }
 }

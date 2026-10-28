@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
+import '../../../../data/repositories/content_type_repository.dart';
 import '../../../../data/repositories/key_vault_repository.dart';
+import '../../../../data/repositories/main_page_display_repository.dart';
 import '../../../../domain/models/regular_event.dart';
 import '../../../../resources/constants.dart';
 import '../../../../widgets/app_core/app_message.dart';
@@ -25,6 +29,9 @@ class _RegularEventsScreenState extends State<RegularEventsScreen> {
   final RegularEventsCubit _cubit = Modular.get<RegularEventsCubit>();
   final KeyVaultRepository _keyVault = Modular.get<KeyVaultRepository>();
   final AuthCubit _auth = Modular.get<AuthCubit>();
+  final MainPageDisplayRepository _mainPageDisplay =
+      Modular.get<MainPageDisplayRepository>();
+  final ContentTypeRepository _contentTypes = Modular.get<ContentTypeRepository>();
 
   @override
   void initState() {
@@ -75,6 +82,110 @@ class _RegularEventsScreenState extends State<RegularEventsScreen> {
     }
   }
 
+  /// Відкриває модальне вікно дій над подією (по центру екрана).
+  Future<void> _openActions(RegularEvent event) async {
+    // Подія вже запускалась — тоді пропонуємо лише «Закончить», інакше «Начать».
+    final isRunning = event.startedAt != null;
+    final action = await showDialog<_EventAction>(
+      context: context,
+      builder: (context) {
+        final theme = Theme.of(context);
+        return AlertDialog(
+          contentPadding: const EdgeInsets.symmetric(vertical: 8),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // «Начать» і «Закончить» — взаємовиключні: показуємо лише одне.
+              if (isRunning)
+                ListTile(
+                  leading: const Icon(Icons.stop),
+                  title: const Text('Закончить'),
+                  onTap: () => Navigator.of(context).pop(_EventAction.end),
+                )
+              else
+                ListTile(
+                  leading: const Icon(Icons.play_arrow),
+                  title: const Text('Начать'),
+                  onTap: () => Navigator.of(context).pop(_EventAction.start),
+                ),
+              ListTile(
+                leading: const Icon(Icons.edit_outlined),
+                title: const Text('Редактировать'),
+                onTap: () => Navigator.of(context).pop(_EventAction.edit),
+              ),
+              ListTile(
+                leading: const Icon(Icons.dashboard_customize_outlined),
+                title: const Text('Добавить на главную'),
+                onTap: () => Navigator.of(context).pop(_EventAction.assign),
+              ),
+              ListTile(
+                leading: Icon(Icons.delete_outline, color: theme.colorScheme.error),
+                title: Text(
+                  'Удалить',
+                  style: TextStyle(color: theme.colorScheme.error),
+                ),
+                onTap: () => Navigator.of(context).pop(_EventAction.delete),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+    if (action == null || !mounted) return;
+
+    switch (action) {
+      case _EventAction.start:
+        await _start(event);
+      case _EventAction.end:
+        await _end(event);
+      case _EventAction.edit:
+        await _edit(event);
+      case _EventAction.assign:
+        await _assign(event);
+      case _EventAction.delete:
+        await _delete(event);
+    }
+  }
+
+  /// Відкриває форму редагування події [event].
+  Future<void> _edit(RegularEvent event) async {
+    await Modular.to.pushNamed(
+      RegularEventCreateRoute().path(),
+      arguments: event,
+    );
+  }
+
+  /// Додає подію [event] на головну (`POST /api/dashboard/assign/`).
+  Future<void> _assign(RegularEvent event) async {
+    final contentTypeId = _contentTypes.idByName(RegularEvent.verboseName);
+    if (contentTypeId == null) {
+      AppNotice.error('Не вдалося визначити тип події');
+      return;
+    }
+    try {
+      await _mainPageDisplay.assign(
+        contentTypeId: contentTypeId,
+        objectId: event.id,
+      );
+      if (!mounted) return;
+      AppNotice.success('Додано на головну');
+    } catch (_) {
+      if (!mounted) return;
+      AppNotice.error('common.unknownError'.tr());
+    }
+  }
+
+  /// Видаляє подію [event].
+  Future<void> _delete(RegularEvent event) async {
+    final ok = await _cubit.delete(event.id);
+    if (!mounted) return;
+    if (ok) {
+      AppNotice.success('Видалено');
+    } else {
+      AppNotice.error('common.unknownError'.tr());
+    }
+  }
+
   @override
   Widget build(BuildContext context) => AppPage(
         title: 'regularEvents.title'.tr(),
@@ -104,8 +215,7 @@ class _RegularEventsScreenState extends State<RegularEventsScreen> {
                 : _EventsList(
                     events: events,
                     passwordFor: _keyVault.passwordFor,
-                    onStart: _start,
-                    onEnd: _end,
+                    onActions: _openActions,
                   ),
           },
         ),
@@ -117,8 +227,7 @@ class _EventsList extends StatelessWidget {
   const _EventsList({
     required this.events,
     required this.passwordFor,
-    required this.onStart,
-    required this.onEnd,
+    required this.onActions,
   });
 
   final List<RegularEvent> events;
@@ -126,11 +235,8 @@ class _EventsList extends StatelessWidget {
   /// Пароль ключа за назвою — щоб розшифрувати назву події.
   final String? Function(String name) passwordFor;
 
-  /// Запустити подію (кнопка «Почати»).
-  final ValueChanged<RegularEvent> onStart;
-
-  /// Завершити подію (кнопка «Закінчити»).
-  final ValueChanged<RegularEvent> onEnd;
+  /// Відкрити модальне вікно дій над подією (шестерёнка).
+  final ValueChanged<RegularEvent> onActions;
 
   @override
   Widget build(BuildContext context) {
@@ -167,22 +273,22 @@ class _EventsList extends StatelessWidget {
                         style: theme.textTheme.bodyMedium,
                       ),
                     ),
-                    // Кнопка дії: «Почати», якщо ще не почато; «Закінчити» —
-                    // якщо подія триває.
+                    // Індикатор стану: подія триває чи ні.
                     if (isRunning)
-                      FilledButton.tonalIcon(
-                        onPressed: () => onEnd(event),
-                        icon: const Icon(Icons.stop),
-                        label: Text('regularEvents.finish'.tr()),
-                      )
-                    else
-                      FilledButton.tonalIcon(
-                        onPressed: () => onStart(event),
-                        icon: const Icon(Icons.play_arrow),
-                        label: Text('regularEvents.start'.tr()),
+                      Icon(
+                        Icons.play_circle_outline,
+                        color: theme.colorScheme.primary,
                       ),
+                    // Дії над подією: модальне вікно з кнопками.
+                    IconButton(
+                      icon: const Icon(Icons.settings_outlined),
+                      tooltip: 'Налаштування',
+                      onPressed: () => onActions(event),
+                    ),
                   ],
                 ),
+                // Скільки часу вже триває подія (оновлюється щосекунди).
+                _ElapsedSinceStart(startedAt: event.startedAt),
                 if (weekdays.isNotEmpty) ...[
                   const SizedBox(height: 6),
                   Row(
@@ -232,5 +338,85 @@ class _EventsList extends StatelessWidget {
       if (day.value == value) return day.label.tr();
     }
     return '';
+  }
+}
+
+/// Дії над регулярною подією з модального вікна.
+enum _EventAction { start, end, edit, assign, delete }
+
+/// Показує, скільки часу вже минуло від старту події.
+///
+/// Якщо [startedAt] порожній — нічого не малює. Інакше щосекунди перераховує
+/// різницю між «зараз» і часом старту та показує її як `HH:MM:SS`
+/// (години можуть перевищувати 24).
+class _ElapsedSinceStart extends StatefulWidget {
+  const _ElapsedSinceStart({required this.startedAt});
+
+  /// Час старту (ISO-рядок, як прийшов з сервера) або `null`.
+  final String? startedAt;
+
+  @override
+  State<_ElapsedSinceStart> createState() => _ElapsedSinceStartState();
+}
+
+class _ElapsedSinceStartState extends State<_ElapsedSinceStart> {
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.startedAt != null) {
+      _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (mounted) setState(() {});
+      });
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant _ElapsedSinceStart old) {
+    super.didUpdateWidget(old);
+    // Час старту міг з'явитися/зникнути — перезапускаємо таймер за потреби.
+    if (old.startedAt != widget.startedAt) {
+      _timer?.cancel();
+      _timer = widget.startedAt == null
+          ? null
+          : Timer.periodic(const Duration(seconds: 1), (_) {
+              if (mounted) setState(() {});
+            });
+    }
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final start = DateTime.tryParse(widget.startedAt ?? '');
+    if (start == null) return const SizedBox.shrink();
+
+    final elapsed = DateTime.now().difference(start);
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Row(
+        children: [
+          Icon(Icons.timer_outlined, size: 14, color: theme.colorScheme.outline),
+          const SizedBox(width: 6),
+          Text(_format(elapsed), style: theme.textTheme.labelSmall),
+        ],
+      ),
+    );
+  }
+
+  /// `HH:MM:SS` без обмеження на кількість годин.
+  String _format(Duration elapsed) {
+    final seconds = elapsed.isNegative ? Duration.zero : elapsed;
+    final h = seconds.inHours.toString().padLeft(2, '0');
+    final m = (seconds.inMinutes % 60).toString().padLeft(2, '0');
+    final s = (seconds.inSeconds % 60).toString().padLeft(2, '0');
+    return '$h:$m:$s';
   }
 }

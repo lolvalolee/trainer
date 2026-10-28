@@ -5,7 +5,7 @@ import '../../domain/models/tag.dart';
 import '../../utils/json.dart';
 import 'auth_api.dart';
 
-/// Обгортка над `GET/POST /api/regular-event/` і `GET /api/tag/`.
+/// Обгортка над `GET/POST/PATCH/DELETE /api/regular-event/` і `GET /api/tag/`.
 ///
 /// Ендпоінт захищений — потрібен `access`-токен у заголовку `Authorization`.
 /// Токен приходить готовим аргументом: api-шар не знає, звідки він береться.
@@ -76,6 +76,57 @@ class RegularEventApi {
         throw const AuthApiException('Порожня відповідь сервера');
       }
       return RegularEvent.fromJson(data);
+    } on DioException catch (e) {
+      throw AuthApiException(_messageFor(e));
+    }
+  }
+
+  /// Оновлює регулярну подію (`PATCH /api/regular-event/<id>/`).
+  ///
+  /// Передаємо лише змінені поля: `value` + `keys` (назва), `tags`, `public`.
+  /// Кидає [AuthApiException] при будь-якій невдачі.
+  Future<RegularEvent> updateEvent({
+    required String accessToken,
+    required int id,
+    required String value,
+    required List<String> keys,
+    required List<String> tags,
+    bool? public,
+  }) async {
+    try {
+      final response = await _dio.patch<Map<String, dynamic>>(
+        '$_baseUrl$_path$id/',
+        data: {
+          'name': {'value': value, 'keys': keys},
+          'tags': tags,
+          if (public != null) 'public': public,
+        },
+        options: Options(
+          headers: {'Authorization': 'Bearer $accessToken'},
+        ),
+      );
+      final data = response.data;
+      if (data == null) {
+        throw const AuthApiException('Порожня відповідь сервера');
+      }
+      return RegularEvent.fromJson(data);
+    } on DioException catch (e) {
+      throw AuthApiException(_messageFor(e));
+    }
+  }
+
+  /// Видаляє регулярну подію (`DELETE /api/regular-event/<id>/`).
+  Future<void> deleteEvent({
+    required String accessToken,
+    required int id,
+  }) async {
+    try {
+      await _dio.delete<void>(
+        '$_baseUrl$_path$id/',
+        options: Options(
+          headers: {'Authorization': 'Bearer $accessToken'},
+        ),
+      );
     } on DioException catch (e) {
       throw AuthApiException(_messageFor(e));
     }

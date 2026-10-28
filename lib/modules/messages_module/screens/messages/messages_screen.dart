@@ -5,9 +5,11 @@ import 'package:flutter_modular/flutter_modular.dart';
 
 import '../../../../domain/models/message.dart';
 import '../../../../resources/constants.dart';
+import '../../../../utils/timezone_iso.dart';
 import '../../../../widgets/app_core/app_message.dart';
 import '../../../../widgets/app_core/app_notice.dart';
 import '../../../../widgets/app_core/app_page.dart';
+import '../../../core/auth_cubit.dart';
 import '../../cubits/messages/messages_cubit.dart';
 
 /// Список повідомлень (непрочитані, десктопний канал).
@@ -78,37 +80,242 @@ class _MessageCard extends StatelessWidget {
     }
   }
 
+  /// Модальне вікно з відповіддю на запит про виконання привычки.
+  ///
+  /// Зверху — вибір часу (передустановлено поточний час користувача), нижче —
+  /// варіанти: «Выполнена» / «Провалена» / «Пропустить» шлють звіт
+  /// (`POST /api/message/<id>/habit-accomplish/`) з датою `report_date` +
+  /// вибраний час і відповідним статусом; «Прочитать» лише позначає
+  /// повідомлення прочитаним (`POST /api/message/<id>/read/`).
+  Future<void> _askAccomplish(BuildContext context) async {
+    final result = await showDialog<_HabitAccomplishResult>(
+      context: context,
+      builder: (context) => const _HabitAccomplishDialog(),
+    );
+    if (result == null || !context.mounted) return;
+
+    final cubit = Modular.get<MessagesCubit>();
+    final auth = Modular.get<AuthCubit>();
+
+    // «Прочитать» — просто позначити повідомлення прочитаним.
+    if (result.answer == _HabitAnswer.read) {
+      final ok = await cubit.markRead(message.id);
+      if (!context.mounted) return;
+      if (ok) {
+        AppNotice.success('messages.read'.tr());
+      } else {
+        AppNotice.error('common.unknownError'.tr());
+      }
+      return;
+    }
+
+    // Решта — звіт про привычку. Дату беремо з `report_date`, час — вибраний
+    // користувачем, у зоні профілю.
+    final status = result.answer.status;
+    if (status == null) return;
+    if (auth.state.user == null) await auth.loadProfile();
+    final timezone = auth.state.user?.timezone;
+    final date = _reportDateWithTime(message.reportDate, result.time, timezone);
+
+    final ok = await cubit.accomplish(
+      id: message.id,
+      date: date,
+      status: status,
+    );
+    if (!context.mounted) return;
+    if (ok) {
+      AppNotice.success('Звіт надіслано');
+    } else {
+      AppNotice.error('common.unknownError'.tr());
+    }
+  }
+
+  /// Збирає ISO-рядок з офсетом: дата з [reportDate] (`yyyy-MM-dd`) + час
+  /// з [time], у зоні [timezone]. Якщо дата некоректна — беремо сьогодні.
+  String _reportDateWithTime(
+    String? reportDate,
+    TimeOfDay time,
+    String? timezone,
+  ) {
+    final parsed = DateTime.tryParse(reportDate ?? '') ?? DateTime.now();
+    final local = DateTime(
+      parsed.year,
+      parsed.month,
+      parsed.day,
+      time.hour,
+      time.minute,
+    );
+    return toIsoWithTimezone(local, timezone);
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    // Поки підтримуємо лише `notification_message`: показуємо `extra_data.title`
-    // і кнопку «прочитано». Інші типи лишаються без вигляду (розширимо).
-    final String? text = switch (message.notificationType) {
-      Message.typeNotificationMessage => message.title,
-      _ => null,
-    };
-    if (text == null || text.isEmpty) return const SizedBox.shrink();
+    // Вигляд залежить від типу повідомлення.
+    switch (message.notificationType) {
+      case Message.typeNotificationMessage:
+        final text = message.title;
+        if (text.isEmpty) return const SizedBox.shrink();
+        return Container(
+          key: ValueKey(message.id),
+          padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surface,
+            borderRadius: BorderRadius.circular(cardRadius),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(text, style: theme.textTheme.bodyMedium),
+              ),
+              IconButton(
+                icon: const Icon(Icons.done_outline),
+                tooltip: 'messages.markRead'.tr(),
+                onPressed: () => _markRead(context),
+              ),
+            ],
+          ),
+        );
 
-    return Container(
-      key: ValueKey(message.id),
-      padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(cardRadius),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(text, style: theme.textTheme.bodyMedium),
+      case Message.typeHabitAskAccomplish:
+        final text =
+            message.title.isEmpty ? 'Как выполнена привычка?' : message.title;
+        return Container(
+          key: ValueKey(message.id),
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surface,
+            borderRadius: BorderRadius.circular(cardRadius),
           ),
-          IconButton(
-            icon: const Icon(Icons.done_outline),
-            tooltip: 'messages.markRead'.tr(),
-            onPressed: () => _markRead(context),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(cardRadius),
+            onTap: () => _askAccomplish(context),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.help_outline,
+                    color: theme.colorScheme.primary,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(text, style: theme.textTheme.bodyMedium),
+                  ),
+                ],
+              ),
+            ),
           ),
-        ],
+    );
+
+      default:
+        return const SizedBox.shrink();
+    }
+  }
+}
+
+/// Результат модалки відповіді: обраний варіант і вибраний час.
+class _HabitAccomplishResult {
+  const _HabitAccomplishResult(this.answer, this.time);
+
+  final _HabitAnswer answer;
+  final TimeOfDay time;
+}
+
+/// Модальне вікно відповіді про виконання привычки.
+///
+/// Перше поле — час (передустановлено поточний час). Нижче — чотири варіанти.
+/// Вибір повертає [_HabitAccomplishResult]; скасування — `null`.
+class _HabitAccomplishDialog extends StatefulWidget {
+  const _HabitAccomplishDialog();
+
+  @override
+  State<_HabitAccomplishDialog> createState() => _HabitAccomplishDialogState();
+}
+
+class _HabitAccomplishDialogState extends State<_HabitAccomplishDialog> {
+  /// Передустановлений час — поточний час користувача (локальний).
+  TimeOfDay _time = TimeOfDay.now();
+
+  Future<void> _pickTime() async {
+    final picked = await showTimePicker(context: context, initialTime: _time);
+    if (picked != null && mounted) setState(() => _time = picked);
+  }
+
+  /// `HH:mm` для показу в полі.
+  String get _timeText {
+    final hh = _time.hour.toString().padLeft(2, '0');
+    final mm = _time.minute.toString().padLeft(2, '0');
+    return '$hh:$mm';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return AlertDialog(
+      contentPadding: const EdgeInsets.symmetric(vertical: 8),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Поле часу — перше. Тап відкриває timepicker.
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: InkWell(
+                onTap: _pickTime,
+                child: InputDecorator(
+                  decoration: const InputDecoration(
+                    labelText: 'Время',
+                    suffixIcon: Icon(Icons.access_time),
+                  ),
+                  child: Text(_timeText),
+                ),
+              ),
+            ),
+            const Divider(height: 1),
+            for (final answer in _HabitAnswer.values)
+              ListTile(
+                leading: Icon(answer.icon, color: answer.color(theme)),
+                title: Text(answer.label),
+                onTap: () => Navigator.of(context).pop(
+                  _HabitAccomplishResult(answer, _time),
+                ),
+              ),
+          ],
+        ),
       ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text('common.cancel'.tr()),
+        ),
+      ],
     );
   }
+}
+
+/// Варіанти відповіді на запит про виконання привычки.
+///
+/// [status] — статус для `habit-accomplish` (`completed` / `failed` /
+/// `skipped`). Для «Прочитать» статус `null`: повідомлення лише позначаємо
+/// прочитаним (`POST …/read/`). [label] — текст кнопки.
+enum _HabitAnswer {
+  completed('Выполнена', Icons.check_circle_outline, 'completed'),
+  failed('Провалена', Icons.cancel_outlined, 'failed'),
+  skipped('Пропустить', Icons.skip_next_outlined, 'skipped'),
+  read('Прочитать', Icons.done_outline, null);
+
+  const _HabitAnswer(this.label, this.icon, this.status);
+
+  final String label;
+  final IconData icon;
+
+  /// Статус звіту для сервера; `null` — «прочитать» (лише позначити).
+  final String? status;
+
+  /// Колір іконки: «провалена» — червона, решта — за темою.
+  Color color(ThemeData theme) => switch (this) {
+        _HabitAnswer.failed => theme.colorScheme.error,
+        _ => theme.colorScheme.primary,
+      };
 }

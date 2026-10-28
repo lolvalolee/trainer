@@ -113,12 +113,18 @@ abstract final class ConditionAction {
   static const String sendNotify = 'ACTION_SEND_NOTIFY';
   static const String runScript = 'ACTION_RUN_SCRIPT';
   static const String applyPoints = 'ACTION_APPLY_POINTS';
+  static const String askAccomplish = 'ACTION_ASK_ACCOMPLISH';
 
   /// Усі дії для випадаючого списку.
   static const List<ConditionOption> all = [
     ConditionOption(sendNotify, 'Send notify'),
     ConditionOption(runScript, 'Run script'),
     ConditionOption(applyPoints, 'Apply points'),
+  ];
+
+  /// Дії, доступні лише для події `CASE_NOT_REPORTED_TILL`.
+  static const List<ConditionOption> notReportedTill = [
+    ConditionOption(askAccomplish, 'Ask accomplish'),
   ];
 }
 
@@ -226,6 +232,8 @@ class Condition extends Equatable {
         final record = _extraString(ConditionField.record);
         final duration = _extraDuration(ConditionField.pointDuration);
         return 'apply $record points per $duration';
+      case ConditionAction.askAccomplish:
+        return phraseAskAccomplish;
       default:
         return '';
     }
@@ -326,6 +334,7 @@ class Condition extends Equatable {
 /// Фрази-заглушки для опису умови (ключі для майбутнього перекладу).
 const String phraseExecuteScript = 'execute script';
 const String phraseSendNotify = 'send notify';
+const String phraseAskAccomplish = 'ask accomplish';
 const String phraseAt = 'at';
 const String phraseIfInactionFor = 'if inaction for';
 const String phraseMinutes = 'minutes';

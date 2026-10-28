@@ -4,6 +4,7 @@ import 'package:flutter_modular/flutter_modular.dart';
 
 import '../../../../data/repositories/key_vault_repository.dart';
 import '../../../../domain/models/encryption_key.dart';
+import '../../../../domain/models/regular_event.dart';
 import '../../../../utils/cryptojs_aes.dart';
 import '../../../../widgets/app_core/app_notice.dart';
 import '../../../../widgets/app_core/app_page.dart';
@@ -13,13 +14,16 @@ import '../../../../widgets/app_core/tags_multi_select.dart';
 import '../../../encryption_keys_module/cubits/encryption_keys_cubit.dart';
 import '../../cubits/regular_events/regular_events_cubit.dart';
 
-/// Форма створення регулярної події.
+/// Форма регулярної події — створення або редагування.
 ///
-/// Назва (з шифруванням, як у привычок/вправ), дні тижня повторення, теги й
-/// ознака «публічна». Зберігає сама: по «Зберегти» шифрує назву, кличе кубіт,
-/// при успіху закривається.
+/// Назва (з шифруванням, як у привычок/вправ), теги й ознака «публічна».
+/// Якщо передано [event] — це режим редагування: поля заповнюються з події,
+/// а «Зберегти» робить `PATCH`. Інакше — створення (`POST`).
 class RegularEventFormScreen extends StatefulWidget {
-  const RegularEventFormScreen({super.key});
+  const RegularEventFormScreen({super.key, this.event});
+
+  /// Подія для редагування; `null` — режим створення.
+  final RegularEvent? event;
 
   @override
   State<RegularEventFormScreen> createState() => _RegularEventFormScreenState();
@@ -44,11 +48,36 @@ class _RegularEventFormScreenState extends State<RegularEventFormScreen> {
   bool _public = false;
   bool _saving = false;
 
+  /// Режим редагування (передано [widget.event]).
+  bool get _isEdit => widget.event != null;
+
   @override
   void initState() {
     super.initState();
+    final event = widget.event;
+    if (event != null) {
+      // Режим редагування: заповнюємо поля з події.
+      _name.text = event.name.deciphered(_keyVault.passwordFor);
+      _tags.addAll(event.tags);
+      _public = event.public;
+    }
     _keysCubit.load();
     _loadTags();
+    // Назви ключів відомі — відновлюємо вибір ключів за id.
+    final keyNames = widget.event?.name.keys ?? const [];
+    if (keyNames.isNotEmpty) _restoreKeys(keyNames);
+  }
+
+  /// Відновлює вибір ключів у порядку назв із [keyNames], коли ключі завантажені.
+  void _restoreKeys(List<String> keyNames) {
+    final state = _keysCubit.state;
+    final byName = state is EncryptionKeysReady
+        ? {for (final key in state.keys) key.name: key.id}
+        : const <String, int>{};
+    if (byName.isEmpty) return;
+    for (final name in keyNames) {
+      if (byName[name] case final id?) _selectedKeys.add(id);
+    }
   }
 
   @override
@@ -115,26 +144,40 @@ class _RegularEventFormScreenState extends State<RegularEventFormScreen> {
     ];
 
     setState(() => _saving = true);
-    final ok = await _cubit.add(
-      value: _encrypt(name, keys),
-      keys: keys,
-      tags: _tags,
-      public: _public,
-    );
+    final event = widget.event;
+    final ok = event == null
+        ? await _cubit.add(
+            value: _encrypt(name, keys),
+            keys: keys,
+            tags: _tags,
+            public: _public,
+          )
+        : await _cubit.update(
+            id: event.id,
+            value: _encrypt(name, keys),
+            keys: keys,
+            tags: _tags,
+            public: _public,
+          );
     if (!mounted) return;
 
     setState(() => _saving = false);
     if (ok) {
-      AppNotice.success('regularEvents.created'.tr());
+      AppNotice.success(
+        (event == null ? 'regularEvents.created' : 'regularEvents.updated').tr(),
+      );
       Navigator.of(context).pop();
     } else {
-      AppNotice.error('regularEvents.createError'.tr());
+      AppNotice.error(
+        (event == null ? 'regularEvents.createError' : 'regularEvents.updateError')
+            .tr(),
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) => AppPage(
-        title: 'regularEvents.createTitle'.tr(),
+        title: _isEdit ? 'Редагувати подію' : 'regularEvents.createTitle'.tr(),
         child: Column(
           children: [
             Expanded(

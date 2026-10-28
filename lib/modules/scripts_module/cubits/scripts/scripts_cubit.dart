@@ -29,4 +29,43 @@ class ScriptsCubit extends Cubit<ScriptsState> {
       if (!isClosed) emit(ScriptsFailed(e.message));
     }
   }
+
+  /// Запускає скрипт [id]. Повертає `true` при успіху.
+  Future<bool> execute(int id) async {
+    try {
+      await _repository.executeScript(id);
+      return true;
+    } on AuthApiException catch (e) {
+      if (!isClosed) emit(ScriptsFailed(e.message));
+      return false;
+    } on StateError catch (e) {
+      if (!isClosed) emit(ScriptsFailed(e.message));
+      return false;
+    }
+  }
+
+  /// Видаляє скрипт [id]. `true` при успіху.
+  ///
+  /// Одразу прибираємо зі списку, щоб інтерфейс реагував без затримки.
+  Future<bool> delete(int id) async {
+    try {
+      await _repository.deleteScript(id);
+    } on AuthApiException catch (e) {
+      if (!isClosed) emit(ScriptsFailed(e.message));
+      return false;
+    } on StateError catch (e) {
+      if (!isClosed) emit(ScriptsFailed(e.message));
+      return false;
+    }
+    final state = this.state;
+    if (state is ScriptsReady && !isClosed) {
+      emit(
+        ScriptsReady([
+          for (final script in state.scripts)
+            if (script.id != id) script,
+        ]),
+      );
+    }
+    return true;
+  }
 }

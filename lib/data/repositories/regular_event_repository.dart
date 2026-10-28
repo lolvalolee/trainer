@@ -68,6 +68,29 @@ class RegularEventRepository {
     return _api.endEvent(accessToken: _requireToken(), id: id, end: end);
   }
 
+  /// Оновлює регулярну подію [id] (`PATCH`).
+  Future<RegularEvent> updateEvent({
+    required int id,
+    required String value,
+    required List<String> keys,
+    required List<String> tags,
+    bool? public,
+  }) {
+    return _api.updateEvent(
+      accessToken: _requireToken(),
+      id: id,
+      value: value,
+      keys: keys,
+      tags: tags,
+      public: public,
+    );
+  }
+
+  /// Видаляє регулярну подію [id].
+  Future<void> deleteEvent(int id) {
+    return _api.deleteEvent(accessToken: _requireToken(), id: id);
+  }
+
   String _requireToken() {
     final token = _auth.current.access;
     if (token == null || token.isEmpty) {

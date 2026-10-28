@@ -22,6 +22,20 @@ class MessageRepository {
     return _api.markRead(accessToken: _requireToken(), id: id);
   }
 
+  /// Звітує про виконання привычки за повідомленням [id].
+  Future<void> habitAccomplish({
+    required int id,
+    required String date,
+    required String status,
+  }) {
+    return _api.habitAccomplish(
+      accessToken: _requireToken(),
+      id: id,
+      date: date,
+      status: status,
+    );
+  }
+
   String _requireToken() {
     final token = _auth.current.access;
     if (token == null || token.isEmpty) {

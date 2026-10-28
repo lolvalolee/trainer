@@ -17,6 +17,16 @@ class ScriptRepository {
     return _api.fetchScripts(accessToken: _requireToken());
   }
 
+  /// Запускає скрипт [id] (`POST /api/handler/<id>/execute/`).
+  Future<void> executeScript(int id) {
+    return _api.executeScript(accessToken: _requireToken(), id: id);
+  }
+
+  /// Видаляє скрипт [id] (`DELETE /api/handler/<id>/`).
+  Future<void> deleteScript(int id) {
+    return _api.deleteScript(accessToken: _requireToken(), id: id);
+  }
+
   String _requireToken() {
     final token = _auth.current.access;
     if (token == null || token.isEmpty) {

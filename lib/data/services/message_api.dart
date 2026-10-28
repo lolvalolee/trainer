@@ -67,6 +67,30 @@ class MessageApi {
     }
   }
 
+  /// Звітує про виконання привычки за повідомленням
+  /// (`POST /api/message/{id}/habit-accomplish/`).
+  ///
+  /// `date` — ISO-рядок з офсетом зони, `status` — один зі статусів звіту.
+  /// Кидає [AuthApiException] при невдачі.
+  Future<void> habitAccomplish({
+    required String accessToken,
+    required int id,
+    required String date,
+    required String status,
+  }) async {
+    try {
+      await _dio.post<void>(
+        '$_baseUrl$_path$id/habit-accomplish/',
+        data: {'date': date, 'status': status},
+        options: Options(
+          headers: {'Authorization': 'Bearer $accessToken'},
+        ),
+      );
+    } on DioException catch (e) {
+      throw AuthApiException(_messageFor(e));
+    }
+  }
+
   String _messageFor(DioException e) {
     final data = e.response?.data;
     if (data is Map && data['detail'] is String) {

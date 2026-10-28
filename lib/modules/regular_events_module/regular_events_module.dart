@@ -1,8 +1,11 @@
 import 'package:flutter_modular/flutter_modular.dart';
 
 import '../../data/repositories/auth_repository.dart';
+import '../../data/repositories/main_page_display_repository.dart';
 import '../../data/repositories/regular_event_repository.dart';
+import '../../data/services/main_page_display_api.dart';
 import '../../data/services/regular_event_api.dart';
+import '../../domain/models/regular_event.dart';
 import '../core/user_socket_cubit.dart';
 import '../core_module.dart';
 import 'cubits/regular_events/regular_events_cubit.dart';
@@ -34,6 +37,14 @@ class RegularEventsModule extends Module {
         userSocket: i<UserSocketCubit>(),
       ),
     );
+    // Для «додати на головну» (POST /api/dashboard/assign/).
+    i.addLazySingleton(MainPageDisplayApi.new);
+    i.addLazySingleton(
+      () => MainPageDisplayRepository(
+        api: i<MainPageDisplayApi>(),
+        auth: i<AuthRepository>(),
+      ),
+    );
   }
 
   @override
@@ -44,7 +55,13 @@ class RegularEventsModule extends Module {
     );
     r.child(
       RegularEventCreateRoute.scheme,
-      child: (_) => const RegularEventFormScreen(),
+      child: (context) {
+        // Аргументом може прийти [RegularEvent] — тоді це режим редагування.
+        final arg = Modular.args.data;
+        return RegularEventFormScreen(
+          event: arg is RegularEvent ? arg : null,
+        );
+      },
     );
   }
 }

@@ -119,5 +119,11 @@
     "thursday": "Четвер",
     "friday": "Пʼятниця",
     "saturday": "Субота"
+  },
+  "privateSettings": {
+    "title": "Приватні налаштування",
+    "handlerRepo": "Git-репозиторій",
+    "handlerRepoHint": "Формат: власник/назва, напр. octocat/Hello-World",
+    "saved": "Збережено"
   }
 }

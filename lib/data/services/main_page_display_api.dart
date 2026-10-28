@@ -4,7 +4,7 @@ import '../../domain/models/main_page_display_item.dart';
 import '../../utils/json.dart';
 import 'auth_api.dart';
 
-/// Обгортка над `GET /api/main-page-display/`.
+/// Обгортка над `GET /api/main-page-display/` і `POST /api/dashboard/assign/`.
 ///
 /// Ендпоінт захищений — потрібен `access`-токен у заголовку `Authorization`.
 /// Токен приходить готовим аргументом: api-шар не знає, звідки він береться.
@@ -14,6 +14,7 @@ class MainPageDisplayApi {
         _baseUrl = baseUrl ?? AuthApi.defaultBaseUrl;
 
   static const String _path = '/api/main-page-display/';
+  static const String _assignPath = '/api/dashboard/assign/';
 
   final Dio _dio;
   final String _baseUrl;
@@ -36,6 +37,28 @@ class MainPageDisplayApi {
       return asMapList(response.data?['results'])
           .map(MainPageDisplayItem.fromJson)
           .toList();
+    } on DioException catch (e) {
+      throw AuthApiException(_messageFor(e));
+    }
+  }
+
+  /// Додає обʼєкт на головну (`POST /api/dashboard/assign/`).
+  ///
+  /// `contentTypeId` — id типу контенту (напр. `RegularEvent`),
+  /// `objectId` — id самого обʼєкта. Кидає [AuthApiException] при невдачі.
+  Future<void> assign({
+    required String accessToken,
+    required int contentTypeId,
+    required int objectId,
+  }) async {
+    try {
+      await _dio.post<void>(
+        '$_baseUrl$_assignPath',
+        data: {'content_type_id': contentTypeId, 'object_id': objectId},
+        options: Options(
+          headers: {'Authorization': 'Bearer $accessToken'},
+        ),
+      );
     } on DioException catch (e) {
       throw AuthApiException(_messageFor(e));
     }

@@ -1,12 +1,15 @@
 import 'package:flutter_modular/flutter_modular.dart';
 
 import '../../data/repositories/auth_repository.dart';
+import '../../data/repositories/current_event_repository.dart';
 import '../../data/repositories/main_page_display_repository.dart';
+import '../../data/services/current_event_api.dart';
 import '../../data/services/main_page_display_api.dart';
 import '../core_module.dart';
 import '../encryption_keys_module/encryption_keys_module.dart';
 import '../messages_module/messages_module.dart';
 import '../training_module/training_module.dart';
+import 'cubits/current_events/current_events_cubit.dart';
 import 'cubits/main_page_display/main_page_display_cubit.dart';
 import 'dashboard_routes_config.dart';
 import 'screens/dashboard/dashboard_screen.dart';
@@ -37,6 +40,16 @@ class DashboardModule extends Module {
     );
     i.addLazySingleton(
       () => MainPageDisplayCubit(repository: i<MainPageDisplayRepository>()),
+    );
+    i.addLazySingleton(CurrentEventApi.new);
+    i.addLazySingleton(
+      () => CurrentEventRepository(
+        api: i<CurrentEventApi>(),
+        auth: i<AuthRepository>(),
+      ),
+    );
+    i.addLazySingleton(
+      () => CurrentEventsCubit(repository: i<CurrentEventRepository>()),
     );
   }
 

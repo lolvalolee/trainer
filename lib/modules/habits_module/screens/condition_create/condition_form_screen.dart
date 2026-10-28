@@ -39,12 +39,6 @@ class _ConditionFormScreenState extends State<ConditionFormScreen> {
   /// Порожня дія — правило без дії. Стоїть першою і обрана за замовчуванням.
   static const ConditionOption _emptyAction = ConditionOption('', '');
 
-  /// Дії: порожня + усі константи.
-  static const List<ConditionOption> _actions = [
-    _emptyAction,
-    ...ConditionAction.all,
-  ];
-
   ConditionOption? _case;
   ConditionOption? _action;
 
@@ -76,11 +70,34 @@ class _ConditionFormScreenState extends State<ConditionFormScreen> {
   bool get _needsNotReportedTill =>
       _case?.value == ConditionCase.notReportedTill;
 
+  /// Дії для випадаючого списку залежно від обраної події.
+  ///
+  /// Базово — порожня + усі загальні дії. Для події «не звітовано до»
+  /// додаємо ще дію `ACTION_ASK_ACCOMPLISH`.
+  List<ConditionOption> get _availableActions => [
+        _emptyAction,
+        ...ConditionAction.all,
+        if (_needsNotReportedTill) ...ConditionAction.notReportedTill,
+      ];
+
   /// Чи обрано дію «надіслати сповіщення» — від цього залежить поле тексту.
   bool get _needsMessage => _action?.value == ConditionAction.sendNotify;
 
   /// Чи обрано дію «запустити скрипт» — від цього залежить вибір скрипта.
   bool get _needsScript => _action?.value == ConditionAction.runScript;
+
+  /// Змінює подію. Якщо вибрана дія більше не доступна для нової події
+  /// (напр. `ACTION_ASK_ACCOMPLISH` без «не звітовано до») — скидаємо її.
+  void _changeCase(ConditionOption? value) {
+    setState(() {
+      _case = value;
+      final current = _action;
+      final stillAvailable = _availableActions.any(
+        (option) => option.value == current?.value,
+      );
+      if (!stillAvailable) _action = _emptyAction;
+    });
+  }
 
   /// Змінює дію.
   void _changeAction(ConditionOption? value) {
@@ -166,7 +183,7 @@ class _ConditionFormScreenState extends State<ConditionFormScreen> {
                       label: 'habits.conditionCase'.tr(),
                       value: _case,
                       options: _cases,
-                      onChanged: (v) => setState(() => _case = v),
+                      onChanged: _changeCase,
                     ),
                     // Поле часу — лише для події «не звітовано до».
                     if (_needsNotReportedTill) ...[
@@ -181,7 +198,7 @@ class _ConditionFormScreenState extends State<ConditionFormScreen> {
                     _OptionDropdown(
                       label: 'habits.conditionAction'.tr(),
                       value: _action,
-                      options: _actions,
+                      options: _availableActions,
                       onChanged: _changeAction,
                     ),
                     // Текст сповіщення — лише для дії «надіслати сповіщення».

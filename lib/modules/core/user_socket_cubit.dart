@@ -47,14 +47,25 @@ class UserSocketCubit extends Cubit<UserSocketState> {
   /// повідомлення й самі вирішують, чи це їхній тип.
   Stream<UserSocketMessage> get itemsChanged => _itemsChanged.stream;
 
+  /// Чи вже попросили довантажити профіль — щоб не зациклити запити.
+  bool _profileRequested = false;
+
   /// Реагує на стан авторизації: підключає канал за `user.id` або рве його.
   void _onAuth(AuthState state) {
     final id = state.user?.id;
     if (state.isLoggedIn && id != null) {
+      _profileRequested = false;
       _socket.connect(id);
-    } else {
-      _socket.disconnect();
+      return;
     }
+    // Сесія є, але профіль ще не завантажений — просимо його тут (один раз).
+    // Інакше канал не підніметься, доки якийсь екран сам не догрузить профіль.
+    // Після завантаження прийде новий AuthState з `user.id`, і ми підключимось.
+    if (state.isLoggedIn && !_profileRequested) {
+      _profileRequested = true;
+      _auth.loadProfile();
+    }
+    _socket.disconnect();
   }
 
   void _onStatus(UserSocketStatus status) {

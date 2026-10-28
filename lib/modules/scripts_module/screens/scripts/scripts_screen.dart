@@ -6,6 +6,7 @@ import 'package:flutter_modular/flutter_modular.dart';
 import '../../../../domain/models/script.dart';
 import '../../../../resources/constants.dart';
 import '../../../../widgets/app_core/app_message.dart';
+import '../../../../widgets/app_core/app_notice.dart';
 import '../../../../widgets/app_core/app_page.dart';
 import '../../cubits/scripts/scripts_cubit.dart';
 
@@ -25,6 +26,67 @@ class _ScriptsScreenState extends State<ScriptsScreen> {
     super.initState();
     // Якщо дані вже завантажені — не дублюємо запит.
     if (_cubit.state is! ScriptsReady) _cubit.load();
+  }
+
+  /// Відкриває модальне вікно дій над скриптом (по центру екрана).
+  Future<void> _openActions(Script script) async {
+    final action = await showDialog<_ScriptAction>(
+      context: context,
+      builder: (context) {
+        final theme = Theme.of(context);
+        return AlertDialog(
+          contentPadding: const EdgeInsets.symmetric(vertical: 8),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: const Icon(Icons.play_arrow),
+                title: const Text('Запустить'),
+                onTap: () => Navigator.of(context).pop(_ScriptAction.execute),
+              ),
+              ListTile(
+                leading: Icon(Icons.delete_outline, color: theme.colorScheme.error),
+                title: Text(
+                  'Удалить',
+                  style: TextStyle(color: theme.colorScheme.error),
+                ),
+                onTap: () => Navigator.of(context).pop(_ScriptAction.delete),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+    if (action == null || !mounted) return;
+
+    switch (action) {
+      case _ScriptAction.execute:
+        await _execute(script);
+      case _ScriptAction.delete:
+        await _delete(script);
+    }
+  }
+
+  /// Запускає скрипт [script].
+  Future<void> _execute(Script script) async {
+    final ok = await _cubit.execute(script.id);
+    if (!mounted) return;
+    if (ok) {
+      AppNotice.success('Скрипт запущено');
+    } else {
+      AppNotice.error('common.unknownError'.tr());
+    }
+  }
+
+  /// Видаляє скрипт [script].
+  Future<void> _delete(Script script) async {
+    final ok = await _cubit.delete(script.id);
+    if (!mounted) return;
+    if (ok) {
+      AppNotice.success('Видалено');
+    } else {
+      AppNotice.error('common.unknownError'.tr());
+    }
   }
 
   @override
@@ -48,7 +110,7 @@ class _ScriptsScreenState extends State<ScriptsScreen> {
                     icon: Icons.code_off,
                     title: 'scripts.empty'.tr(),
                   )
-                : _ScriptsList(scripts: scripts),
+                : _ScriptsList(scripts: scripts, onActions: _openActions),
           },
         ),
       );
@@ -56,9 +118,12 @@ class _ScriptsScreenState extends State<ScriptsScreen> {
 
 /// Список назв скриптів.
 class _ScriptsList extends StatelessWidget {
-  const _ScriptsList({required this.scripts});
+  const _ScriptsList({required this.scripts, required this.onActions});
 
   final List<Script> scripts;
+
+  /// Відкрити модальне вікно дій над скриптом (шестерёнка).
+  final ValueChanged<Script> onActions;
 
   @override
   Widget build(BuildContext context) {
@@ -87,6 +152,12 @@ class _ScriptsList extends StatelessWidget {
                   style: theme.textTheme.bodyMedium,
                 ),
               ),
+              // Дії над скриптом: модальне вікно з кнопками.
+              IconButton(
+                icon: const Icon(Icons.settings_outlined),
+                tooltip: 'Налаштування',
+                onPressed: () => onActions(script),
+              ),
             ],
           ),
         );
@@ -94,3 +165,7 @@ class _ScriptsList extends StatelessWidget {
     );
   }
 }
+
+/// Дії над скриптом з модального вікна.
+enum _ScriptAction { execute, delete }
+

@@ -12,6 +12,7 @@ import '../../modules/encryption_keys_module/encryption_keys_routes_config.dart'
 import '../../modules/messages_module/cubits/messages/messages_cubit.dart';
 import '../../modules/messages_module/messages_routes_config.dart';
 import '../../modules/notes_module/notes_routes_config.dart';
+import '../../modules/private_settings_module/private_settings_routes_config.dart';
 import '../../modules/scripts_module/scripts_routes_config.dart';
 
 /// Випадаюче меню акаунта у правій частині верхньої панелі.
@@ -132,6 +133,8 @@ class _AccountMenuButton extends StatelessWidget {
             Modular.to.pushNamed(NotesListRoute().path()),
           _AccountMenuAction.scripts =>
             Modular.to.pushNamed(ScriptsListRoute().path()),
+          _AccountMenuAction.privateSettings =>
+            Modular.to.pushNamed(PrivateSettingsRoute().path()),
           _AccountMenuAction.signOut => _signOut(),
         },
         itemBuilder: (context) => [
@@ -176,6 +179,16 @@ class _AccountMenuButton extends StatelessWidget {
             ),
           ),
           PopupMenuItem(
+            value: _AccountMenuAction.privateSettings,
+            child: Row(
+              children: [
+                const Icon(Icons.lock_outline, size: 20),
+                const SizedBox(width: 12),
+                Text('privateSettings.title'.tr()),
+              ],
+            ),
+          ),
+          PopupMenuItem(
             value: _AccountMenuAction.signOut,
             child: Row(
               children: [
@@ -206,6 +219,7 @@ enum _AccountMenuAction {
   customForms,
   notes,
   scripts,
+  privateSettings,
   signOut,
 }
 

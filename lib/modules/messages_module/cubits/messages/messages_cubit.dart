@@ -42,7 +42,34 @@ class MessagesCubit extends Cubit<MessagesState> {
     } on StateError {
       return false;
     }
-    if (isClosed) return true;
+    _removeFromList(id);
+    return true;
+  }
+
+  /// Звітує про виконання привычки за повідомленням [id]
+  /// (`POST /api/message/<id>/habit-accomplish/`). Повертає `true` при успіху.
+  ///
+  /// Після успіху повідомлення вважається обробленим — прибираємо його зі
+  /// списку, як і при «прочитати».
+  Future<bool> accomplish({
+    required int id,
+    required String date,
+    required String status,
+  }) async {
+    try {
+      await _repository.habitAccomplish(id: id, date: date, status: status);
+    } on AuthApiException {
+      return false;
+    } on StateError {
+      return false;
+    }
+    _removeFromList(id);
+    return true;
+  }
+
+  /// Прибирає повідомлення [id] зі стану й зменшує лічильник (для бейджа).
+  void _removeFromList(int id) {
+    if (isClosed) return;
     final current = state;
     if (current is MessagesReady) {
       emit(
@@ -55,6 +82,5 @@ class MessagesCubit extends Cubit<MessagesState> {
         ),
       );
     }
-    return true;
   }
 }
