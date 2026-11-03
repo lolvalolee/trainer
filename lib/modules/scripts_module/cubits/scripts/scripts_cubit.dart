@@ -30,6 +30,35 @@ class ScriptsCubit extends Cubit<ScriptsState> {
     }
   }
 
+  /// Створює скрипт-обробник і перечитує список.
+  ///
+  /// Повертає `true` при успіху.
+  Future<bool> create({
+    required String path,
+    required String name,
+    required String description,
+    int? maxOutgoingRequests,
+    required bool disabled,
+  }) async {
+    try {
+      await _repository.createScript(
+        path: path,
+        name: name,
+        description: description,
+        maxOutgoingRequests: maxOutgoingRequests,
+        disabled: disabled,
+      );
+    } on AuthApiException catch (e) {
+      if (!isClosed) emit(ScriptsFailed(e.message));
+      return false;
+    } on StateError catch (e) {
+      if (!isClosed) emit(ScriptsFailed(e.message));
+      return false;
+    }
+    await load();
+    return true;
+  }
+
   /// Запускає скрипт [id]. Повертає `true` при успіху.
   Future<bool> execute(int id) async {
     try {

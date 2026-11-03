@@ -108,6 +108,36 @@ class _TrainingCard extends StatelessWidget {
     );
   }
 
+  /// Модальне вікно дій над тренуванням (шестерёнка). Поки там лише коментар.
+  Future<void> _openActions(BuildContext context) async {
+    final theme = Theme.of(context);
+    final action = await showDialog<_TrainingAction>(
+      context: context,
+      builder: (context) => AlertDialog(
+        contentPadding: const EdgeInsets.symmetric(vertical: 8),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: Icon(
+                Icons.comment_outlined,
+                color: theme.colorScheme.primary,
+              ),
+              title: Text('notes.comment'.tr()),
+              onTap: () => Navigator.of(context).pop(_TrainingAction.comment),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (action == null || !context.mounted) return;
+
+    switch (action) {
+      case _TrainingAction.comment:
+        _comment(context);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -126,9 +156,9 @@ class _TrainingCard extends StatelessWidget {
                 child: Text(_title, style: theme.textTheme.bodyMedium),
               ),
               IconButton(
-                icon: const Icon(Icons.comment_outlined),
-                tooltip: 'notes.comment'.tr(),
-                onPressed: () => _comment(context),
+                icon: const Icon(Icons.settings_outlined),
+                tooltip: 'Настройки',
+                onPressed: () => _openActions(context),
               ),
               Icon(Icons.chevron_right, color: theme.colorScheme.outline),
             ],
@@ -138,3 +168,6 @@ class _TrainingCard extends StatelessWidget {
     );
   }
 }
+
+/// Дії над тренуванням з модального вікна (шестерёнка).
+enum _TrainingAction { comment }

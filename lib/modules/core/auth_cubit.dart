@@ -97,6 +97,39 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
+  /// Оновлює профіль і кладе свіжу модель у стан. `true` при успіху.
+  Future<bool> updateProfile({
+    String? firstName,
+    String? lastName,
+    String? telegramNickname,
+    String? timezone,
+    String? language,
+    List<int>? imageBytes,
+    String? imageFilename,
+  }) async {
+    emit(state.copyWith(busy: true, clearError: true));
+    try {
+      final user = await _repository.updateProfile(
+        firstName: firstName,
+        lastName: lastName,
+        telegramNickname: telegramNickname,
+        timezone: timezone,
+        language: language,
+        imageBytes: imageBytes,
+        imageFilename: imageFilename,
+      );
+      if (isClosed) return false;
+      emit(state.copyWith(busy: false, user: user, clearError: true));
+      return true;
+    } on AuthApiException catch (e) {
+      if (!isClosed) emit(state.copyWith(busy: false, error: e.message));
+      return false;
+    } on StateError catch (e) {
+      if (!isClosed) emit(state.copyWith(busy: false, error: e.message));
+      return false;
+    }
+  }
+
   Future<void> signOut() => _repository.signOut();
 
   @override

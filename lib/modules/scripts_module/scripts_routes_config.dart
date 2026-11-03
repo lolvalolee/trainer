@@ -13,3 +13,12 @@ class ScriptsListRoute extends RouteDestination {
   @override
   String path() => '${ScriptsRoutesConfig.moduleRoute}list';
 }
+
+/// Екран створення скрипта-обробника.
+class ScriptCreateRoute extends RouteDestination {
+  static const String scheme = '${ScriptsRoutesConfig.route}create';
+
+  @override
+  String path() => '${ScriptsRoutesConfig.moduleRoute}create';
+}
+

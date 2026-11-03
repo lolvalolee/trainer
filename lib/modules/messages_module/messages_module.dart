@@ -3,6 +3,7 @@ import 'package:flutter_modular/flutter_modular.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/message_repository.dart';
 import '../../data/services/message_api.dart';
+import '../core/user_socket_cubit.dart';
 import '../core_module.dart';
 import 'cubits/messages/messages_cubit.dart';
 import 'messages_routes_config.dart';
@@ -25,7 +26,11 @@ class MessagesModule extends Module {
       ),
     );
     i.addLazySingleton(
-      () => MessagesCubit(repository: i<MessageRepository>()),
+      () => MessagesCubit(
+        repository: i<MessageRepository>(),
+        // Канал користувача з ядра: список оновлюється «наживо» на зміни.
+        userSocket: i<UserSocketCubit>(),
+      ),
     );
   }
 

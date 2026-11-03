@@ -13,6 +13,8 @@ class Message extends Equatable {
     required this.notificationType,
     this.title = '',
     this.reportDate,
+    this.transport = '',
+    this.isRead = false,
     this.created,
   });
 
@@ -23,9 +25,18 @@ class Message extends Equatable {
       notificationType: json['notification_type'] as String? ?? '',
       title: extra?['title'] as String? ?? '',
       reportDate: extra?['report_date'] as String?,
+      transport: json['transport'] as String? ?? '',
+      isRead: json['is_read'] as bool? ?? false,
       created: json['created'] as String?,
     );
   }
+
+  /// Django-`verbose_name` моделі. Сервер кладе його у вебсокет-повідомлення
+  /// як `object_type`, тож за ним знаходимо, який кубіт має оновити список.
+  static const String verboseName = 'Message';
+
+  /// Назва десктопного каналу транспорту — лише такі повідомлення показуємо.
+  static const String transportDesktop = 'desktop';
 
   /// Тип повідомлення. Визначає, як його показувати (див. [title]).
   static const String typeNotificationMessage = 'notification_message';
@@ -43,8 +54,16 @@ class Message extends Equatable {
   /// Дата звіту про привычку (`extra_data.report_date`, напр. `2026-10-25`).
   final String? reportDate;
 
+  /// Канал транспорту (напр. `desktop`). За ним фільтруємо вебсокет-зміни.
+  final String transport;
+
+  /// Чи повідомлення вже прочитане. Непрочитані — у списку; прочитані
+  /// (напр. прийшли по WebSocket) у список не додаємо.
+  final bool isRead;
+
   final String? created;
 
   @override
-  List<Object?> get props => [id, notificationType, title, reportDate, created];
+  List<Object?> get props =>
+      [id, notificationType, title, reportDate, transport, isRead, created];
 }

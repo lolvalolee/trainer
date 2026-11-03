@@ -5,15 +5,13 @@ import 'package:flutter_modular/flutter_modular.dart';
 
 import '../../data/repositories/key_vault_repository.dart';
 import '../../modules/core/auth_cubit.dart';
-import '../../utils/decrypted_cache.dart';
-import '../../modules/custom_form_module/custom_form_routes_config.dart';
-import '../../modules/encryption_keys_module/cubits/encryption_keys_cubit.dart';
 import '../../modules/encryption_keys_module/encryption_keys_routes_config.dart';
+import '../../utils/decrypted_cache.dart';
+import '../../modules/encryption_keys_module/cubits/encryption_keys_cubit.dart';
 import '../../modules/messages_module/cubits/messages/messages_cubit.dart';
 import '../../modules/messages_module/messages_routes_config.dart';
 import '../../modules/notes_module/notes_routes_config.dart';
-import '../../modules/private_settings_module/private_settings_routes_config.dart';
-import '../../modules/scripts_module/scripts_routes_config.dart';
+import '../../modules/settings_module/settings_routes_config.dart';
 
 /// Випадаюче меню акаунта у правій частині верхньої панелі.
 ///
@@ -21,8 +19,10 @@ import '../../modules/scripts_module/scripts_routes_config.dart';
 /// якщо в користувача є хоч один ключ, і відкритий — якщо ключів немає.
 ///
 /// Саме меню не володіє ні профілем, ні навігацією: вихід робить через
-/// [AuthCubit], а ключі шифрування — звичайним переходом. Тримаємо це тут,
+/// [AuthCubit], а інші пункти — звичайним переходом. Тримаємо це тут,
 /// щоб панель була однаковою на всіх екранах, а не збиралась щоразу заново.
+/// Навігаційні розділи (у т.ч. «Інструменти») живуть у боковому меню
+/// ([AppDrawer]); у меню акаунта — лише профіль, нотатки й вихід.
 class AccountMenu extends StatelessWidget {
   const AccountMenu({super.key});
 
@@ -115,90 +115,40 @@ class _KeysStatusIcon extends StatelessWidget {
   }
 }
 
-/// Кнопка, що відкриває випадаюче меню.
+/// Кнопка, що відкриває меню акаунта.
+///
+/// Пункти пласкі: профіль, нотатки, вихід. «Інструменти» живуть у боковому
+/// меню (`AppDrawer`), щоб не дублювати навігацію.
 class _AccountMenuButton extends StatelessWidget {
   const _AccountMenuButton();
 
   @override
-  Widget build(BuildContext context) =>
-      PopupMenuButton<_AccountMenuAction>(
-        tooltip: '',
-        icon: const Icon(Icons.account_circle_outlined),
-        onSelected: (action) => switch (action) {
-          _AccountMenuAction.encryptionKeys =>
-            Modular.to.pushNamed(EncryptionKeysListRoute().path()),
-          _AccountMenuAction.customForms =>
-            Modular.to.pushNamed(CustomFormsListRoute().path()),
-          _AccountMenuAction.notes =>
-            Modular.to.pushNamed(NotesListRoute().path()),
-          _AccountMenuAction.scripts =>
-            Modular.to.pushNamed(ScriptsListRoute().path()),
-          _AccountMenuAction.privateSettings =>
-            Modular.to.pushNamed(PrivateSettingsRoute().path()),
-          _AccountMenuAction.signOut => _signOut(),
-        },
-        itemBuilder: (context) => [
-          PopupMenuItem(
-            value: _AccountMenuAction.encryptionKeys,
-            child: Row(
-              children: [
-                const Icon(Icons.vpn_key_outlined, size: 20),
-                const SizedBox(width: 12),
-                Text('encryptionKeys.title'.tr()),
-              ],
-            ),
+  Widget build(BuildContext context) => MenuAnchor(
+        menuChildren: [
+          MenuItemButton(
+            leadingIcon: const Icon(Icons.person_outline, size: 20),
+            onPressed: () =>
+                Modular.to.pushNamed(ProfileEditRoute().path()),
+            child: const Text('Профіль'),
           ),
-          PopupMenuItem(
-            value: _AccountMenuAction.customForms,
-            child: Row(
-              children: [
-                const Icon(Icons.description_outlined, size: 20),
-                const SizedBox(width: 12),
-                Text('customForms.title'.tr()),
-              ],
-            ),
+          MenuItemButton(
+            leadingIcon: const Icon(Icons.sticky_note_2_outlined, size: 20),
+            onPressed: () => Modular.to.pushNamed(NotesListRoute().path()),
+            child: Text('notes.title'.tr()),
           ),
-          PopupMenuItem(
-            value: _AccountMenuAction.notes,
-            child: Row(
-              children: [
-                const Icon(Icons.sticky_note_2_outlined, size: 20),
-                const SizedBox(width: 12),
-                Text('notes.title'.tr()),
-              ],
-            ),
-          ),
-          PopupMenuItem(
-            value: _AccountMenuAction.scripts,
-            child: Row(
-              children: [
-                const Icon(Icons.code, size: 20),
-                const SizedBox(width: 12),
-                Text('scripts.title'.tr()),
-              ],
-            ),
-          ),
-          PopupMenuItem(
-            value: _AccountMenuAction.privateSettings,
-            child: Row(
-              children: [
-                const Icon(Icons.lock_outline, size: 20),
-                const SizedBox(width: 12),
-                Text('privateSettings.title'.tr()),
-              ],
-            ),
-          ),
-          PopupMenuItem(
-            value: _AccountMenuAction.signOut,
-            child: Row(
-              children: [
-                const Icon(Icons.logout, size: 20),
-                const SizedBox(width: 12),
-                Text('dashboard.signOut'.tr()),
-              ],
-            ),
+          const Divider(height: 1),
+          MenuItemButton(
+            leadingIcon: const Icon(Icons.logout, size: 20),
+            onPressed: _signOut,
+            child: Text('dashboard.signOut'.tr()),
           ),
         ],
+        builder: (context, controller, child) => IconButton(
+          tooltip: '',
+          icon: const Icon(Icons.account_circle_outlined),
+          onPressed: () =>
+              controller.isOpen ? controller.close() : controller.open(),
+        ),
       );
 }
 
@@ -212,14 +162,3 @@ Future<void> _signOut() async {
   // Після виходу заставка знову покаже екран входу.
   Modular.to.navigate('/');
 }
-
-/// Пункти випадаючого меню акаунта.
-enum _AccountMenuAction {
-  encryptionKeys,
-  customForms,
-  notes,
-  scripts,
-  privateSettings,
-  signOut,
-}
-

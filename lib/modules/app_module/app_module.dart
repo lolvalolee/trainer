@@ -5,11 +5,17 @@ import '../../data/repositories/key_vault_repository.dart';
 import '../../data/repositories/settings_repository.dart';
 import '../core/auth_cubit.dart';
 import '../core_module.dart';
+import '../calendar_module/calendar_module.dart';
+import '../calendar_module/calendar_routes_config.dart';
 import '../custom_form_module/custom_form_module.dart';
 import '../custom_form_module/custom_form_routes_config.dart';
 import '../dashboard_module/dashboard_module.dart';
 import '../dashboard_module/dashboard_routes_config.dart';
 import '../encryption_keys_module/encryption_keys_module.dart';
+import '../api_keys_module/api_keys_module.dart';
+import '../api_keys_module/api_keys_routes_config.dart';
+import '../conditions_module/conditions_module.dart';
+import '../conditions_module/conditions_routes_config.dart';
 import '../encryption_keys_module/encryption_keys_routes_config.dart';
 import '../exercises_module/exercises_module.dart';
 import '../exercises_module/exercises_routes_config.dart';
@@ -86,6 +92,16 @@ class AppModule extends Module {
       transition: TransitionType.rightToLeft,
     );
     r.module(
+      ConditionsRoutesConfig.moduleRoute,
+      module: ConditionsModule(),
+      transition: TransitionType.rightToLeft,
+    );
+    r.module(
+      ApiKeysRoutesConfig.moduleRoute,
+      module: ApiKeysModule(),
+      transition: TransitionType.rightToLeft,
+    );
+    r.module(
       CustomFormRoutesConfig.moduleRoute,
       module: CustomFormModule(),
       transition: TransitionType.rightToLeft,
@@ -113,6 +129,11 @@ class AppModule extends Module {
     r.module(
       RegularEventsRoutesConfig.moduleRoute,
       module: RegularEventsModule(),
+      transition: TransitionType.rightToLeft,
+    );
+    r.module(
+      CalendarRoutesConfig.moduleRoute,
+      module: CalendarModule(),
       transition: TransitionType.rightToLeft,
     );
     r.module(

@@ -11,3 +11,11 @@ class SettingsRoute extends RouteDestination {
   @override
   String path() => '${SettingsRoutesConfig.moduleRoute}settings';
 }
+
+/// Екран редагування профілю.
+class ProfileEditRoute extends RouteDestination {
+  static const String scheme = '${SettingsRoutesConfig.route}profile/edit';
+
+  @override
+  String path() => '${SettingsRoutesConfig.moduleRoute}profile/edit';
+}

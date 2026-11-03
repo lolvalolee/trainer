@@ -85,11 +85,16 @@ class RegularEventApi {
   ///
   /// Передаємо лише змінені поля: `value` + `keys` (назва), `tags`, `public`.
   /// Кидає [AuthApiException] при будь-якій невдачі.
+  /// Оновлює регулярну подію (`PATCH /api/regular-event/<id>/`).
+  ///
+  /// `PATCH` — диф: назву не чіпали → [value]/[keys] `null` і поля в тілі
+  /// немає; очистили → [clearName] і в тіло йде `"name": null`.
   Future<RegularEvent> updateEvent({
     required String accessToken,
     required int id,
-    required String value,
-    required List<String> keys,
+    String? value,
+    List<String>? keys,
+    bool clearName = false,
     required List<String> tags,
     bool? public,
   }) async {
@@ -97,7 +102,10 @@ class RegularEventApi {
       final response = await _dio.patch<Map<String, dynamic>>(
         '$_baseUrl$_path$id/',
         data: {
-          'name': {'value': value, 'keys': keys},
+          if (clearName)
+            'name': null
+          else if (value != null)
+            'name': {'value': value, 'keys': keys ?? const <String>[]},
           'tags': tags,
           if (public != null) 'public': public,
         },

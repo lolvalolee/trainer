@@ -170,22 +170,9 @@ class _KeysList extends StatelessWidget {
           child: Row(
             children: [
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      key.name.isEmpty ? 'common.noName'.tr() : key.name,
-                      style: theme.textTheme.bodyMedium,
-                    ),
-                    if (key.checkPhrase != null && key.checkPhrase!.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 4),
-                        child: Text(
-                          key.checkPhrase!,
-                          style: theme.textTheme.labelSmall,
-                        ),
-                      ),
-                  ],
+                child: Text(
+                  key.name.isEmpty ? 'common.noName'.tr() : key.name,
+                  style: theme.textTheme.bodyMedium,
                 ),
               ),
               IconButton(

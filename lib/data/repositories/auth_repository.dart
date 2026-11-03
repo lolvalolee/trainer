@@ -70,6 +70,35 @@ class AuthRepository {
     return _api.fetchProfile(accessToken: token);
   }
 
+  /// Оновлює профіль поточного користувача за збереженим `access`.
+  ///
+  /// Кидає [StateError], якщо входу немає, і [AuthApiException], якщо сервер
+  /// відмовив.
+  Future<User> updateProfile({
+    String? firstName,
+    String? lastName,
+    String? telegramNickname,
+    String? timezone,
+    String? language,
+    List<int>? imageBytes,
+    String? imageFilename,
+  }) {
+    final token = _current.access;
+    if (token == null || token.isEmpty) {
+      throw StateError('Немає токена доступу — спершу потрібен вхід');
+    }
+    return _api.updateProfile(
+      accessToken: token,
+      firstName: firstName,
+      lastName: lastName,
+      telegramNickname: telegramNickname,
+      timezone: timezone,
+      language: language,
+      imageBytes: imageBytes,
+      imageFilename: imageFilename,
+    );
+  }
+
   /// Виходить і затирає токени з диска.
   Future<void> signOut() async {
     final prefs = _prefs ??= await SharedPreferences.getInstance();

@@ -21,3 +21,34 @@ class RegularEventCreateRoute extends RouteDestination {
   @override
   String path() => '${RegularEventsRoutesConfig.moduleRoute}create';
 }
+
+/// Екран перегляду регулярної події.
+class RegularEventDetailRoute extends RouteDestination {
+  RegularEventDetailRoute(this.id);
+
+  /// Id події — беремо з `:id` у маршруті.
+  final int id;
+
+  static const String scheme = '${RegularEventsRoutesConfig.route}detail/:id';
+
+  @override
+  String path() => '${RegularEventsRoutesConfig.moduleRoute}detail/$id';
+}
+
+/// Екран створення умови для регулярної події. Id події — параметром шляху.
+class RegularEventConditionCreateRoute extends RouteDestination {
+  RegularEventConditionCreateRoute(this.eventId);
+
+  final int eventId;
+
+  static const String scheme =
+      '${RegularEventsRoutesConfig.route}detail/:id/condition/create';
+
+  @override
+  String path() =>
+      '${RegularEventsRoutesConfig.moduleRoute}detail/$eventId/condition/create';
+
+  @override
+  Object? args() => null;
+}
+

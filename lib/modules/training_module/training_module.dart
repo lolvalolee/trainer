@@ -3,6 +3,8 @@ import 'package:flutter_modular/flutter_modular.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/regular_event_repository.dart';
 import '../../data/repositories/training_repository.dart';
+import '../../data/services/condition_api.dart';
+import '../../data/services/handler_api.dart';
 import '../../data/services/regular_event_api.dart';
 import '../../data/services/training_api.dart';
 import '../core_module.dart';
@@ -48,9 +50,13 @@ class TrainingModule extends Module {
       () => TrainingDetailCubit(repository: i<TrainingRepository>()),
     );
     i.addLazySingleton(RegularEventApi.new);
+    i.addLazySingleton(ConditionApi.new);
+    i.addLazySingleton(HandlerApi.new);
     i.addLazySingleton(
       () => RegularEventRepository(
         api: i<RegularEventApi>(),
+        conditionApi: i<ConditionApi>(),
+        handlerApi: i<HandlerApi>(),
         auth: i<AuthRepository>(),
       ),
     );

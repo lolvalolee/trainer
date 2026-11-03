@@ -3,7 +3,7 @@ import 'package:dio/dio.dart';
 import '../../domain/models/private_settings.dart';
 import 'auth_api.dart';
 
-/// Обгортка над `GET/PATCH /api/private-settings/`.
+/// Обгортка над `GET/POST /api/private-settings/`.
 ///
 /// На користувача існує лише один запис, тому тут немає `id` і немає
 /// створення/видалення — лише читання й редагування.
@@ -36,13 +36,13 @@ class PrivateSettingsApi {
     }
   }
 
-  /// Зберігає зміни (PATCH). Повертає оновлений запис від сервера.
+  /// Зберігає зміни (POST). Повертає оновлений запис від сервера.
   Future<PrivateSettings> updateSettings({
     required String accessToken,
     required String handlerRepo,
   }) async {
     try {
-      final response = await _dio.patch<Map<String, dynamic>>(
+      final response = await _dio.post<Map<String, dynamic>>(
         '$_baseUrl$_path',
         data: {'handler_repo': handlerRepo},
         options: Options(

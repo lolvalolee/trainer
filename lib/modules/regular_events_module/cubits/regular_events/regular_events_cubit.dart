@@ -90,10 +90,14 @@ class RegularEventsCubit extends Cubit<RegularEventsState> {
   }
 
   /// Оновлює регулярну подію [id]. Повертає `true` при успіху.
+  ///
+  /// `PATCH` — диф: [value]/[keys] `null` = назву не чіпали (поля немає в
+  /// тілі), [clearName] = назву свідомо очищено (`"name": null`).
   Future<bool> update({
     required int id,
-    required String value,
-    required List<String> keys,
+    String? value,
+    List<String>? keys,
+    bool clearName = false,
     required List<String> tags,
     bool? public,
   }) async {
@@ -102,6 +106,7 @@ class RegularEventsCubit extends Cubit<RegularEventsState> {
         id: id,
         value: value,
         keys: keys,
+        clearName: clearName,
         tags: tags,
         public: public,
       );

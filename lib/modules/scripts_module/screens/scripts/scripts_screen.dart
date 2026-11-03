@@ -9,6 +9,7 @@ import '../../../../widgets/app_core/app_message.dart';
 import '../../../../widgets/app_core/app_notice.dart';
 import '../../../../widgets/app_core/app_page.dart';
 import '../../cubits/scripts/scripts_cubit.dart';
+import '../../scripts_routes_config.dart';
 
 /// Список скриптів-обробників: показуємо лише назви.
 class ScriptsScreen extends StatefulWidget {
@@ -89,9 +90,19 @@ class _ScriptsScreenState extends State<ScriptsScreen> {
     }
   }
 
+  /// Відкриває форму створення обробника. Список оновить сам кубіт.
+  Future<void> _openCreate() async {
+    await Modular.to.pushNamed(ScriptCreateRoute().path());
+  }
+
   @override
   Widget build(BuildContext context) => AppPage(
         title: 'scripts.title'.tr(),
+        floatingActionButton: FloatingActionButton.extended(
+          onPressed: _openCreate,
+          icon: const Icon(Icons.add),
+          label: Text('common.add'.tr()),
+        ),
         child: BlocBuilder<ScriptsCubit, ScriptsState>(
           bloc: _cubit,
           builder: (context, state) => switch (state) {

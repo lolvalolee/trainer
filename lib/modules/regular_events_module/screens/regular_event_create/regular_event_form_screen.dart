@@ -2,16 +2,11 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
-import '../../../../data/repositories/key_vault_repository.dart';
-import '../../../../domain/models/encryption_key.dart';
 import '../../../../domain/models/regular_event.dart';
-import '../../../../utils/cryptojs_aes.dart';
 import '../../../../widgets/app_core/app_notice.dart';
 import '../../../../widgets/app_core/app_page.dart';
-import '../../../../widgets/app_core/decrypt_key_dialog.dart';
-import '../../../../widgets/app_core/keys_multi_select.dart';
+import '../../../../widgets/app_core/encrypted_text_field.dart';
 import '../../../../widgets/app_core/tags_multi_select.dart';
-import '../../../encryption_keys_module/cubits/encryption_keys_cubit.dart';
 import '../../cubits/regular_events/regular_events_cubit.dart';
 
 /// Форма регулярної події — створення або редагування.
@@ -31,13 +26,10 @@ class RegularEventFormScreen extends StatefulWidget {
 
 class _RegularEventFormScreenState extends State<RegularEventFormScreen> {
   final RegularEventsCubit _cubit = Modular.get<RegularEventsCubit>();
-  final KeyVaultRepository _keyVault = Modular.get<KeyVaultRepository>();
-  final EncryptionKeysCubit _keysCubit = Modular.get<EncryptionKeysCubit>();
 
-  final TextEditingController _name = TextEditingController();
-
-  /// Вибрані ключі — списком, бо важливий порядок шифрування.
-  final List<int> _selectedKeys = [];
+  /// Що поле назви віддасть у `PATCH`: не трогали / очистили / поменяли.
+  /// Вся логіка шифрування — всередині [EncryptedTextField].
+  EncryptedFieldValue _name = const EncryptedValueUnchanged();
 
   /// вибрані назви тегів.
   final List<String> _tags = [];
@@ -56,34 +48,12 @@ class _RegularEventFormScreenState extends State<RegularEventFormScreen> {
     super.initState();
     final event = widget.event;
     if (event != null) {
-      // Режим редагування: заповнюємо поля з події.
-      _name.text = event.name.deciphered(_keyVault.passwordFor);
+      // Режим редагування: заповнюємо решту полів з події. Назва — у
+      // `EncryptedTextField`, який сам відновить текст і ключі.
       _tags.addAll(event.tags);
       _public = event.public;
     }
-    _keysCubit.load();
     _loadTags();
-    // Назви ключів відомі — відновлюємо вибір ключів за id.
-    final keyNames = widget.event?.name.keys ?? const [];
-    if (keyNames.isNotEmpty) _restoreKeys(keyNames);
-  }
-
-  /// Відновлює вибір ключів у порядку назв із [keyNames], коли ключі завантажені.
-  void _restoreKeys(List<String> keyNames) {
-    final state = _keysCubit.state;
-    final byName = state is EncryptionKeysReady
-        ? {for (final key in state.keys) key.name: key.id}
-        : const <String, int>{};
-    if (byName.isEmpty) return;
-    for (final name in keyNames) {
-      if (byName[name] case final id?) _selectedKeys.add(id);
-    }
-  }
-
-  @override
-  void dispose() {
-    _name.dispose();
-    super.dispose();
   }
 
   Future<void> _loadTags() async {
@@ -92,84 +62,54 @@ class _RegularEventFormScreenState extends State<RegularEventFormScreen> {
     setState(() => _tagSuggestions = [for (final tag in tags) tag.name]);
   }
 
-  /// Обробляє вибір ключа: нерасшифрований спершу проводить через вікно.
-  Future<void> _toggleKey(EncryptionKey key) async {
-    if (_selectedKeys.contains(key.id)) {
-      setState(() => _selectedKeys.remove(key.id));
-      return;
-    }
-    if (_keyVault.passwordFor(key.name) == null) {
-      final ok = await _decrypt(key);
-      if (!ok || !mounted) return;
-    }
-    setState(() => _selectedKeys.add(key.id));
-  }
-
-  Future<bool> _decrypt(EncryptionKey key) async {
-    final password = await showDialog<String>(
-      context: context,
-      builder: (context) => DecryptKeyDialog(
-        cipherText: key.checkPhrase ?? '',
-        initialKey: _keyVault.passwordFor(key.name),
-      ),
-    );
-    if (password == null) return false;
-    await _keyVault.save(key.name, password);
-    return true;
-  }
-
-  /// Шифрує назву паролями вибраних ключів — по черзі, у порядку вибору.
-  String _encrypt(String value, List<String> keys) {
-    var result = value;
-    for (final name in keys) {
-      final password = _keyVault.passwordFor(name);
-      if (password == null || password.isEmpty) continue;
-      result = CryptoJsAes.encrypt(result, password);
-    }
-    return result;
-  }
-
   Future<void> _save() async {
-    final name = _name.text.trim();
-    if (name.isEmpty || _saving) return;
+    if (_saving) return;
 
-    // Назви вибраних ключів у порядку вибору — саме їх чекає сервер.
-    final state = _keysCubit.state;
-    final byId = state is EncryptionKeysReady
-        ? {for (final key in state.keys) key.id: key.name}
-        : const <int, String>{};
-    final keys = [
-      for (final id in _selectedKeys)
-        if (byId[id] case final keyName?) keyName,
-    ];
+    final event = widget.event;
+    final change = _name;
 
     setState(() => _saving = true);
-    final event = widget.event;
-    final ok = event == null
-        ? await _cubit.add(
-            value: _encrypt(name, keys),
-            keys: keys,
-            tags: _tags,
-            public: _public,
-          )
-        : await _cubit.update(
-            id: event.id,
-            value: _encrypt(name, keys),
-            keys: keys,
-            tags: _tags,
-            public: _public,
-          );
-    if (!mounted) return;
+    final bool ok;
+    if (event == null) {
+      // Створення: назва обовʼязкова. Якщо її не ввели (тільки пробільні) —
+      // одразу помилка, без запиту: сервер тут нічого нового не скаже.
+      if (change is! EncryptedValueChanged) {
+        setState(() => _saving = false);
+        AppNotice.error('Введіть назву');
+        return;
+      }
+      ok = await _cubit.add(
+        value: change.value.value,
+        keys: change.value.keys ?? const [],
+        tags: _tags,
+        public: _public,
+      );
+    } else {
+      // `PATCH` — диф: не трогали — поля в тілі немає; очистили — `null`.
+      ok = await _cubit.update(
+        id: event.id,
+        value: change is EncryptedValueChanged ? change.value.value : null,
+        keys: change is EncryptedValueChanged ? change.value.keys : null,
+        clearName: change is EncryptedValueCleared,
+        tags: _tags,
+        public: _public,
+      );
+    }
+    _finish(ok, isCreate: event == null);
+  }
 
+  /// Показує результат збереження й закриває форму при успіху.
+  void _finish(bool ok, {required bool isCreate}) {
+    if (!mounted) return;
     setState(() => _saving = false);
     if (ok) {
       AppNotice.success(
-        (event == null ? 'regularEvents.created' : 'regularEvents.updated').tr(),
+        (isCreate ? 'regularEvents.created' : 'regularEvents.updated').tr(),
       );
       Navigator.of(context).pop();
     } else {
       AppNotice.error(
-        (event == null ? 'regularEvents.createError' : 'regularEvents.updateError')
+        (isCreate ? 'regularEvents.createError' : 'regularEvents.updateError')
             .tr(),
       );
     }
@@ -186,19 +126,13 @@ class _RegularEventFormScreenState extends State<RegularEventFormScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    TextField(
-                      controller: _name,
+                    // Шифроване поле — уся логіка в `EncryptedTextField`.
+                    EncryptedTextField(
+                      label: 'regularEvents.name'.tr(),
+                      initialValue: widget.event?.name,
                       autofocus: true,
-                      textCapitalization: TextCapitalization.sentences,
-                      decoration: InputDecoration(
-                        labelText: 'regularEvents.name'.tr(),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    KeysMultiSelect(
-                      cubit: _keysCubit,
-                      selected: _selectedKeys,
-                      onToggle: _toggleKey,
+                      enabled: !_saving,
+                      onChanged: (v) => setState(() => _name = v),
                     ),
                     const SizedBox(height: 16),
                     TagsMultiSelect(

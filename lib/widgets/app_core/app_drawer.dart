@@ -2,11 +2,16 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
+import '../../modules/api_keys_module/api_keys_routes_config.dart';
+import '../../modules/calendar_module/calendar_routes_config.dart';
+import '../../modules/conditions_module/conditions_routes_config.dart';
+import '../../modules/custom_form_module/custom_form_routes_config.dart';
 import '../../modules/dashboard_module/dashboard_routes_config.dart';
+import '../../modules/encryption_keys_module/encryption_keys_routes_config.dart';
 import '../../modules/exercises_module/exercises_routes_config.dart';
 import '../../modules/habits_module/habits_routes_config.dart';
 import '../../modules/regular_events_module/regular_events_routes_config.dart';
-import '../../modules/settings_module/settings_routes_config.dart';
+import '../../modules/scripts_module/scripts_routes_config.dart';
 import '../../modules/training_module/training_routes_config.dart';
 
 /// Бокове меню верхньої панелі.
@@ -32,6 +37,34 @@ class AppDrawer extends StatelessWidget {
                   title: Text(item.label),
                   onTap: () => _go(context, item.route),
                 ),
+              // «Календар» — розкривний пункт із власними підпунктами.
+              ExpansionTile(
+                leading: const Icon(Icons.calendar_month_outlined),
+                title: const Text('Календарь'),
+                childrenPadding: const EdgeInsets.only(left: 16),
+                children: [
+                  for (final item in _calendarItems)
+                    ListTile(
+                      leading: Icon(item.icon),
+                      title: Text(item.label),
+                      onTap: () => _go(context, item.route),
+                    ),
+                ],
+              ),
+              // «Інструменти» — розкривний пункт із власними підпунктами.
+              ExpansionTile(
+                leading: const Icon(Icons.build_outlined),
+                title: const Text('Інструменти'),
+                childrenPadding: const EdgeInsets.only(left: 16),
+                children: [
+                  for (final item in _toolItems)
+                    ListTile(
+                      leading: Icon(item.icon),
+                      title: Text(item.label),
+                      onTap: () => _go(context, item.route),
+                    ),
+                ],
+              ),
             ],
           ),
         ),
@@ -75,14 +108,48 @@ List<_DrawerItem> get _items => [
         'habits.title'.tr(),
         HabitsListRoute().path(),
       ),
+    ];
+
+/// Підпункти розділу «Календар».
+List<_DrawerItem> get _calendarItems => [
       _DrawerItem(
         Icons.event_available_outlined,
         'regularEvents.title'.tr(),
         RegularEventsListRoute().path(),
       ),
       _DrawerItem(
-        Icons.settings_outlined,
-        'settings.title'.tr(),
-        SettingsRoute().path(),
+        Icons.calendar_month_outlined,
+        'События',
+        CalendarRoute().path(),
       ),
     ];
+
+/// Підпункти розділу «Інструменти».
+List<_DrawerItem> get _toolItems => [
+      _DrawerItem(
+        Icons.rule_outlined,
+        'Условия',
+        ConditionsListRoute().path(),
+      ),
+      _DrawerItem(
+        Icons.vpn_key_outlined,
+        'encryptionKeys.title'.tr(),
+        EncryptionKeysListRoute().path(),
+      ),
+      _DrawerItem(
+        Icons.code,
+        'scripts.title'.tr(),
+        ScriptsListRoute().path(),
+      ),
+      _DrawerItem(
+        Icons.key_outlined,
+        'API ключі',
+        ApiKeysListRoute().path(),
+      ),
+      _DrawerItem(
+        Icons.description_outlined,
+        'customForms.title'.tr(),
+        CustomFormsListRoute().path(),
+      ),
+    ];
+

@@ -49,6 +49,28 @@ class ConditionApi {
     }
   }
 
+  /// Завантажує всі умови без фільтрів (`GET /api/condition/`).
+  ///
+  /// Кидає [AuthApiException] при будь-якій невдачі.
+  Future<List<Condition>> fetchAllConditions({
+    required String accessToken,
+  }) async {
+    try {
+      final response = await _dio.get<Map<String, dynamic>>(
+        '$_baseUrl$_path',
+        options: Options(
+          headers: {'Authorization': 'Bearer $accessToken'},
+        ),
+      );
+
+      return asMapList(response.data?['results'])
+          .map(Condition.fromJson)
+          .toList();
+    } on DioException catch (e) {
+      throw AuthApiException(_messageFor(e));
+    }
+  }
+
   /// Створює умову (`POST /api/condition/`).
   ///
   /// Надсилає лише те, що потрібно правилу привычки: секцію, обʼєкт
@@ -77,6 +99,23 @@ class ConditionApi {
           'action': action,
           'extra_data': extraData ?? <String, dynamic>{},
         },
+        options: Options(
+          headers: {'Authorization': 'Bearer $accessToken'},
+        ),
+      );
+    } on DioException catch (e) {
+      throw AuthApiException(_messageFor(e));
+    }
+  }
+
+  /// Видаляє умову (`DELETE /api/condition/<id>/`).
+  Future<void> deleteCondition({
+    required String accessToken,
+    required int id,
+  }) async {
+    try {
+      await _dio.delete<void>(
+        '$_baseUrl$_path$id/',
         options: Options(
           headers: {'Authorization': 'Bearer $accessToken'},
         ),

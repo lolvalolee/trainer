@@ -9,7 +9,8 @@ import 'localized_value.dart';
 /// `{value, keys}` (может быть зашифрованным), поэтому текст берём через
 /// [LocalizedValue]. `regular_event` — id родительского регулярного события
 /// (или `null`), `canceled` — отменено ли, `end` — время завершения (или
-/// `null`, если ещё идёт).
+/// `null`, если ещё идёт). `extraData` — произвольные данные из `extra_data`
+/// (обычный словарь, структуру не интерпретируем).
 class Event extends Equatable {
   const Event({
     required this.id,
@@ -20,6 +21,7 @@ class Event extends Equatable {
     this.canceled = false,
     this.eventType,
     this.subTasks = const [],
+    this.extraData,
   });
 
   factory Event.fromJson(Map<String, dynamic> json) => Event(
@@ -31,6 +33,7 @@ class Event extends Equatable {
         canceled: json['canceled'] as bool? ?? false,
         eventType: json['event_type'] as String?,
         subTasks: asMapList(json['sub_tasks']),
+        extraData: asMap(json['extra_data']),
       );
 
   final int id;
@@ -44,10 +47,22 @@ class Event extends Equatable {
   /// Список подзадач как есть: структуру не интерпретируем.
   final List<Map<String, dynamic>> subTasks;
 
+  /// Довільні дані `extra_data` як є; `null`, якщо сервер їх не надіслав.
+  final Map<String, dynamic>? extraData;
+
   /// Событие ещё идёт: есть старт и нет завершения.
   bool get isRunning => start != null && end == null;
 
   @override
-  List<Object?> get props =>
-      [id, title, start, end, regularEvent, canceled, eventType, subTasks];
+  List<Object?> get props => [
+        id,
+        title,
+        start,
+        end,
+        regularEvent,
+        canceled,
+        eventType,
+        subTasks,
+        extraData,
+      ];
 }

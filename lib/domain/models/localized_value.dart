@@ -73,6 +73,12 @@ class LocalizedValue extends Equatable {
   /// Текст для показу без розшифровки. Зашифроване дає заглушку.
   String get text => isEncrypted ? 'not decrypted' : value;
 
+  /// Тіло для сервера: `{value, keys}`. Без ключів `keys` не додаємо.
+  Map<String, dynamic> toJson() => {
+        'value': value,
+        if (keys != null) 'keys': keys,
+      };
+
   @override
   List<Object?> get props => [value, keys];
 }

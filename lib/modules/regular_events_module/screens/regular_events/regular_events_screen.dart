@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -16,6 +14,7 @@ import '../../../../widgets/app_core/app_page.dart';
 import '../../../core/auth_cubit.dart';
 import '../../cubits/regular_events/regular_events_cubit.dart';
 import '../../regular_events_routes_config.dart';
+import 'elapsed_since_start.dart';
 
 /// Список регулярних подій.
 class RegularEventsScreen extends StatefulWidget {
@@ -216,10 +215,16 @@ class _RegularEventsScreenState extends State<RegularEventsScreen> {
                     events: events,
                     passwordFor: _keyVault.passwordFor,
                     onActions: _openActions,
+                    onOpen: _openDetail,
                   ),
           },
         ),
       );
+
+  /// Відкриває екран перегляду події [event].
+  Future<void> _openDetail(RegularEvent event) async {
+    await Modular.to.pushNamed(RegularEventDetailRoute(event.id).path());
+  }
 }
 
 /// Список карток регулярних подій.
@@ -228,6 +233,7 @@ class _EventsList extends StatelessWidget {
     required this.events,
     required this.passwordFor,
     required this.onActions,
+    required this.onOpen,
   });
 
   final List<RegularEvent> events;
@@ -237,6 +243,9 @@ class _EventsList extends StatelessWidget {
 
   /// Відкрити модальне вікно дій над подією (шестерёнка).
   final ValueChanged<RegularEvent> onActions;
+
+  /// Відкрити екран перегляду події (клік на назву).
+  final ValueChanged<RegularEvent> onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -268,9 +277,16 @@ class _EventsList extends StatelessWidget {
                 Row(
                   children: [
                     Expanded(
-                      child: Text(
-                        name.isEmpty ? 'common.noName'.tr() : name,
-                        style: theme.textTheme.bodyMedium,
+                      // Клік на назву відкриває екран перегляду події.
+                      child: InkWell(
+                        onTap: () => onOpen(event),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          child: Text(
+                            name.isEmpty ? 'common.noName'.tr() : name,
+                            style: theme.textTheme.bodyMedium,
+                          ),
+                        ),
                       ),
                     ),
                     // Індикатор стану: подія триває чи ні.
@@ -288,7 +304,7 @@ class _EventsList extends StatelessWidget {
                   ],
                 ),
                 // Скільки часу вже триває подія (оновлюється щосекунди).
-                _ElapsedSinceStart(startedAt: event.startedAt),
+                ElapsedSinceStart(startedAt: event.startedAt),
                 if (weekdays.isNotEmpty) ...[
                   const SizedBox(height: 6),
                   Row(
@@ -343,80 +359,3 @@ class _EventsList extends StatelessWidget {
 
 /// Дії над регулярною подією з модального вікна.
 enum _EventAction { start, end, edit, assign, delete }
-
-/// Показує, скільки часу вже минуло від старту події.
-///
-/// Якщо [startedAt] порожній — нічого не малює. Інакше щосекунди перераховує
-/// різницю між «зараз» і часом старту та показує її як `HH:MM:SS`
-/// (години можуть перевищувати 24).
-class _ElapsedSinceStart extends StatefulWidget {
-  const _ElapsedSinceStart({required this.startedAt});
-
-  /// Час старту (ISO-рядок, як прийшов з сервера) або `null`.
-  final String? startedAt;
-
-  @override
-  State<_ElapsedSinceStart> createState() => _ElapsedSinceStartState();
-}
-
-class _ElapsedSinceStartState extends State<_ElapsedSinceStart> {
-  Timer? _timer;
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.startedAt != null) {
-      _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-        if (mounted) setState(() {});
-      });
-    }
-  }
-
-  @override
-  void didUpdateWidget(covariant _ElapsedSinceStart old) {
-    super.didUpdateWidget(old);
-    // Час старту міг з'явитися/зникнути — перезапускаємо таймер за потреби.
-    if (old.startedAt != widget.startedAt) {
-      _timer?.cancel();
-      _timer = widget.startedAt == null
-          ? null
-          : Timer.periodic(const Duration(seconds: 1), (_) {
-              if (mounted) setState(() {});
-            });
-    }
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final start = DateTime.tryParse(widget.startedAt ?? '');
-    if (start == null) return const SizedBox.shrink();
-
-    final elapsed = DateTime.now().difference(start);
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
-      child: Row(
-        children: [
-          Icon(Icons.timer_outlined, size: 14, color: theme.colorScheme.outline),
-          const SizedBox(width: 6),
-          Text(_format(elapsed), style: theme.textTheme.labelSmall),
-        ],
-      ),
-    );
-  }
-
-  /// `HH:MM:SS` без обмеження на кількість годин.
-  String _format(Duration elapsed) {
-    final seconds = elapsed.isNegative ? Duration.zero : elapsed;
-    final h = seconds.inHours.toString().padLeft(2, '0');
-    final m = (seconds.inMinutes % 60).toString().padLeft(2, '0');
-    final s = (seconds.inSeconds % 60).toString().padLeft(2, '0');
-    return '$h:$m:$s';
-  }
-}

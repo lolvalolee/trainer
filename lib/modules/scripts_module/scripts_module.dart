@@ -6,6 +6,7 @@ import '../../data/services/script_api.dart';
 import '../core_module.dart';
 import 'cubits/scripts/scripts_cubit.dart';
 import 'scripts_routes_config.dart';
+import 'screens/script_create/script_create_screen.dart';
 import 'screens/scripts/scripts_screen.dart';
 
 /// Фіча «скрипти»: свій api, репозиторій, кубіт і екран.
@@ -34,6 +35,10 @@ class ScriptsModule extends Module {
     r.child(
       ScriptsListRoute.scheme,
       child: (_) => const ScriptsScreen(),
+    );
+    r.child(
+      ScriptCreateRoute.scheme,
+      child: (_) => const ScriptCreateScreen(),
     );
   }
 }

@@ -36,6 +36,41 @@ class ScriptApi {
     }
   }
 
+  /// Створює скрипт-обробник (`POST /api/handler/`).
+  ///
+  /// `max_outgoing_requests` надсилаємо як є (може бути `null` — тоді сервер
+  /// бере власне значення за замовчуванням).
+  ///
+  /// Кидає [AuthApiException] при будь-якій невдачі.
+  Future<Script> createScript({
+    required String accessToken,
+    required String path,
+    required String name,
+    required String description,
+    int? maxOutgoingRequests,
+    required bool disabled,
+  }) async {
+    try {
+      final response = await _dio.post<Map<String, dynamic>>(
+        '$_baseUrl$_path',
+        data: {
+          'path': path,
+          'name': name,
+          'description': description,
+          'max_outgoing_requests': maxOutgoingRequests,
+          'disabled': disabled,
+        },
+        options: Options(
+          headers: {'Authorization': 'Bearer $accessToken'},
+        ),
+      );
+
+      return Script.fromJson(response.data ?? const {});
+    } on DioException catch (e) {
+      throw AuthApiException(_messageFor(e));
+    }
+  }
+
   /// Запускає скрипт (`POST /api/handler/<id>/execute/`).
   ///
   /// Кидає [AuthApiException] при будь-якій невдачі.

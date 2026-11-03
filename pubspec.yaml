@@ -36,6 +36,10 @@ dependencies:
   timezone: ^0.11.1
   web_socket_channel: ^3.0.3
 
+  # Сітка місяця для екрана «Календар»: дні з мітками подій, свайп між
+  # місяцями, повністю кастомні білдери (стиль лишається наш).
+  calendar_view: 2.0.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

@@ -17,6 +17,24 @@ class ScriptRepository {
     return _api.fetchScripts(accessToken: _requireToken());
   }
 
+  /// Створює скрипт-обробник (`POST /api/handler/`).
+  Future<Script> createScript({
+    required String path,
+    required String name,
+    required String description,
+    int? maxOutgoingRequests,
+    required bool disabled,
+  }) {
+    return _api.createScript(
+      accessToken: _requireToken(),
+      path: path,
+      name: name,
+      description: description,
+      maxOutgoingRequests: maxOutgoingRequests,
+      disabled: disabled,
+    );
+  }
+
   /// Запускає скрипт [id] (`POST /api/handler/<id>/execute/`).
   Future<void> executeScript(int id) {
     return _api.executeScript(accessToken: _requireToken(), id: id);

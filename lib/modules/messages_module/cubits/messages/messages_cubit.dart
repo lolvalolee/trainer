@@ -1,21 +1,35 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../data/repositories/message_repository.dart';
 import '../../../../data/services/auth_api.dart';
 import '../../../../domain/models/message.dart';
+import '../../../../domain/models/user_socket_message.dart';
+import '../../../../utils/json.dart';
+import '../../../core/user_socket_cubit.dart';
 
 part 'messages_state.dart';
 
 /// Стан списку повідомлень.
 ///
 /// Лише тягне список із репозиторію й перекладає результат у стан.
+///
+/// Також слухає [UserSocketCubit]: коли канал повідомляє про зміни обʼєктів
+/// типу [Message.verboseName], список оновлюється на місці (upsert), без
+/// повторного запиту до сервера.
 class MessagesCubit extends Cubit<MessagesState> {
-  MessagesCubit({required MessageRepository repository})
-      : _repository = repository,
-        super(const MessagesLoading());
+  MessagesCubit({
+    required MessageRepository repository,
+    UserSocketCubit? userSocket,
+  })  : _repository = repository,
+        super(const MessagesLoading()) {
+    _socketSub = userSocket?.itemsChanged.listen(_onSocketMessage);
+  }
 
   final MessageRepository _repository;
+  StreamSubscription<UserSocketMessage>? _socketSub;
 
   Future<void> load() async {
     // Не скидаємо у `Loading`, якщо вже маємо дані: панель показує бейдж, і
@@ -83,4 +97,62 @@ class MessagesCubit extends Cubit<MessagesState> {
       );
     }
   }
+
+  /// Реагує на повідомлення каналу: якщо це зміни повідомлень — оновлюємо
+  /// список. Інші `objectType` ігноруємо.
+  ///
+  /// Беремо лише десктопний транспорт ([Message.transportDesktop]) і лише
+  /// непрочитані: прочитане повідомлення не додаємо, а вже наявне — прибираємо.
+  void _onSocketMessage(UserSocketMessage message) {
+    if (message.objectType != Message.verboseName) return;
+
+    // Розбираємо лише «десктопні» зміни; решта нам не цікава. Один хибний
+    // елемент не має валити обробку решти — тому парсимо з try.
+    final incoming = <Message>[];
+    for (final item in message.data) {
+      final map = asMap(item);
+      if (map == null) continue;
+      try {
+        final parsed = Message.fromJson(map);
+        if (parsed.transport == Message.transportDesktop) {
+          incoming.add(parsed);
+        }
+      } catch (_) {
+        // Пропускаємо некоректний елемент.
+      }
+    }
+    if (incoming.isEmpty) return;
+
+    // Оновлюємо лише коли список уже показано: інакше `load()` однаково
+    // принесе свіжі дані.
+    final state = this.state;
+    if (state is! MessagesReady || isClosed) return;
+
+    // TODO: лічильник зараз лишаємо як є — розберімося з ним окремо.
+    final merged = _merge(state.messages, incoming);
+    emit(MessagesReady(merged, count: state.count));
+  }
+
+  /// Зливає [incoming] у [current] за `id`: непрочитані — додає/замінює,
+  /// прочитані — прибирає. Лічильник дорівнює довжині списку.
+  ///
+  /// Обʼєкти, яких немає в [incoming], лишаються як були.
+  List<Message> _merge(List<Message> current, List<Message> incoming) {
+    final byId = {for (final message in current) message.id: message};
+    for (final message in incoming) {
+      if (message.isRead) {
+        byId.remove(message.id);
+      } else {
+        byId[message.id] = message;
+      }
+    }
+    return byId.values.toList();
+  }
+
+  @override
+  Future<void> close() async {
+    await _socketSub?.cancel();
+    return super.close();
+  }
 }
+
