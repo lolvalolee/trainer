@@ -16,17 +16,9 @@ class PrivateSettingsRepository {
   final PrivateSettingsApi _api;
   final AuthRepository _auth;
 
-  String get _token {
-    final token = _auth.current.access;
-    if (token == null || token.isEmpty) {
-      throw StateError('Немає токена доступу — спершу потрібен вхід');
-    }
-    return token;
-  }
-
   Future<PrivateSettings> fetchSettings() =>
-      _api.fetchSettings(accessToken: _token);
+      _api.fetchSettings(accessToken: _auth.tokenOrThrow);
 
   Future<PrivateSettings> updateSettings({required String handlerRepo}) =>
-      _api.updateSettings(accessToken: _token, handlerRepo: handlerRepo);
+      _api.updateSettings(accessToken: _auth.tokenOrThrow, handlerRepo: handlerRepo);
 }

@@ -2,7 +2,9 @@ import 'package:dio/dio.dart';
 
 import '../../domain/models/encryption_key.dart';
 import '../../utils/json.dart';
+import 'api_error.dart';
 import 'auth_api.dart';
+import 'base_api.dart';
 
 /// Обгортка над `GET/POST/DELETE /api/encryption-key/`.
 ///
@@ -11,23 +13,18 @@ import 'auth_api.dart';
 ///
 /// Редагування (PUT/PATCH) навмисно не реалізовано — ключ або створюють,
 /// або видаляють.
-class EncryptionKeyApi {
-  EncryptionKeyApi({Dio? dio, String? baseUrl})
-      : _dio = dio ?? Dio(),
-        _baseUrl = baseUrl ?? AuthApi.defaultBaseUrl;
+class EncryptionKeyApi extends BaseApi {
+  EncryptionKeyApi({super.dio, super.baseUrl});
 
   static const String _path = '/api/encryption-key/';
-
-  final Dio _dio;
-  final String _baseUrl;
 
   /// Завантажує першу сторінку списку ключів.
   ///
   /// Пагінацію поки не проходимо: беремо лише `results` першої сторінки.
   Future<List<EncryptionKey>> fetchKeys({required String accessToken}) async {
     try {
-      final response = await _dio.get<Map<String, dynamic>>(
-        '$_baseUrl$_path',
+      final response = await dio.get<Map<String, dynamic>>(
+        url(_path),
         options: Options(
           headers: {'Authorization': 'Bearer $accessToken'},
         ),
@@ -37,7 +34,7 @@ class EncryptionKeyApi {
           .map(EncryptionKey.fromJson)
           .toList();
     } on DioException catch (e) {
-      throw AuthApiException(_messageFor(e));
+      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося виконати запит'));
     }
   }
 
@@ -48,8 +45,8 @@ class EncryptionKeyApi {
     String? checkPhrase,
   }) async {
     try {
-      final response = await _dio.post<Map<String, dynamic>>(
-        '$_baseUrl$_path',
+      final response = await dio.post<Map<String, dynamic>>(
+        url(_path),
         data: {
           'name': name,
           if (checkPhrase != null && checkPhrase.isNotEmpty)
@@ -66,7 +63,7 @@ class EncryptionKeyApi {
       }
       return EncryptionKey.fromJson(data);
     } on DioException catch (e) {
-      throw AuthApiException(_messageFor(e));
+      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося виконати запит'));
     }
   }
 
@@ -76,31 +73,15 @@ class EncryptionKeyApi {
     required int id,
   }) async {
     try {
-      await _dio.delete<void>(
-        '$_baseUrl$_path$id/',
+      await dio.delete<void>(
+        '${url(_path)}$id/',
         options: Options(
           headers: {'Authorization': 'Bearer $accessToken'},
         ),
       );
     } on DioException catch (e) {
-      throw AuthApiException(_messageFor(e));
+      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося виконати запит'));
     }
   }
 
-  String _messageFor(DioException e) {
-    final data = e.response?.data;
-    if (data is Map && data['detail'] is String) {
-      return data['detail'] as String;
-    }
-    switch (e.type) {
-      case DioExceptionType.connectionTimeout:
-      case DioExceptionType.receiveTimeout:
-      case DioExceptionType.sendTimeout:
-        return 'Сервер не відповідає. Перевірте зʼєднання';
-      case DioExceptionType.connectionError:
-        return 'Не вдалося зʼєднатися з сервером';
-      default:
-        return 'Не вдалося виконати запит';
-    }
-  }
 }

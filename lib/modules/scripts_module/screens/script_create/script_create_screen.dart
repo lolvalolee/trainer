@@ -77,7 +77,8 @@ class _ScriptCreateScreenState extends State<ScriptCreateScreen> {
       AppNotice.success('Обробник створено');
       Navigator.of(context).pop();
     } else {
-      AppNotice.error('Не вдалося створити обробник');
+      // Текст помилки — той, що повернув сервер (`detail`).
+      AppNotice.error(_cubit.takeError() ?? 'Помилка створення');
     }
   }
 

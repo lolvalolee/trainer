@@ -130,6 +130,23 @@ class _MessageCard extends StatelessWidget {
     }
   }
 
+  /// Відправляє відповідь на питання [question] (`notification_question`).
+  ///
+  /// На сервер іде `POST /api/message/answer/` з `id` повідомлення й
+  /// `answer` — заголовком обраної кнопки; `action` кнопки виконує сервер.
+  Future<void> _answer(BuildContext context, MessageQuestion question) async {
+    final ok = await Modular.get<MessagesCubit>().answer(
+      id: message.id,
+      answer: question.title,
+    );
+    if (!context.mounted) return;
+    if (ok) {
+      AppNotice.success('Відповідь надіслано');
+    } else {
+      AppNotice.error('common.unknownError'.tr());
+    }
+  }
+
   /// Збирає ISO-рядок з офсетом: дата з [reportDate] (`yyyy-MM-dd`) + час
   /// з [time], у зоні [timezone]. Якщо дата некоректна — беремо сьогодні.
   String _reportDateWithTime(
@@ -174,6 +191,56 @@ class _MessageCard extends StatelessWidget {
                 tooltip: 'messages.markRead'.tr(),
                 onPressed: () => _markRead(context),
               ),
+            ],
+          ),
+        );
+
+      case Message.typeNotificationQuestion:
+        // Питання з кнопками: заголовок + по кнопці на кожен варіант.
+        // Кнопки йдуть у стовпчик і розтягнуті на всю ширину картки.
+        return Container(
+          key: ValueKey(message.id),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surface,
+            borderRadius: BorderRadius.circular(cardRadius),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(
+                    Icons.help_outline,
+                    color: theme.colorScheme.primary,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      message.title.isEmpty ? 'Питання' : message.title,
+                      style: theme.textTheme.titleSmall,
+                    ),
+                  ),
+                  // Не відповіли — можна просто позначити прочитаним.
+                  IconButton(
+                    icon: const Icon(Icons.done_outline),
+                    tooltip: 'messages.markRead'.tr(),
+                    onPressed: () => _markRead(context),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              for (final question in message.questions)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton(
+                      onPressed: () => _answer(context, question),
+                      child: Text(question.title),
+                    ),
+                  ),
+                ),
             ],
           ),
         );

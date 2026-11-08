@@ -16,10 +16,7 @@ class MainPageDisplayRepository {
   final AuthRepository _auth;
 
   Future<List<MainPageDisplayItem>> fetchItems() {
-    final token = _auth.current.access;
-    if (token == null || token.isEmpty) {
-      throw StateError('Немає токена доступу — спершу потрібен вхід');
-    }
+    final token = _auth.tokenOrThrow;
     return _api.fetchItems(accessToken: token);
   }
 
@@ -28,10 +25,7 @@ class MainPageDisplayRepository {
     required int contentTypeId,
     required int objectId,
   }) {
-    final token = _auth.current.access;
-    if (token == null || token.isEmpty) {
-      throw StateError('Немає токена доступу — спершу потрібен вхід');
-    }
+    final token = _auth.tokenOrThrow;
     return _api.assign(
       accessToken: token,
       contentTypeId: contentTypeId,

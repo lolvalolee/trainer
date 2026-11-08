@@ -5,6 +5,7 @@ import 'package:flutter_modular/flutter_modular.dart';
 
 import '../../../../domain/models/api_key.dart';
 import '../../../../widgets/app_core/app_message.dart';
+import '../../../../widgets/app_core/app_notice.dart';
 import '../../../../widgets/app_core/app_page.dart';
 import '../../api_keys_routes_config.dart';
 import '../../cubits/api_keys_cubit.dart';
@@ -57,10 +58,11 @@ class _ApiKeysScreenState extends State<ApiKeysScreen> {
     if (delete != true || !mounted) return;
 
     final ok = await _cubit.delete(apiKey.id);
-    if (!ok && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Не вдалося видалити ключ')),
-      );
+    if (!mounted) return;
+    // Текст помилки — той, що повернув сервер (`detail`).
+    if (!ok) {
+      final error = _cubit.takeError();
+      if (error != null) AppNotice.error(error);
     }
   }
 
@@ -86,7 +88,7 @@ class _ApiKeysScreenState extends State<ApiKeysScreen> {
               ),
             ApiKeysFailed(:final message) => AppMessage(
                 icon: Icons.error_outline,
-                title: 'Не вдалося завантажити API-ключі',
+                title: 'Помилка',
                 subtitle: message,
                 actionLabel: 'Повторити',
                 onAction: _cubit.load,

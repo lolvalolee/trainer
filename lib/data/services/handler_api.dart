@@ -2,21 +2,18 @@ import 'package:dio/dio.dart';
 
 import '../../domain/models/handler.dart';
 import '../../utils/json.dart';
+import 'api_error.dart';
 import 'auth_api.dart';
+import 'base_api.dart';
 
 /// Обгортка над `GET /api/handler/`.
 ///
 /// Ендпоінт захищений — потрібен `access`-токен. Сервер віддає пагінований
 /// список, беремо `results`.
-class HandlerApi {
-  HandlerApi({Dio? dio, String? baseUrl})
-      : _dio = dio ?? Dio(),
-        _baseUrl = baseUrl ?? AuthApi.defaultBaseUrl;
+class HandlerApi extends BaseApi {
+  HandlerApi({super.dio, super.baseUrl});
 
   static const String _path = '/api/handler/';
-
-  final Dio _dio;
-  final String _baseUrl;
 
   /// Список доступних скриптів-обробників.
   ///
@@ -29,8 +26,8 @@ class HandlerApi {
     String? search,
   }) async {
     try {
-      final response = await _dio.get<Map<String, dynamic>>(
-        '$_baseUrl$_path',
+      final response = await dio.get<Map<String, dynamic>>(
+        url(_path),
         queryParameters: {
           if (search != null && search.isNotEmpty) 'search': search,
         },
@@ -41,24 +38,8 @@ class HandlerApi {
 
       return asMapList(response.data?['results']).map(Handler.fromJson).toList();
     } on DioException catch (e) {
-      throw AuthApiException(_messageFor(e));
+      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити скрипти'));
     }
   }
 
-  String _messageFor(DioException e) {
-    final data = e.response?.data;
-    if (data is Map && data['detail'] is String) {
-      return data['detail'] as String;
-    }
-    switch (e.type) {
-      case DioExceptionType.connectionTimeout:
-      case DioExceptionType.receiveTimeout:
-      case DioExceptionType.sendTimeout:
-        return 'Сервер не відповідає. Перевірте зʼєднання';
-      case DioExceptionType.connectionError:
-        return 'Не вдалося зʼєднатися з сервером';
-      default:
-        return 'Не вдалося завантажити скрипти';
-    }
-  }
 }

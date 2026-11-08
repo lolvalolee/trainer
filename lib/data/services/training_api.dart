@@ -2,22 +2,19 @@ import 'package:dio/dio.dart';
 
 import '../../domain/models/training.dart';
 import '../../utils/json.dart';
+import 'api_error.dart';
 import 'auth_api.dart';
+import 'base_api.dart';
 
 /// Обгортка над `GET /api/user-training/`.
 ///
 /// Ендпоінт захищений — потрібен `access`-токен у заголовку `Authorization`.
 /// Токен приходить готовим аргументом, щоб api-шар не знав про сховище.
-class TrainingApi {
-  TrainingApi({Dio? dio, String? baseUrl})
-      : _dio = dio ?? Dio(),
-        _baseUrl = baseUrl ?? AuthApi.defaultBaseUrl;
+class TrainingApi extends BaseApi {
+  TrainingApi({super.dio, super.baseUrl});
 
   static const String _path = '/api/user-training/';
   static const String _exercisePath = '/api/user-training-exercise/';
-
-  final Dio _dio;
-  final String _baseUrl;
 
   /// Завантажує першу сторінку списку тренувань.
   ///
@@ -25,8 +22,8 @@ class TrainingApi {
   /// Кидає [AuthApiException] при будь-якій невдачі.
   Future<List<Training>> fetchTrainings({required String accessToken}) async {
     try {
-      final response = await _dio.get<Map<String, dynamic>>(
-        '$_baseUrl$_path',
+      final response = await dio.get<Map<String, dynamic>>(
+        url(_path),
         options: Options(
           headers: {'Authorization': 'Bearer $accessToken'},
         ),
@@ -36,7 +33,7 @@ class TrainingApi {
           .map(Training.fromJson)
           .toList();
     } on DioException catch (e) {
-      throw AuthApiException(_messageFor(e));
+      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити тренування'));
     }
   }
 
@@ -49,8 +46,8 @@ class TrainingApi {
     required int id,
   }) async {
     try {
-      final response = await _dio.get<Map<String, dynamic>>(
-        '$_baseUrl$_path$id/',
+      final response = await dio.get<Map<String, dynamic>>(
+        '${url(_path)}$id/',
         options: Options(
           headers: {'Authorization': 'Bearer $accessToken'},
         ),
@@ -61,7 +58,7 @@ class TrainingApi {
       }
       return Training.fromJson(data);
     } on DioException catch (e) {
-      throw AuthApiException(_messageFor(e));
+      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити тренування'));
     }
   }
 
@@ -79,8 +76,8 @@ class TrainingApi {
     required Map<String, dynamic>? mainPageDisplay,
   }) async {
     try {
-      final response = await _dio.post<Map<String, dynamic>>(
-        '$_baseUrl$_path',
+      final response = await dio.post<Map<String, dynamic>>(
+        url(_path),
         data: {
           'user_training_exercises': exercises,
           'event': event,
@@ -96,7 +93,7 @@ class TrainingApi {
       }
       return Training.fromJson(data);
     } on DioException catch (e) {
-      throw AuthApiException(_messageFor(e));
+      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити тренування'));
     }
   }
 
@@ -111,15 +108,15 @@ class TrainingApi {
     required int count,
   }) async {
     try {
-      await _dio.patch<Map<String, dynamic>>(
-        '$_baseUrl$_exercisePath$exerciseId/',
+      await dio.patch<Map<String, dynamic>>(
+        '$baseUrl$_exercisePath$exerciseId/',
         data: {'done': true, 'count_done': count},
         options: Options(
           headers: {'Authorization': 'Bearer $accessToken'},
         ),
       );
     } on DioException catch (e) {
-      throw AuthApiException(_messageFor(e));
+      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити тренування'));
     }
   }
 
@@ -134,33 +131,17 @@ class TrainingApi {
     required Map<String, dynamic> extraData,
   }) async {
     try {
-      await _dio.patch<Map<String, dynamic>>(
-        '$_baseUrl$_exercisePath$exerciseId/',
+      await dio.patch<Map<String, dynamic>>(
+        '$baseUrl$_exercisePath$exerciseId/',
         data: {'extra_data': extraData},
         options: Options(
           headers: {'Authorization': 'Bearer $accessToken'},
         ),
       );
     } on DioException catch (e) {
-      throw AuthApiException(_messageFor(e));
+      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити тренування'));
     }
   }
 
-  String _messageFor(DioException e) {
-    final data = e.response?.data;
-    if (data is Map && data['detail'] is String) {
-      return data['detail'] as String;
-    }
-    switch (e.type) {
-      case DioExceptionType.connectionTimeout:
-      case DioExceptionType.receiveTimeout:
-      case DioExceptionType.sendTimeout:
-        return 'Сервер не відповідає. Перевірте зʼєднання';
-      case DioExceptionType.connectionError:
-        return 'Не вдалося зʼєднатися з сервером';
-      default:
-        return 'Не вдалося завантажити тренування';
-    }
-  }
 }
 

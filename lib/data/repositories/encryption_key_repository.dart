@@ -16,27 +16,19 @@ class EncryptionKeyRepository {
   final EncryptionKeyApi _api;
   final AuthRepository _auth;
 
-  String get _token {
-    final token = _auth.current.access;
-    if (token == null || token.isEmpty) {
-      throw StateError('Немає токена доступу — спершу потрібен вхід');
-    }
-    return token;
-  }
-
   Future<List<EncryptionKey>> fetchKeys() =>
-      _api.fetchKeys(accessToken: _token);
+      _api.fetchKeys(accessToken: _auth.tokenOrThrow);
 
   Future<EncryptionKey> createKey({
     required String name,
     String? checkPhrase,
   }) =>
       _api.createKey(
-        accessToken: _token,
+        accessToken: _auth.tokenOrThrow,
         name: name,
         checkPhrase: checkPhrase,
       );
 
   Future<void> deleteKey(int id) =>
-      _api.deleteKey(accessToken: _token, id: id);
+      _api.deleteKey(accessToken: _auth.tokenOrThrow, id: id);
 }

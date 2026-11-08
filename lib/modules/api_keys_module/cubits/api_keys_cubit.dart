@@ -23,32 +23,54 @@ class ApiKeysCubit extends Cubit<ApiKeysState> {
     await _reload();
   }
 
-  /// Створює ключ. `false`, якщо сервер відмовив.
+  /// Створює ключ. `false`, якщо сервер відмовив; текст помилки —
+  /// в [takeError].
   Future<bool> add({required String name, required String key}) async {
     try {
       await _repository.create(name: name, key: key);
       if (isClosed) return true;
       await _reload();
       return true;
-    } on AuthApiException {
+    } on AuthApiException catch (e) {
+      _rememberError(e.message);
       return false;
-    } on StateError {
+    } on StateError catch (e) {
+      _rememberError(e.message);
       return false;
     }
   }
 
-  /// Видаляє ключ. `false`, якщо сервер відмовив.
+  /// Текст останньої невдалої дії. Екран забирає його **один раз**.
+  String? takeError() {
+    final current = state;
+    if (current is! ApiKeysReady || current.error == null) return null;
+    final error = current.error;
+    emit(current.withError(null));
+    return error;
+  }
+
+  /// Видаляє ключ. `false`, якщо сервер відмовив; текст помилки —
+  /// в [takeError].
   Future<bool> delete(int id) async {
     try {
       await _repository.delete(id);
       if (isClosed) return true;
       await _reload();
       return true;
-    } on AuthApiException {
+    } on AuthApiException catch (e) {
+      _rememberError(e.message);
       return false;
-    } on StateError {
+    } on StateError catch (e) {
+      _rememberError(e.message);
       return false;
     }
+  }
+
+  /// Запамʼятовує текст помилки в стані, не втрачаючи список.
+  void _rememberError(String message) {
+    if (isClosed) return;
+    final current = state;
+    if (current is ApiKeysReady) emit(current.withError(message));
   }
 
   /// Перечитує список, не скидаючи його в `Loading` (після видалення).

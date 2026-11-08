@@ -2,28 +2,25 @@ import 'package:dio/dio.dart';
 
 import '../../domain/models/habit.dart';
 import '../../utils/json.dart';
+import 'api_error.dart';
 import 'auth_api.dart';
+import 'base_api.dart';
 
 /// Обгортка над `GET/POST /api/user-habit/`.
 ///
 /// Ендпоінт захищений — потрібен `access`-токен у заголовку `Authorization`.
-class HabitApi {
-  HabitApi({Dio? dio, String? baseUrl})
-      : _dio = dio ?? Dio(),
-        _baseUrl = baseUrl ?? AuthApi.defaultBaseUrl;
+class HabitApi extends BaseApi {
+  HabitApi({super.dio, super.baseUrl});
 
   static const String _path = '/api/user-habit/';
-
-  final Dio _dio;
-  final String _baseUrl;
 
   /// Завантажує першу сторінку списку привычок (беремо лише `results`).
   ///
   /// Кидає [AuthApiException] при будь-якій невдачі.
   Future<List<Habit>> fetchHabits({required String accessToken}) async {
     try {
-      final response = await _dio.get<Map<String, dynamic>>(
-        '$_baseUrl$_path',
+      final response = await dio.get<Map<String, dynamic>>(
+        url(_path),
         options: Options(
           headers: {'Authorization': 'Bearer $accessToken'},
         ),
@@ -31,7 +28,7 @@ class HabitApi {
 
       return asMapList(response.data?['results']).map(Habit.fromJson).toList();
     } on DioException catch (e) {
-      throw AuthApiException(_messageFor(e));
+      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося виконати запит до привычок'));
     }
   }
 
@@ -43,8 +40,8 @@ class HabitApi {
     required int id,
   }) async {
     try {
-      final response = await _dio.get<Map<String, dynamic>>(
-        '$_baseUrl$_path$id/',
+      final response = await dio.get<Map<String, dynamic>>(
+        '${url(_path)}$id/',
         options: Options(
           headers: {'Authorization': 'Bearer $accessToken'},
         ),
@@ -55,7 +52,7 @@ class HabitApi {
       }
       return Habit.fromJson(data);
     } on DioException catch (e) {
-      throw AuthApiException(_messageFor(e));
+      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося виконати запит до привычок'));
     }
   }
 
@@ -74,8 +71,8 @@ class HabitApi {
     int? countPerDay,
   }) async {
     try {
-      final response = await _dio.post<Map<String, dynamic>>(
-        '$_baseUrl$_path',
+      final response = await dio.post<Map<String, dynamic>>(
+        url(_path),
         data: {
           'name': {'value': value, 'keys': keys},
           if (countPerDay != null) 'count_daily': countPerDay,
@@ -90,7 +87,7 @@ class HabitApi {
       }
       return Habit.fromJson(data);
     } on DioException catch (e) {
-      throw AuthApiException(_messageFor(e));
+      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося виконати запит до привычок'));
     }
   }
 
@@ -108,33 +105,17 @@ class HabitApi {
     required String status,
   }) async {
     try {
-      await _dio.post<void>(
-        '$_baseUrl$_path$id/report/',
+      await dio.post<void>(
+        '${url(_path)}$id/report/',
         data: {'date': date, 'status': status},
         options: Options(
           headers: {'Authorization': 'Bearer $accessToken'},
         ),
       );
     } on DioException catch (e) {
-      throw AuthApiException(_messageFor(e));
+      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося виконати запит до привычок'));
     }
   }
 
-  String _messageFor(DioException e) {
-    final data = e.response?.data;
-    if (data is Map && data['detail'] is String) {
-      return data['detail'] as String;
-    }
-    switch (e.type) {
-      case DioExceptionType.connectionTimeout:
-      case DioExceptionType.receiveTimeout:
-      case DioExceptionType.sendTimeout:
-        return 'Сервер не відповідає. Перевірте зʼєднання';
-      case DioExceptionType.connectionError:
-        return 'Не вдалося зʼєднатися з сервером';
-      default:
-        return 'Не вдалося виконати запит до привычок';
-    }
-  }
 }
 

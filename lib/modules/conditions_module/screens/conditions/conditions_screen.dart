@@ -5,6 +5,7 @@ import 'package:flutter_modular/flutter_modular.dart';
 import '../../../../data/repositories/key_vault_repository.dart';
 import '../../../../domain/models/condition.dart';
 import '../../../../widgets/app_core/app_message.dart';
+import '../../../../widgets/app_core/app_notice.dart';
 import '../../../../widgets/app_core/app_page.dart';
 import '../../cubits/conditions_cubit.dart';
 
@@ -58,10 +59,12 @@ class _ConditionsScreenState extends State<ConditionsScreen> {
     if (delete != true || !mounted) return;
 
     final ok = await _cubit.delete(condition.id);
-    if (!ok && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Не вдалося видалити умову')),
-      );
+    if (!mounted) return;
+    // Текст помилки — той, що повернув сервер (`detail`), своїх фраз не
+    // вигадуємо. Успіх окремо не озвучуємо: умова просто зникає зі списку.
+    if (!ok) {
+      final error = _cubit.takeError();
+      if (error != null) AppNotice.error(error);
     }
   }
 
@@ -76,7 +79,7 @@ class _ConditionsScreenState extends State<ConditionsScreen> {
               ),
             ConditionsFailed(:final message) => AppMessage(
                 icon: Icons.error_outline,
-                title: 'Не вдалося завантажити умови',
+                title: 'Помилка',
                 subtitle: message,
                 actionLabel: 'Повторити',
                 onAction: _cubit.load,

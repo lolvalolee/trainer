@@ -1,27 +1,24 @@
 import 'package:dio/dio.dart';
 
 import '../../domain/models/private_settings.dart';
+import 'api_error.dart';
 import 'auth_api.dart';
+import 'base_api.dart';
 
 /// Обгортка над `GET/POST /api/private-settings/`.
 ///
 /// На користувача існує лише один запис, тому тут немає `id` і немає
 /// створення/видалення — лише читання й редагування.
-class PrivateSettingsApi {
-  PrivateSettingsApi({Dio? dio, String? baseUrl})
-      : _dio = dio ?? Dio(),
-        _baseUrl = baseUrl ?? AuthApi.defaultBaseUrl;
+class PrivateSettingsApi extends BaseApi {
+  PrivateSettingsApi({super.dio, super.baseUrl});
 
   static const String _path = '/api/private-settings/';
-
-  final Dio _dio;
-  final String _baseUrl;
 
   /// Завантажує приватні налаштування поточного користувача.
   Future<PrivateSettings> fetchSettings({required String accessToken}) async {
     try {
-      final response = await _dio.get<Map<String, dynamic>>(
-        '$_baseUrl$_path',
+      final response = await dio.get<Map<String, dynamic>>(
+        url(_path),
         options: Options(
           headers: {'Authorization': 'Bearer $accessToken'},
         ),
@@ -32,7 +29,7 @@ class PrivateSettingsApi {
       }
       return PrivateSettings.fromJson(data);
     } on DioException catch (e) {
-      throw AuthApiException(_messageFor(e));
+      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося виконати запит до приватних налаштувань'));
     }
   }
 
@@ -42,8 +39,8 @@ class PrivateSettingsApi {
     required String handlerRepo,
   }) async {
     try {
-      final response = await _dio.post<Map<String, dynamic>>(
-        '$_baseUrl$_path',
+      final response = await dio.post<Map<String, dynamic>>(
+        url(_path),
         data: {'handler_repo': handlerRepo},
         options: Options(
           headers: {'Authorization': 'Bearer $accessToken'},
@@ -55,24 +52,8 @@ class PrivateSettingsApi {
       }
       return PrivateSettings.fromJson(data);
     } on DioException catch (e) {
-      throw AuthApiException(_messageFor(e));
+      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося виконати запит до приватних налаштувань'));
     }
   }
 
-  String _messageFor(DioException e) {
-    final data = e.response?.data;
-    if (data is Map && data['detail'] is String) {
-      return data['detail'] as String;
-    }
-    switch (e.type) {
-      case DioExceptionType.connectionTimeout:
-      case DioExceptionType.receiveTimeout:
-      case DioExceptionType.sendTimeout:
-        return 'Сервер не відповідає. Перевірте зʼєднання';
-      case DioExceptionType.connectionError:
-        return 'Не вдалося зʼєднатися з сервером';
-      default:
-        return 'Не вдалося виконати запит до приватних налаштувань';
-    }
-  }
 }

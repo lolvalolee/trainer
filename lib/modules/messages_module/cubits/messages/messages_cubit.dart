@@ -60,6 +60,20 @@ class MessagesCubit extends Cubit<MessagesState> {
     return true;
   }
 
+  /// Відповідає на питання [answer] повідомлення [id]
+  /// (`notification_question`). При успіху прибирає повідомлення зі списку.
+  Future<bool> answer({required int id, required String answer}) async {
+    try {
+      await _repository.answer(id: id, answer: answer);
+    } on AuthApiException {
+      return false;
+    } on StateError {
+      return false;
+    }
+    _removeFromList(id);
+    return true;
+  }
+
   /// Звітує про виконання привычки за повідомленням [id]
   /// (`POST /api/message/<id>/habit-accomplish/`). Повертає `true` при успіху.
   ///

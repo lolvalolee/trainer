@@ -22,6 +22,15 @@ class MessageRepository {
     return _api.markRead(accessToken: _requireToken(), id: id);
   }
 
+  /// Відповідає на питання [answer] повідомлення [id].
+  Future<void> answer({required int id, required String answer}) {
+    return _api.answer(
+      accessToken: _requireToken(),
+      id: id,
+      answer: answer,
+    );
+  }
+
   /// Звітує про виконання привычки за повідомленням [id].
   Future<void> habitAccomplish({
     required int id,
@@ -37,10 +46,7 @@ class MessageRepository {
   }
 
   String _requireToken() {
-    final token = _auth.current.access;
-    if (token == null || token.isEmpty) {
-      throw StateError('Немає токена доступу — спершу потрібен вхід');
-    }
+    final token = _auth.tokenOrThrow;
     return token;
   }
 }

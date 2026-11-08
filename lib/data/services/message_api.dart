@@ -3,21 +3,18 @@ import 'package:dio/dio.dart';
 import '../../domain/models/message.dart';
 import '../../domain/models/messages_page.dart';
 import '../../utils/json.dart';
+import 'api_error.dart';
 import 'auth_api.dart';
+import 'base_api.dart';
 
 /// Обгортка над `GET /api/message/`.
 ///
 /// Цікавлять лише непрочитані повідомлення десктопного каналу — фільтр
 /// `is_read=false` + `transport__name=desktop` зашито в запит.
-class MessageApi {
-  MessageApi({Dio? dio, String? baseUrl})
-      : _dio = dio ?? Dio(),
-        _baseUrl = baseUrl ?? AuthApi.defaultBaseUrl;
+class MessageApi extends BaseApi {
+  MessageApi({super.dio, super.baseUrl});
 
   static const String _path = '/api/message/';
-
-  final Dio _dio;
-  final String _baseUrl;
 
   /// Завантажує непрочитані десктопні повідомлення.
   ///
@@ -25,8 +22,8 @@ class MessageApi {
   /// Кидає [AuthApiException] при будь-якій невдачі.
   Future<MessagesPage> fetchMessages({required String accessToken}) async {
     try {
-      final response = await _dio.get<Map<String, dynamic>>(
-        '$_baseUrl$_path',
+      final response = await dio.get<Map<String, dynamic>>(
+        url(_path),
         queryParameters: const {
           'is_read': 'false',
           'transport__name': 'desktop',
@@ -44,7 +41,7 @@ class MessageApi {
         items: items,
       );
     } on DioException catch (e) {
-      throw AuthApiException(_messageFor(e));
+      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити повідомлення'));
     }
   }
 
@@ -56,14 +53,37 @@ class MessageApi {
     required int id,
   }) async {
     try {
-      await _dio.post<void>(
-        '$_baseUrl$_path$id/read/',
+      await dio.post<void>(
+        '${url(_path)}$id/read/',
         options: Options(
           headers: {'Authorization': 'Bearer $accessToken'},
         ),
       );
     } on DioException catch (e) {
-      throw AuthApiException(_messageFor(e));
+      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити повідомлення'));
+    }
+  }
+
+  /// Відповідає на питання з кнопками (`POST /api/message/answer/`).
+  ///
+  /// Тіло: `{'id': <id повідомлення>, 'answer': <title обраної кнопки>}`.
+  /// Сервер сам виконує `action` питання з цим [answer].
+  /// Кидає [AuthApiException] при невдачі.
+  Future<void> answer({
+    required String accessToken,
+    required int id,
+    required String answer,
+  }) async {
+    try {
+      await dio.post<void>(
+        '$baseUrl${_path}answer/',
+        data: {'id': id, 'answer': answer},
+        options: Options(
+          headers: {'Authorization': 'Bearer $accessToken'},
+        ),
+      );
+    } on DioException catch (e) {
+      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити повідомлення'));
     }
   }
 
@@ -79,32 +99,16 @@ class MessageApi {
     required String status,
   }) async {
     try {
-      await _dio.post<void>(
-        '$_baseUrl$_path$id/habit-accomplish/',
+      await dio.post<void>(
+        '${url(_path)}$id/habit-accomplish/',
         data: {'date': date, 'status': status},
         options: Options(
           headers: {'Authorization': 'Bearer $accessToken'},
         ),
       );
     } on DioException catch (e) {
-      throw AuthApiException(_messageFor(e));
+      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити повідомлення'));
     }
   }
 
-  String _messageFor(DioException e) {
-    final data = e.response?.data;
-    if (data is Map && data['detail'] is String) {
-      return data['detail'] as String;
-    }
-    switch (e.type) {
-      case DioExceptionType.connectionTimeout:
-      case DioExceptionType.receiveTimeout:
-      case DioExceptionType.sendTimeout:
-        return 'Сервер не відповідає. Перевірте зʼєднання';
-      case DioExceptionType.connectionError:
-        return 'Не вдалося зʼєднатися з сервером';
-      default:
-        return 'Не вдалося завантажити повідомлення';
-    }
-  }
 }

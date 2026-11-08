@@ -17,19 +17,13 @@ class TrainingRepository {
   final AuthRepository _auth;
 
   Future<List<Training>> fetchTrainings() {
-    final token = _auth.current.access;
-    if (token == null || token.isEmpty) {
-      throw StateError('Немає токена доступу — спершу потрібен вхід');
-    }
+    final token = _auth.tokenOrThrow;
     return _api.fetchTrainings(accessToken: token);
   }
 
   /// Одне тренування за id — для екрана деталей.
   Future<Training> fetchTraining(int id) {
-    final token = _auth.current.access;
-    if (token == null || token.isEmpty) {
-      throw StateError('Немає токена доступу — спершу потрібен вхід');
-    }
+    final token = _auth.tokenOrThrow;
     return _api.fetchTraining(accessToken: token, id: id);
   }
 
@@ -39,10 +33,7 @@ class TrainingRepository {
     required Map<String, dynamic>? event,
     required Map<String, dynamic>? mainPageDisplay,
   }) {
-    final token = _auth.current.access;
-    if (token == null || token.isEmpty) {
-      throw StateError('Немає токена доступу — спершу потрібен вхід');
-    }
+    final token = _auth.tokenOrThrow;
     return _api.createTraining(
       accessToken: token,
       exercises: exercises,
@@ -53,10 +44,7 @@ class TrainingRepository {
 
   /// Позначає вправу виконаною: `done = true`, `count_done = count`.
   Future<void> markExerciseDone(TrainingExercise exercise) {
-    final token = _auth.current.access;
-    if (token == null || token.isEmpty) {
-      throw StateError('Немає токена доступу — спершу потрібен вхід');
-    }
+    final token = _auth.tokenOrThrow;
     return _api.markExerciseDone(
       accessToken: token,
       exerciseId: exercise.id,
@@ -66,10 +54,7 @@ class TrainingRepository {
 
   /// Позначає вправу пропущеною: у `extra_data` дописує `skipped = 'on'`.
   Future<void> markExerciseSkipped(TrainingExercise exercise) {
-    final token = _auth.current.access;
-    if (token == null || token.isEmpty) {
-      throw StateError('Немає токена доступу — спершу потрібен вхід');
-    }
+    final token = _auth.tokenOrThrow;
     return _api.markExerciseSkipped(
       accessToken: token,
       exerciseId: exercise.id,

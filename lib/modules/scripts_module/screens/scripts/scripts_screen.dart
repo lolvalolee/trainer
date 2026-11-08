@@ -75,7 +75,7 @@ class _ScriptsScreenState extends State<ScriptsScreen> {
     if (ok) {
       AppNotice.success('Скрипт запущено');
     } else {
-      AppNotice.error('common.unknownError'.tr());
+      _showError();
     }
   }
 
@@ -86,8 +86,14 @@ class _ScriptsScreenState extends State<ScriptsScreen> {
     if (ok) {
       AppNotice.success('Видалено');
     } else {
-      AppNotice.error('common.unknownError'.tr());
+      _showError();
     }
+  }
+
+  /// Показує текст останньої помилки — той, що повернув сервер (`detail`).
+  void _showError() {
+    final error = _cubit.takeError();
+    if (error != null) AppNotice.error(error);
   }
 
   /// Відкриває форму створення обробника. Список оновить сам кубіт.
@@ -111,7 +117,7 @@ class _ScriptsScreenState extends State<ScriptsScreen> {
               ),
             ScriptsFailed(:final message) => AppMessage(
                 icon: Icons.error_outline,
-                title: 'common.unknownError'.tr(),
+                title: 'Помилка',
                 subtitle: message,
                 actionLabel: 'common.retry'.tr(),
                 onAction: _cubit.load,

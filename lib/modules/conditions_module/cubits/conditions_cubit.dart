@@ -19,18 +19,40 @@ class ConditionsCubit extends Cubit<ConditionsState> {
 
   final ConditionRepository _repository;
 
-  /// Видаляє умову й перечитує список. `false`, якщо сервер відмовив.
+  /// Текст останньої невдалої дії. Екран забирає його **один раз**, щоб не
+  /// показувати ту саму помилку на кожній перебудові.
+  String? takeError() {
+    final current = state;
+    if (current is! ConditionsReady || current.error == null) return null;
+    final error = current.error;
+    emit(current.withError(null));
+    return error;
+  }
+
+  /// Видаляє умову. `false`, якщо сервер відмовив; текст помилки —
+  /// в [takeError] (сервер сам пояснює причину в `detail`).
+  ///
+  /// При невдачі список не перечитуємо: він і так не змінився.
   Future<bool> delete(int id) async {
     try {
       await _repository.delete(id);
       if (isClosed) return true;
       await _reload();
       return true;
-    } on AuthApiException {
+    } on AuthApiException catch (e) {
+      _rememberError(e.message);
       return false;
-    } on StateError {
+    } on StateError catch (e) {
+      _rememberError(e.message);
       return false;
     }
+  }
+
+  /// Запамʼятовує текст помилки в стані, не втрачаючи список.
+  void _rememberError(String message) {
+    if (isClosed) return;
+    final current = state;
+    if (current is ConditionsReady) emit(current.withError(message));
   }
 
   Future<void> load() async {

@@ -13,6 +13,7 @@ import '../../modules/habits_module/habits_routes_config.dart';
 import '../../modules/regular_events_module/regular_events_routes_config.dart';
 import '../../modules/scripts_module/scripts_routes_config.dart';
 import '../../modules/training_module/training_routes_config.dart';
+import '../../modules/user_status_module/user_status_routes_config.dart';
 
 /// Бокове меню верхньої панелі.
 ///
@@ -44,6 +45,20 @@ class AppDrawer extends StatelessWidget {
                 childrenPadding: const EdgeInsets.only(left: 16),
                 children: [
                   for (final item in _calendarItems)
+                    ListTile(
+                      leading: Icon(item.icon),
+                      title: Text(item.label),
+                      onTap: () => _go(context, item.route),
+                    ),
+                ],
+              ),
+              // «Личное» — розкривний пункт із власними підпунктами.
+              ExpansionTile(
+                leading: const Icon(Icons.person_outline),
+                title: const Text('Личное'),
+                childrenPadding: const EdgeInsets.only(left: 16),
+                children: [
+                  for (final item in _personalItems)
                     ListTile(
                       leading: Icon(item.icon),
                       title: Text(item.label),
@@ -121,6 +136,15 @@ List<_DrawerItem> get _calendarItems => [
         Icons.calendar_month_outlined,
         'События',
         CalendarRoute().path(),
+      ),
+    ];
+
+/// Підпункти розділу «Личное».
+List<_DrawerItem> get _personalItems => [
+      _DrawerItem(
+        Icons.toggle_on_outlined,
+        'Статус',
+        UserStatusListRoute().path(),
       ),
     ];
 

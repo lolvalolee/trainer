@@ -16,19 +16,13 @@ class CurrentEventRepository {
   final AuthRepository _auth;
 
   Future<List<Event>> fetchEvents() {
-    final token = _auth.current.access;
-    if (token == null || token.isEmpty) {
-      throw StateError('Немає токена доступу — спершу потрібен вхід');
-    }
+    final token = _auth.tokenOrThrow;
     return _api.fetchEvents(accessToken: token);
   }
 
   /// Події, привʼязані до регулярної події [regularEventId].
   Future<List<Event>> fetchEventsByRegularEvent(int regularEventId) {
-    final token = _auth.current.access;
-    if (token == null || token.isEmpty) {
-      throw StateError('Немає токена доступу — спершу потрібен вхід');
-    }
+    final token = _auth.tokenOrThrow;
     return _api.fetchEventsByRegularEvent(
       accessToken: token,
       regularEventId: regularEventId,
@@ -42,10 +36,7 @@ class CurrentEventRepository {
     required String startFrom,
     required String startBefore,
   }) {
-    final token = _auth.current.access;
-    if (token == null || token.isEmpty) {
-      throw StateError('Немає токена доступу — спершу потрібен вхід');
-    }
+    final token = _auth.tokenOrThrow;
     return _api.fetchEventsBetween(
       accessToken: token,
       startFrom: startFrom,
@@ -54,27 +45,18 @@ class CurrentEventRepository {
   }
 
   Future<void> endEvent({required int id, required String end}) {
-    final token = _auth.current.access;
-    if (token == null || token.isEmpty) {
-      throw StateError('Немає токена доступу — спершу потрібен вхід');
-    }
+    final token = _auth.tokenOrThrow;
     return _api.endEvent(accessToken: token, id: id, end: end);
   }
 
   Future<void> deleteEvent(int id) {
-    final token = _auth.current.access;
-    if (token == null || token.isEmpty) {
-      throw StateError('Немає токена доступу — спершу потрібен вхід');
-    }
+    final token = _auth.tokenOrThrow;
     return _api.deleteEvent(accessToken: token, id: id);
   }
 
   /// Одне событие за id (`GET /api/event/<id>/`) — для форми редагування.
   Future<Event> fetchEvent(int id) {
-    final token = _auth.current.access;
-    if (token == null || token.isEmpty) {
-      throw StateError('Немає токена доступу — спершу потрібен вхід');
-    }
+    final token = _auth.tokenOrThrow;
     return _api.fetchEvent(accessToken: token, id: id);
   }
 
@@ -87,10 +69,7 @@ class CurrentEventRepository {
     int? regularEvent,
     Map<String, dynamic>? extraData,
   }) {
-    final token = _auth.current.access;
-    if (token == null || token.isEmpty) {
-      throw StateError('Немає токена доступу — спершу потрібен вхід');
-    }
+    final token = _auth.tokenOrThrow;
     return _api.createEvent(
       accessToken: token,
       title: title,
@@ -111,10 +90,7 @@ class CurrentEventRepository {
     int? regularEvent,
     Map<String, dynamic>? extraData,
   }) {
-    final token = _auth.current.access;
-    if (token == null || token.isEmpty) {
-      throw StateError('Немає токена доступу — спершу потрібен вхід');
-    }
+    final token = _auth.tokenOrThrow;
     return _api.updateEvent(
       accessToken: token,
       id: id,

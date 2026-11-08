@@ -15,6 +15,8 @@ import '../../cubits/regular_event_detail/regular_event_detail_cubit.dart';
 /// [ConditionCase.eventRegular] (секція `SECTION_EVENT_REGULAR`), дії — зі
 /// спільних [ConditionAction.all]. Залежно від вибору показуємо додаткові поля:
 /// - `CASE_NOT_STARTED` → час (`extra_data.to`);
+/// - `CASE_REGULAR_EVENT_POST_FINISHED` → час (`extra_data.duration`,
+///   секунди від початку доби);
 /// - `ACTION_SEND_NOTIFY` → текст (`extra_data.message`);
 /// - `ACTION_RUN_SCRIPT` → вибір скрипта (`extra_data.script`).
 ///
@@ -62,6 +64,13 @@ class _RegularEventConditionFormScreenState
 
   /// Час «till» для `CASE_NOT_STARTED` — іде в `extra_data.to`.
   TimeOfDay? _till;
+
+  /// Час для `CASE_REGULAR_EVENT_POST_FINISHED`.
+  ///
+  /// Іде в `extra_data.duration` **цілими секундами** (секунди від початку
+  /// доби): сервер рахує `now - end - duration` і порівнює з вікном
+  /// спрацювання.
+  TimeOfDay? _duration;
 
   bool _saving = false;
 
@@ -118,6 +127,11 @@ class _RegularEventConditionFormScreenState
   /// Чи обрано подію «не запущено» — тоді показуємо поле часу `till`.
   bool get _needsTill => _case?.value == ConditionCase.notStarted;
 
+  /// Чи обрано подію «завершено, але не повідомлено» — тоді показуємо поле
+  /// часу `duration`.
+  bool get _needsDuration =>
+      _case?.value == ConditionCase.regularEventPostFinished;
+
   /// Відкриває вибір часу. Початкове значення — вже обране або поточна година.
   Future<void> _pickTill() async {
     final picked = await showTimePicker(
@@ -128,6 +142,21 @@ class _RegularEventConditionFormScreenState
       setState(() => _till = picked);
     }
   }
+
+  /// Вибір часу для `CASE_REGULAR_EVENT_POST_FINISHED`
+  /// (`extra_data.duration`).
+  Future<void> _pickDuration() async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: _duration ?? TimeOfDay.now(),
+    );
+    if (picked != null && mounted) {
+      setState(() => _duration = picked);
+    }
+  }
+
+  /// Час у **секундах від початку доби** — як чекає сервер у `duration`.
+  int _secondsOfDay(TimeOfDay time) => time.hour * 3600 + time.minute * 60;
 
   /// Час у форматі `HH:mm` (з провідними нулями) — як чекає сервер.
   String _timeString(TimeOfDay time) {
@@ -150,6 +179,15 @@ class _RegularEventConditionFormScreenState
         return;
       }
       extraData[ConditionField.to] = _timeString(till);
+    }
+    if (caseOption.value == ConditionCase.regularEventPostFinished) {
+      final duration = _duration;
+      // Час без значення не має сенсу — не зберігаємо.
+      if (duration == null) {
+        AppNotice.error('Виберить час');
+        return;
+      }
+      extraData[ConditionField.duration] = _secondsOfDay(duration);
     }
     if (actionOption.value == ConditionAction.sendNotify) {
       final message = _message.text.trim();
@@ -207,6 +245,16 @@ class _RegularEventConditionFormScreenState
                         label: 'До часу',
                         value: _till,
                         onTap: _pickTill,
+                      ),
+                    ],
+                    // Поле часу — лише для події «завершено, але не
+                    // повідомлено».
+                    if (_needsDuration) ...[
+                      const SizedBox(height: 16),
+                      _TimeField(
+                        label: 'Час',
+                        value: _duration,
+                        onTap: _pickDuration,
                       ),
                     ],
                     const SizedBox(height: 16),

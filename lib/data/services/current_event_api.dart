@@ -2,29 +2,26 @@ import 'package:dio/dio.dart';
 
 import '../../domain/models/event.dart';
 import '../../utils/json.dart';
+import 'api_error.dart';
 import 'auth_api.dart';
+import 'base_api.dart';
 
 /// Обгортка над `/api/event/`: поточні події (`current/`), події конкретної
 /// регулярної події (`?regular_event=`), завершення й видалення.
 ///
 /// Ендпоінт захищений — потрібен `access`-токен у заголовку `Authorization`.
 /// Сервер віддає пагінований список, беремо `results` першої сторінки.
-class CurrentEventApi {
-  CurrentEventApi({Dio? dio, String? baseUrl})
-      : _dio = dio ?? Dio(),
-        _baseUrl = baseUrl ?? AuthApi.defaultBaseUrl;
+class CurrentEventApi extends BaseApi {
+  CurrentEventApi({super.dio, super.baseUrl});
 
   static const String _path = '/api/event/current/';
   static const String _eventPath = '/api/event/';
 
-  final Dio _dio;
-  final String _baseUrl;
-
   /// Завантажує список поточних (активних) событий.
   Future<List<Event>> fetchEvents({required String accessToken}) async {
     try {
-      final response = await _dio.get<Map<String, dynamic>>(
-        '$_baseUrl$_path',
+      final response = await dio.get<Map<String, dynamic>>(
+        url(_path),
         options: Options(
           headers: {'Authorization': 'Bearer $accessToken'},
         ),
@@ -32,7 +29,7 @@ class CurrentEventApi {
 
       return asMapList(response.data?['results']).map(Event.fromJson).toList();
     } on DioException catch (e) {
-      throw AuthApiException(_messageFor(e));
+      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити поточні событія'));
     }
   }
 
@@ -45,8 +42,8 @@ class CurrentEventApi {
     required int regularEventId,
   }) async {
     try {
-      final response = await _dio.get<Map<String, dynamic>>(
-        '$_baseUrl$_eventPath',
+      final response = await dio.get<Map<String, dynamic>>(
+        '$baseUrl$_eventPath',
         queryParameters: {'regular_event': regularEventId},
         options: Options(
           headers: {'Authorization': 'Bearer $accessToken'},
@@ -55,7 +52,7 @@ class CurrentEventApi {
 
       return asMapList(response.data?['results']).map(Event.fromJson).toList();
     } on DioException catch (e) {
-      throw AuthApiException(_messageFor(e));
+      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити поточні событія'));
     }
   }
 
@@ -71,8 +68,8 @@ class CurrentEventApi {
     required String startBefore,
   }) async {
     try {
-      final response = await _dio.get<Map<String, dynamic>>(
-        '$_baseUrl$_eventPath',
+      final response = await dio.get<Map<String, dynamic>>(
+        '$baseUrl$_eventPath',
         queryParameters: {
           'ordering': 'start',
           'start__gte': startFrom,
@@ -85,7 +82,7 @@ class CurrentEventApi {
 
       return asMapList(response.data?['results']).map(Event.fromJson).toList();
     } on DioException catch (e) {
-      throw AuthApiException(_messageFor(e));
+      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити поточні событія'));
     }
   }
 
@@ -107,8 +104,8 @@ class CurrentEventApi {
     Map<String, dynamic>? extraData,
   }) async {
     try {
-      final response = await _dio.post<Map<String, dynamic>>(
-        '$_baseUrl$_eventPath',
+      final response = await dio.post<Map<String, dynamic>>(
+        '$baseUrl$_eventPath',
         data: _eventBody(
           title: title,
           clearTitle: title == null,
@@ -127,7 +124,7 @@ class CurrentEventApi {
       }
       return Event.fromJson(data);
     } on DioException catch (e) {
-      throw AuthApiException(_messageFor(e));
+      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити поточні событія'));
     }
   }
 
@@ -147,8 +144,8 @@ class CurrentEventApi {
     Map<String, dynamic>? extraData,
   }) async {
     try {
-      final response = await _dio.patch<Map<String, dynamic>>(
-        '$_baseUrl$_eventPath$id/',
+      final response = await dio.patch<Map<String, dynamic>>(
+        '$baseUrl$_eventPath$id/',
         data: _eventBody(
           title: title,
           start: start,
@@ -166,7 +163,7 @@ class CurrentEventApi {
       }
       return Event.fromJson(data);
     } on DioException catch (e) {
-      throw AuthApiException(_messageFor(e));
+      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити поточні событія'));
     }
   }
 
@@ -176,8 +173,8 @@ class CurrentEventApi {
     required int id,
   }) async {
     try {
-      final response = await _dio.get<Map<String, dynamic>>(
-        '$_baseUrl$_eventPath$id/',
+      final response = await dio.get<Map<String, dynamic>>(
+        '$baseUrl$_eventPath$id/',
         options: Options(
           headers: {'Authorization': 'Bearer $accessToken'},
         ),
@@ -188,7 +185,7 @@ class CurrentEventApi {
       }
       return Event.fromJson(data);
     } on DioException catch (e) {
-      throw AuthApiException(_messageFor(e));
+      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити поточні событія'));
     }
   }
 
@@ -224,15 +221,15 @@ class CurrentEventApi {
     required String end,
   }) async {
     try {
-      await _dio.post<void>(
-        '$_baseUrl$_eventPath$id/end/',
+      await dio.post<void>(
+        '$baseUrl$_eventPath$id/end/',
         data: {'end': end},
         options: Options(
           headers: {'Authorization': 'Bearer $accessToken'},
         ),
       );
     } on DioException catch (e) {
-      throw AuthApiException(_messageFor(e));
+      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити поточні событія'));
     }
   }
 
@@ -242,31 +239,15 @@ class CurrentEventApi {
     required int id,
   }) async {
     try {
-      await _dio.delete<void>(
-        '$_baseUrl$_eventPath$id/',
+      await dio.delete<void>(
+        '$baseUrl$_eventPath$id/',
         options: Options(
           headers: {'Authorization': 'Bearer $accessToken'},
         ),
       );
     } on DioException catch (e) {
-      throw AuthApiException(_messageFor(e));
+      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити поточні событія'));
     }
   }
 
-  String _messageFor(DioException e) {
-    final data = e.response?.data;
-    if (data is Map && data['detail'] is String) {
-      return data['detail'] as String;
-    }
-    switch (e.type) {
-      case DioExceptionType.connectionTimeout:
-      case DioExceptionType.receiveTimeout:
-      case DioExceptionType.sendTimeout:
-        return 'Сервер не відповідає. Перевірте зʼєднання';
-      case DioExceptionType.connectionError:
-        return 'Не вдалося зʼєднатися із сервером';
-      default:
-        return 'Не вдалося завантажити поточні событія';
-    }
-  }
 }

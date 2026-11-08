@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
+import '../../../../widgets/app_core/app_notice.dart';
 import '../../../../widgets/app_core/app_page.dart';
 import '../../cubits/api_keys_cubit.dart';
 
@@ -44,9 +45,8 @@ class _ApiKeyFormScreenState extends State<ApiKeyFormScreen> {
     if (ok) {
       Modular.to.pop();
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Не вдалося створити ключ')),
-      );
+      // Текст помилки — той, що повернув сервер (`detail`).
+      AppNotice.error(_cubit.takeError() ?? 'Помилка створення');
     }
   }
 

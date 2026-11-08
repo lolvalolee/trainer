@@ -1,0 +1,114 @@
+# TODO / заметки по проекту
+
+Живой список того, к чему надо вернуться. Правила поведения — в `AGENTS.md`,
+здесь только «что осталось» и «что заметили».
+
+---
+
+## 1. Перевести остальные формы на `EncryptedTextField`
+
+Сделано (новый виджет `lib/widgets/app_core/encrypted_text_field.dart`):
+- [x] форма **события** — `calendar_module/screens/event_form/event_form_screen.dart`
+- [x] форма **регулярной події** — `regular_events_module/screens/regular_event_create/regular_event_form_screen.dart`
+
+Осталось (там до сих пор свой `_selectedKeys` + `TextField` + `_encrypt` + `DecryptKeyDialog`):
+- [ ] форма **привычки** — `habits_module/screens/habit_create/habit_form_screen.dart`
+- [ ] форма **вправы** — `exercises_module/screens/exercises/exercise_form_screen.dart`
+- [ ] форма **тренировки** — `training_module/screens/training_create/training_create_screen.dart`
+- [ ] форма **произвольной форми** — `custom_form_module/screens/custom_form_create/custom_form_create_screen.dart`
+- [ ] форма **заметки** — `notes_module/screens/note_create/note_create_screen.dart`
+
+Каждый перевод = заменить `TextField` + `KeysMultiSelect` на `EncryptedTextField`
+и в `_save()` разложить `EncryptedFieldValue` на три случая
+(`Unchanged` → поля нет в `PATCH`, `Cleared` → `null`, `Changed` → `{value, keys}`).
+В API/репозиторий/кубит модуля добавить флаг `clearName`-подобный.
+
+---
+
+## 2. Дифф (`PATCH`) в остальных ресурсах
+
+- [ ] `regular_event_api.dart` — `tags` и `public` уходят всегда; по
+  договорённости слать только изменившиеся.
+- [ ] `private_settings_api.dart` — `POST` вместо `PATCH`: проверить, что
+  бэкенд действительно ждёт `POST` (менялось в этой сессии).
+- [ ] Форма события: `extra_data` всегда уходит целиком — это осознанно, но
+  при **создании** пустой объект тоже не стоит слать (сервер и так подставит).
+
+---
+
+## 3. Замеченные проблемы
+
+- [ ] **Копипаста в слое `api/` и `repository/` — вынести в общие места.**
+  Замер по `lib/`:
+  - `String _messageFor(DioException e)` — **18 копий** (все `data/services/*_api.dart`);
+  - тексты ошибок поверх него (`Не вдалося зʼєднатися з сервером`,
+    `Сервер не відповідає. Перевірте зʼєднання`, `Не вдалося завантажити …`)
+    — **17 копий**;
+  - `Немає токена доступу — спершу потрібен вхід` — **17 копий**
+    (все `data/repositories/*_repository.dart`, геттер `_token`);
+  - конструктор `Dio + baseUrl` — ~18 копий.
+
+  Сделано:
+  - [x] `data/services/api_error.dart` — одна `apiErrorMessage(e, what: ...)`
+    вместо 18 копий `_messageFor`; `what` — фраза конкретного api.
+    Заодно унифицировано `з сервером` → `із сервером`.
+  - [x] `AuthRepository.tokenOrThrow` — вместо 17 геттеров `_token`
+    (и двух блоков внутри `auth_repository.dart`).
+
+  - [x] `data/services/base_api.dart` — `BaseApi` с `Dio`/`baseUrl`/
+    `defaultBaseUrl`/`url(path)`; все 18 api наследуют его и объявляют только
+    `_path` и методы (`UserStatusApi({super.dio, super.baseUrl})`).
+    Заодно собраны URL: `'$_baseUrl$_path$id/'` → `'${url(_path)}$id/'`.
+
+  - [x] Тексты ошибок в экранах: кубиты `scripts`, `api_keys`, `conditions`,
+    `user_status` теперь хранят `error` в `*Ready`-состоянии + `takeError()`
+    (забрать один раз). Экраны показывают **текст с сервера**, своих фраз
+    не придумывают: `AppMessage(title: 'Помилка', subtitle: message)`.
+    `apiErrorMessage` при наличии `response` без `detail` отдаёт
+    `Сервер повернув помилку (<code>)` — не врём своей фразой.
+
+  Осталось:
+  - [ ] Формы, чьи кубиты при ошибке делают `emit(*Failed(...))` и теряют
+    список: `script_create_screen` (ветка создания) — частично закрыто
+    через `takeError`, но `ScriptsCubit.create` при `ScriptsFailed` уже
+    потерял список. Для форм нужен тот же `takeError`, но без потери
+    состояния списка.
+  - [ ] `regular_events_screen` («Не вдалося визначити тип події»),
+    `regular_event_condition_form` («Не вдалося створити умову»),
+    `dashboard_screen`, `profile_edit_screen` — свои фразы, кубиты этих
+    модулей ещё не переведены на `error`/`takeError`.
+
+- [ ] **Общие каркасы экранов повторяются.** Модалка с `ListTile`-кнопками
+  (`actions` + «Удалить» красным) и каркас формы «поле + `_busy` +
+  `FilledButton` со спиннером» одинаковы в
+  `conditions_screen.dart`, `scripts_screen.dart`, `api_keys_screen.dart`,
+  `api_key_form_screen.dart` и в новом `user_status_module`.
+  Кандидаты: `widgets/app_core/actions_dialog.dart`,
+  `widgets/app_core/submit_button.dart`.
+
+- [ ] **`KeysMultiSelect` / `load()` вызывается в нескольких местах.** Кубит
+  ключей грузится и формами, и экранами списков. Договориться об одном месте
+  загрузки (например, только в `CoreModule` при старте).
+- [ ] **Формы без `EncryptedTextField`** (см. п.1) **не защищены** от
+  перезаписи `«not decrypted»` — при пароле, утерянном после `Ctrl+F5`,
+  сохранение затрёт настоящую назву. Это реальный риск потери данных:
+  приоритет выше косметики.
+- [ ] **`_keyVault.all`** отдаёт копию карты при каждом вызове. В горячих
+  местах (списки) брать `passwordFor` точечно.
+- [ ] **`RegularEventFormScreen`**: при создании пустое имя → `AppNotice` и
+  выход; при редактировании — `"name": null` (решает сервер). Разное
+  поведение осознанно, но стоит перепроверить на реальном ответе сервера.
+- [ ] **`LocalizedValue.deciphered`**: неудачную расшифровку не кешируем
+  (правильно), но нет способа форсированно перечитать после ввода пароля —
+  сейчас пересчёт идёт за счёт повторного вызова в `EncryptedTextField`.
+  Проверить, что кеш не держит устаревшее значение после смены ключей.
+
+---
+
+## 4. Отложенные решения (из разбора проблем шифрования)
+
+- [ ] **4C.** Пароли ключей — `sessionStorage` на web, чтобы `Ctrl+F5` не
+  стирал введённые пароли (сейчас только память, осознанно).
+- [ ] **4D.** Мастер-пароль + зашифрованное хранилище паролей на диске.
+- [ ] **`extra_data` не шифруем** — отложено; соглашение «секретов не храним».
+  Пересмотреть, если появятся сценарии с персональными данными.

@@ -37,6 +37,8 @@ import '../settings_module/settings_module.dart';
 import '../settings_module/settings_routes_config.dart';
 import '../training_module/training_module.dart';
 import '../training_module/training_routes_config.dart';
+import '../user_status_module/user_status_module.dart';
+import '../user_status_module/user_status_routes_config.dart';
 import 'cubits/splash/splash_cubit.dart';
 import 'screens/splash/splash_screen.dart';
 
@@ -139,6 +141,11 @@ class AppModule extends Module {
     r.module(
       ScriptsRoutesConfig.moduleRoute,
       module: ScriptsModule(),
+      transition: TransitionType.rightToLeft,
+    );
+    r.module(
+      UserStatusRoutesConfig.moduleRoute,
+      module: UserStatusModule(),
       transition: TransitionType.rightToLeft,
     );
   }

@@ -2,37 +2,19 @@ import 'package:dio/dio.dart';
 
 import '../../domain/models/auth_session.dart';
 import '../../domain/models/user.dart';
+import 'api_error.dart';
+import 'base_api.dart';
 
 /// Тонка обгортка над HTTP-клієнтом для авторизації.
 ///
 /// Єдине місце, яке знає про URL, формат запиту й формат відповіді бекенду.
 /// Усе інше — репозиторій, кубіти, екрани — працює з [AuthSession] і не
 /// залежить від того, як саме влаштований сервер.
-class AuthApi {
-  AuthApi({Dio? dio, String? baseUrl})
-      : _dio = dio ?? Dio(),
-        _baseUrl = baseUrl ?? defaultBaseUrl;
-
-  /// Базова адреса бекенду.
-  ///
-  /// Задається при збірці `--dart-define=API_BASE_URL=...`. Порожній рядок
-  /// (типово) — це **відносні** запити до того ж хоста, з якого відкрито
-  /// застосунок: так працює і за ngrok/проксі, і в проді, коли фронт і API на
-  /// одному домені. Абсолютну адресу вказуй лише коли API справді окремо.
-  static const String defaultBaseUrl = String.fromEnvironment(
-    'API_BASE_URL',
-    defaultValue: '',
-  );
+class AuthApi extends BaseApi {
+  AuthApi({super.dio, super.baseUrl});
 
   static const String _signInPath = '/api/auth-token/signin/';
   static const String _profilePath = '/api/profile/';
-
-  final Dio _dio;
-  final String _baseUrl;
-
-  /// Базова адреса сервера. Потрібна назовні, щоб збирати повні URL медіа
-  /// (сервер віддає `image` відносним шляхом).
-  String get baseUrl => _baseUrl;
 
   /// Обмінює email і пароль на пару токенів.
   ///
@@ -44,8 +26,8 @@ class AuthApi {
     required String password,
   }) async {
     try {
-      final response = await _dio.post<Map<String, dynamic>>(
-        '$_baseUrl$_signInPath',
+      final response = await dio.post<Map<String, dynamic>>(
+        url(_signInPath),
         data: {'email': email, 'password': password},
       );
 
@@ -59,7 +41,7 @@ class AuthApi {
 
       return AuthSession(access: access, refresh: refresh);
     } on DioException catch (e) {
-      throw AuthApiException(_messageFor(e));
+      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося увійти. Перевірте пошту та пароль'));
     }
   }
 
@@ -69,8 +51,8 @@ class AuthApi {
   /// обʼєкт профілю. Кидає [AuthApiException] при будь-якій невдачі.
   Future<User> fetchProfile({required String accessToken}) async {
     try {
-      final response = await _dio.get<Map<String, dynamic>>(
-        '$_baseUrl$_profilePath',
+      final response = await dio.get<Map<String, dynamic>>(
+        url(_profilePath),
         options: Options(
           headers: {'Authorization': 'Bearer $accessToken'},
         ),
@@ -82,7 +64,7 @@ class AuthApi {
 
       return User.fromJson(data);
     } on DioException catch (e) {
-      throw AuthApiException(_messageFor(e));
+      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося увійти. Перевірте пошту та пароль'));
     }
   }
 
@@ -102,8 +84,8 @@ class AuthApi {
     String? imageFilename,
   }) async {
     try {
-      final response = await _dio.patch<Map<String, dynamic>>(
-        '$_baseUrl$_profilePath',
+      final response = await dio.patch<Map<String, dynamic>>(
+        url(_profilePath),
         data: imageBytes == null
             ? <String, dynamic>{
                 'first_name': firstName,
@@ -133,7 +115,7 @@ class AuthApi {
       }
       return User.fromJson(data);
     } on DioException catch (e) {
-      throw AuthApiException(_messageFor(e));
+      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося увійти. Перевірте пошту та пароль'));
     }
   }
 
@@ -141,23 +123,6 @@ class AuthApi {
   ///
   /// DRF зазвичай кладе текст у `detail` (або в довільне поле), тож спершу
   /// шукаємо його, і лише потім віддаємо загальний текст.
-  String _messageFor(DioException e) {
-    final data = e.response?.data;
-    if (data is Map && data['detail'] is String) {
-      return data['detail'] as String;
-    }
-
-    switch (e.type) {
-      case DioExceptionType.connectionTimeout:
-      case DioExceptionType.receiveTimeout:
-      case DioExceptionType.sendTimeout:
-        return 'Сервер не відповідає. Перевірте зʼєднання';
-      case DioExceptionType.connectionError:
-        return 'Не вдалося зʼєднатися з сервером';
-      default:
-        return 'Не вдалося увійти. Перевірте пошту та пароль';
-    }
-  }
 }
 
 /// Помилка рівня авторизації з готовим для показу текстом.

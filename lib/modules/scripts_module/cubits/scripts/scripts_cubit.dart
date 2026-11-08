@@ -17,8 +17,9 @@ class ScriptsCubit extends Cubit<ScriptsState> {
 
   final ScriptRepository _repository;
 
+  /// Перечитує список. Якщо дані вже є — не скидаємо в `Loading`.
   Future<void> load() async {
-    emit(const ScriptsLoading());
+    if (state is! ScriptsReady) emit(const ScriptsLoading());
     try {
       final scripts = await _repository.fetchScripts();
       if (isClosed) return;
@@ -28,6 +29,22 @@ class ScriptsCubit extends Cubit<ScriptsState> {
     } on StateError catch (e) {
       if (!isClosed) emit(ScriptsFailed(e.message));
     }
+  }
+
+  /// Текст останньої невдалої дії. Екран забирає його **один раз**.
+  String? takeError() {
+    final current = state;
+    if (current is! ScriptsReady || current.error == null) return null;
+    final error = current.error;
+    emit(current.withError(null));
+    return error;
+  }
+
+  /// Запамʼятовує текст помилки в стані, не втрачаючи список.
+  void _rememberError(String message) {
+    if (isClosed) return;
+    final current = state;
+    if (current is ScriptsReady) emit(current.withError(message));
   }
 
   /// Створює скрипт-обробник і перечитує список.
@@ -49,10 +66,10 @@ class ScriptsCubit extends Cubit<ScriptsState> {
         disabled: disabled,
       );
     } on AuthApiException catch (e) {
-      if (!isClosed) emit(ScriptsFailed(e.message));
+      _rememberError(e.message);
       return false;
     } on StateError catch (e) {
-      if (!isClosed) emit(ScriptsFailed(e.message));
+      _rememberError(e.message);
       return false;
     }
     await load();
@@ -65,10 +82,10 @@ class ScriptsCubit extends Cubit<ScriptsState> {
       await _repository.executeScript(id);
       return true;
     } on AuthApiException catch (e) {
-      if (!isClosed) emit(ScriptsFailed(e.message));
+      _rememberError(e.message);
       return false;
     } on StateError catch (e) {
-      if (!isClosed) emit(ScriptsFailed(e.message));
+      _rememberError(e.message);
       return false;
     }
   }
@@ -80,10 +97,10 @@ class ScriptsCubit extends Cubit<ScriptsState> {
     try {
       await _repository.deleteScript(id);
     } on AuthApiException catch (e) {
-      if (!isClosed) emit(ScriptsFailed(e.message));
+      _rememberError(e.message);
       return false;
     } on StateError catch (e) {
-      if (!isClosed) emit(ScriptsFailed(e.message));
+      _rememberError(e.message);
       return false;
     }
     final state = this.state;

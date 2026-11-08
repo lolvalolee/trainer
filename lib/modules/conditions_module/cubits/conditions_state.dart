@@ -13,12 +13,19 @@ class ConditionsLoading extends ConditionsState {
 }
 
 class ConditionsReady extends ConditionsState {
-  const ConditionsReady(this.conditions);
+  const ConditionsReady(this.conditions, {this.error});
 
   final List<Condition> conditions;
 
+  /// Текст останньої невдалої дії (видалення). Екран показує його один раз
+  /// через [ConditionsCubit.takeError]. `null` — помилок немає.
+  final String? error;
+
+  ConditionsReady withError(String? error) =>
+      ConditionsReady(conditions, error: error);
+
   @override
-  List<Object?> get props => [conditions];
+  List<Object?> get props => [conditions, error];
 }
 
 class ConditionsFailed extends ConditionsState {

@@ -16,19 +16,11 @@ class ConditionRepository {
   final ConditionApi _api;
   final AuthRepository _auth;
 
-  String get _token {
-    final token = _auth.current.access;
-    if (token == null || token.isEmpty) {
-      throw StateError('Немає токена доступу — спершу потрібен вхід');
-    }
-    return token;
-  }
-
   /// Усі умови без фільтрів.
   Future<List<Condition>> fetchAll() =>
-      _api.fetchAllConditions(accessToken: _token);
+      _api.fetchAllConditions(accessToken: _auth.tokenOrThrow);
 
   /// Видаляє умову за [id].
   Future<void> delete(int id) =>
-      _api.deleteCondition(accessToken: _token, id: id);
+      _api.deleteCondition(accessToken: _auth.tokenOrThrow, id: id);
 }

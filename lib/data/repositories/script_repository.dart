@@ -46,10 +46,7 @@ class ScriptRepository {
   }
 
   String _requireToken() {
-    final token = _auth.current.access;
-    if (token == null || token.isEmpty) {
-      throw StateError('Немає токена доступу — спершу потрібен вхід');
-    }
+    final token = _auth.tokenOrThrow;
     return token;
   }
 }

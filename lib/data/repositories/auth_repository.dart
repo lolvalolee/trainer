@@ -32,6 +32,18 @@ class AuthRepository {
   /// Базова адреса сервера — щоб назовні можна було зібрати повний URL медіа.
   String get baseUrl => _api.baseUrl;
 
+  /// `access`-токен для запитів; кидає [StateError], якщо користувач не ввійшов.
+  ///
+  /// Одна копія на всі репозиторії: раніше цей геттер був у кожному з 17.
+  /// Кубіти ловлять [StateError] поряд з `AuthApiException` — поведінка та сама.
+  String get tokenOrThrow {
+    final token = _current.access;
+    if (token == null || token.isEmpty) {
+      throw StateError('Немає токена доступу — спершу потрібен вхід');
+    }
+    return token;
+  }
+
   /// Читає збережені токени з диска. Викликається під час старту.
   Future<void> load() async {
     final prefs = _prefs ??= await SharedPreferences.getInstance();
@@ -63,11 +75,7 @@ class AuthRepository {
   /// Кидає [StateError], якщо входу немає (немає токена), і [AuthApiException],
   /// якщо сервер відмовив, — кубіт розрізняє ці випадки.
   Future<User> loadProfile() async {
-    final token = _current.access;
-    if (token == null || token.isEmpty) {
-      throw StateError('Немає токена доступу — спершу потрібен вхід');
-  }
-    return _api.fetchProfile(accessToken: token);
+    return _api.fetchProfile(accessToken: tokenOrThrow);
   }
 
   /// Оновлює профіль поточного користувача за збереженим `access`.
@@ -83,12 +91,8 @@ class AuthRepository {
     List<int>? imageBytes,
     String? imageFilename,
   }) {
-    final token = _current.access;
-    if (token == null || token.isEmpty) {
-      throw StateError('Немає токена доступу — спершу потрібен вхід');
-    }
     return _api.updateProfile(
-      accessToken: token,
+      accessToken: tokenOrThrow,
       firstName: firstName,
       lastName: lastName,
       telegramNickname: telegramNickname,
