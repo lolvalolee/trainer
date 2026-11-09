@@ -20,14 +20,28 @@ class HabitsCubit extends Cubit<HabitsState> {
 
   Future<void> load() async {
     emit(const HabitsLoading());
+    await _fetch(showLoading: true);
+  }
+
+  /// Тихо перечитує список: без [HabitsLoading] і без [HabitsFailed].
+  ///
+  /// Потрібен при повторному відкритті екрана: кубіт — singleton, тож у стані
+  /// уже лежить попередня копія. Показуємо її одразу, а свіжу підміняємо, коли
+  /// прийде відповідь. Помилку не показуємо: краще лишити старі дані, ніж
+  /// сховати їх за екраном помилки.
+  Future<void> refresh() => _fetch(showLoading: false);
+
+  /// Спільний запит для [load] і [refresh].
+  Future<void> _fetch({required bool showLoading}) async {
+    if (showLoading) emit(const HabitsLoading());
     try {
       final habits = await _repository.fetchHabits();
       if (isClosed) return;
       emit(HabitsReady(habits));
     } on AuthApiException catch (e) {
-      if (!isClosed) emit(HabitsFailed(e.message));
+      if (!isClosed && showLoading) emit(HabitsFailed(e.message));
     } on StateError catch (e) {
-      if (!isClosed) emit(HabitsFailed(e.message));
+      if (!isClosed && showLoading) emit(HabitsFailed(e.message));
     }
   }
 

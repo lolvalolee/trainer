@@ -29,7 +29,13 @@ class _HabitsScreenState extends State<HabitsScreen> {
   @override
   void initState() {
     super.initState();
-    if (_cubit.state is! HabitsReady) _cubit.load();
+    // Кубіт — singleton: показуємо вже завантажений список і тихо
+    // перечитуємо його при повторному відкритті екрана.
+    if (_cubit.state is! HabitsReady) {
+      _cubit.load();
+    } else {
+      _cubit.refresh();
+    }
   }
 
   Future<void> _openCreate() async {

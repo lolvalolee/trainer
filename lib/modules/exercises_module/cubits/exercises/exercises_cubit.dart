@@ -21,14 +21,27 @@ class ExercisesCubit extends Cubit<ExercisesState> {
 
   Future<void> load() async {
     emit(const ExercisesLoading());
+    await _fetch(showLoading: true);
+  }
+
+  /// Тихо перечитує список: без [ExercisesLoading] і без [ExercisesFailed].
+  ///
+  /// Кубіт — singleton, тож при повторному відкритті екрана у стані вже є
+  /// список: показуємо його й підміняємо свіжим, коли прийде відповідь.
+  /// Помилку не показуємо — краще лишити старі дані.
+  Future<void> refresh() => _fetch(showLoading: false);
+
+  /// Спільний запит для [load] і [refresh].
+  Future<void> _fetch({required bool showLoading}) async {
+    if (showLoading) emit(const ExercisesLoading());
     try {
       final exercises = await _repository.fetchExercises();
       if (isClosed) return;
       emit(ExercisesReady(exercises));
     } on AuthApiException catch (e) {
-      if (!isClosed) emit(ExercisesFailed(e.message));
+      if (!isClosed && showLoading) emit(ExercisesFailed(e.message));
     } on StateError catch (e) {
-      if (!isClosed) emit(ExercisesFailed(e.message));
+      if (!isClosed && showLoading) emit(ExercisesFailed(e.message));
     }
   }
 

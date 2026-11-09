@@ -51,15 +51,19 @@ class EncryptionKeysCubit extends Cubit<EncryptionKeysState> {
     }
   }
 
-  Future<void> _reload() async {
+  /// Тихо перечитує ключі: без [EncryptionKeysLoading] і без
+  /// [EncryptionKeysFailed] — інакше після помилки форми лишились би без ключів.
+  Future<void> refresh() => _reload(emitFailure: false);
+
+  Future<void> _reload({bool emitFailure = true}) async {
     try {
       final keys = await _repository.fetchKeys();
       if (isClosed) return;
       emit(EncryptionKeysReady(keys));
     } on AuthApiException catch (e) {
-      if (!isClosed) emit(EncryptionKeysFailed(e.message));
+      if (!isClosed && emitFailure) emit(EncryptionKeysFailed(e.message));
     } on StateError catch (e) {
-      if (!isClosed) emit(EncryptionKeysFailed(e.message));
+      if (!isClosed && emitFailure) emit(EncryptionKeysFailed(e.message));
     }
   }
 }

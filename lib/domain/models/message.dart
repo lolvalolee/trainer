@@ -46,7 +46,7 @@ class MessageQuestion extends Equatable {
 /// від [notificationType]:
 /// - `notification_message` — звичайний текст з `extra_data.title`;
 /// - `notification_question` — питання з кнопками (`extra_data.questions`);
-/// - `notification_habit_ask_cooomplish` — запит звіту про звичку.
+/// - `notification_habit_ask_complish` — запит звіту про звичку.
 class Message extends Equatable {
   const Message({
     required this.id,
@@ -57,6 +57,7 @@ class Message extends Equatable {
     this.transport = '',
     this.isRead = false,
     this.created,
+    this.raw = const {},
   });
 
   factory Message.fromJson(Map<String, dynamic> json) {
@@ -73,6 +74,8 @@ class Message extends Equatable {
       transport: json['transport'] as String? ?? '',
       isRead: json['is_read'] as bool? ?? false,
       created: json['created'] as String?,
+      // Оригінальний JSON — щоб показати його для невідомих типів.
+      raw: json,
     );
   }
 
@@ -88,7 +91,7 @@ class Message extends Equatable {
 
   /// Запит відзвітувати про виконання привычки (4 варіанти відповіді).
   static const String typeHabitAskAccomplish =
-      'notification_habit_ask_cooomplish';
+      'notification_habit_ask_complish';
 
   /// Питання з кнопками: `extra_data.questions`.
   static const String typeNotificationQuestion = 'notification_question';
@@ -117,6 +120,12 @@ class Message extends Equatable {
 
   final String? created;
 
+  /// Незмінний оригінальний JSON повідомлення з сервера.
+  ///
+  /// Потрібен лише для діагностики: невідомий [notificationType] не має
+  /// власного вигляду, тож показуємо цей JSON у модалці.
+  final Map<String, dynamic> raw;
+
   @override
   List<Object?> get props =>
       [
@@ -128,5 +137,6 @@ class Message extends Equatable {
         transport,
         isRead,
         created,
+        raw,
       ];
 }

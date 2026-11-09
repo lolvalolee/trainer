@@ -35,7 +35,14 @@ class _RegularEventsScreenState extends State<RegularEventsScreen> {
   @override
   void initState() {
     super.initState();
-    if (_cubit.state is! RegularEventsReady) _cubit.load();
+    // Кубіт — singleton, тож при повторному відкритті екрана в стані вже є
+    // список: показуємо його й тихо перечитуємо, без спінера й без зникнення
+    // даних при помилці.
+    if (_cubit.state is! RegularEventsReady) {
+      _cubit.load();
+    } else {
+      _cubit.refresh();
+    }
   }
 
   Future<void> _openCreate() async {

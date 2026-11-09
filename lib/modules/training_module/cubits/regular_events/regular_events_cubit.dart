@@ -20,14 +20,25 @@ class RegularEventsCubit extends Cubit<RegularEventsState> {
 
   Future<void> load() async {
     emit(const RegularEventsLoading());
+    await _fetch(showLoading: true);
+  }
+
+  /// Тихо перечитує список: без [RegularEventsLoading] і без
+  /// [RegularEventsFailed]. Кубіт — singleton, тож при повторному відкритті
+  /// форми у стані вже є список; показуємо його й підміняємо свіжим.
+  Future<void> refresh() => _fetch(showLoading: false);
+
+  /// Спільний запит для [load] і [refresh].
+  Future<void> _fetch({required bool showLoading}) async {
+    if (showLoading) emit(const RegularEventsLoading());
     try {
       final events = await _repository.fetchEvents();
       if (isClosed) return;
       emit(RegularEventsReady(events));
     } on AuthApiException catch (e) {
-      if (!isClosed) emit(RegularEventsFailed(e.message));
+      if (!isClosed && showLoading) emit(RegularEventsFailed(e.message));
     } on StateError catch (e) {
-      if (!isClosed) emit(RegularEventsFailed(e.message));
+      if (!isClosed && showLoading) emit(RegularEventsFailed(e.message));
     }
   }
 }

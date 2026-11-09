@@ -66,10 +66,37 @@ class _TrainingCreateScreenState extends State<TrainingCreateScreen> {
   @override
   void initState() {
     super.initState();
-    // Вправи й ключі могли ще не завантажитись — підстрахуємось.
-    _exercises.load();
-    _keysCubit.load();
-    _regularEvents.load();
+    // Вправи, ключі й регулярні події могли ще не завантажитись — підстрахуємось.
+    // Кубіти — singleton, тож якщо дані вже є, показуємо їх і тихо перечитуємо
+    // (без спінера), а повну загрузку робимо лише на перший раз.
+    _ensureLoaded(
+      ready: _exercises.state is ExercisesReady,
+      load: _exercises.load,
+      refresh: _exercises.refresh,
+    );
+    _ensureLoaded(
+      ready: _keysCubit.state is EncryptionKeysReady,
+      load: _keysCubit.load,
+      refresh: _keysCubit.refresh,
+    );
+    _ensureLoaded(
+      ready: _regularEvents.state is RegularEventsReady,
+      load: _regularEvents.load,
+      refresh: _regularEvents.refresh,
+    );
+  }
+
+  /// Перший захід — повна загрузка зі спінером; повторний — тихе оновлення.
+  void _ensureLoaded({
+    required bool ready,
+    required Future<void> Function() load,
+    required Future<void> Function() refresh,
+  }) {
+    if (ready) {
+      refresh();
+    } else {
+      load();
+    }
   }
 
   @override

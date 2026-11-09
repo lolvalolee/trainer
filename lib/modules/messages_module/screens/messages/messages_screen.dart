@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -276,8 +278,66 @@ class _MessageCard extends StatelessWidget {
     );
 
       default:
-        return const SizedBox.shrink();
+        // Невідомий тип: сервер прислав щось, чого клієнт ще не вміє показувати.
+        // Не ховаємо — даємо кнопку й показуємо сирий JSON, щоб було видно,
+        // що саме прийшло.
+        return Container(
+          key: ValueKey(message.id),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surface,
+            borderRadius: BorderRadius.circular(cardRadius),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                Icons.help_outline,
+                color: theme.colorScheme.error,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton(
+                    onPressed: () => _showRawJson(context, message),
+                    child: const Text(
+                      'Неизвестный тип сообщения',
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
     }
+  }
+
+  /// Модалка з оригінальним JSON повідомлення — для невідомих типів.
+  Future<void> _showRawJson(BuildContext context, Message message) {
+    final json = const JsonEncoder.withIndent('  ')
+        .convert(message.raw);
+    return showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Неизвестный тип сообщения'),
+        content: SizedBox(
+          width: double.maxFinite,
+          child: SingleChildScrollView(
+            child: SelectableText(
+              json,
+              style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Закрыть'),
+          ),
+        ],
+      ),
+    );
   }
 }
 
