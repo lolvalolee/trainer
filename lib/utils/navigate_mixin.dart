@@ -2,6 +2,20 @@ import 'package:flutter_modular/flutter_modular.dart';
 
 import '../modules/routes_interface.dart';
 
+/// Полный путь текущего экрана (`null` — роутер ещё не построил стек).
+///
+/// Единственный способ узнать «где мы» для всего приложения: и
+/// [NavigateMixin], и корень (`App`, уход на экран входа) спрашивают здесь.
+/// Раньше корень читал `routerDelegate.currentConfiguration`, а миксин — сырой
+/// `navigateHistory`; два источника могли разойтись в один момент времени.
+String? currentRoutePath() {
+  final history = Modular.to.navigateHistory;
+  if (history.isEmpty) return null;
+  // `uri` — полный путь (`/loginModule/login`); `name` — только схема.
+  final uri = history.last.uri;
+  return uri.path.isEmpty ? null : uri.path;
+}
+
 /// Навігація обʼєктами [RouteDestination], а не рядками шляхів.
 ///
 /// Рядок `'/tasks/detail'` компілятор не перевіряє: одруківка виявиться лише
@@ -11,12 +25,8 @@ import '../modules/routes_interface.dart';
 /// Підключається так: `class X with NavigateMixin`.
 mixin NavigateMixin {
   /// true, якщо ми вже на цьому екрані. Історія порожня на холодному старті,
-  /// тому читаємо її обережно — `last` на порожньому списку кине помилку
-  /// всередині async-розриву й тихо підвісить виклик.
-  bool _alreadyThere(String path) {
-    final history = Modular.to.navigateHistory;
-    return history.isNotEmpty && history.last.name == path;
-  }
+  /// тому [currentRoutePath] повертає `null` — і це не «вже тут».
+  bool _alreadyThere(String path) => currentRoutePath() == path;
 
   /// Кладе екран поверх поточного; кнопка «назад» повертає.
   Future<void> navigatePush(RouteDestination route) async {

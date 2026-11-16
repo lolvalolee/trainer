@@ -14,6 +14,7 @@ import 'modules/login_module/login_routes_config.dart';
 import 'resources/constants.dart';
 import 'resources/theme/app_text_styles.dart';
 import 'resources/theme/app_theme.dart';
+import 'utils/navigate_mixin.dart';
 import 'widgets/app_core/app_notice.dart';
 import 'widgets/app_core/version_mismatch_notice.dart';
 
@@ -200,8 +201,9 @@ class _AppState extends State<App> {
     final expiredPath = SessionExpiredRoute().path();
 
     // Условие собрано из обоих адресов: с экрана «сессия истекла» повторно
-    // туда же не переходим, со входа — не уходим на вход.
-    final current = Modular.routerDelegate.currentConfiguration?.uri.path;
+    // туда же не переходим, со входа — не уходим на вход. `null` (роутер ещё
+    // не построил стек) не совпадает ни с чем — уводим, как положено.
+    final current = currentRoutePath();
     if (current == loginPath || current == expiredPath) return;
 
     final target = Modular.get<AuthCubit>().sessionExpired

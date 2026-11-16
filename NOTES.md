@@ -155,13 +155,12 @@
   обоих обработчиках. Тест `test/auth_guard_test.dart` фиксирует поведение
   (401 → сигнал, 403/500/200 → нет) и **падает**, если ветку `onError`
   убрать.
-- [ ] **`AuthGuard` слушает не тот, кто описан в докстринге.** В шапке
-  написано «слушают `AuthCubit` и хранилище токенов», по факту — только
-  `AuthRepository`. Комментарий врёт, поправить.
-- [ ] **`App._leaveToLoginOnSignOut` определяет текущий экран через
-  `Modular.routerDelegate.currentConfiguration`**, а `NavigateMixin` — через
-  `Modular.to.navigateHistory`. Два разных источника «где мы» в одном
-  проекте. Свести к одному.
+- [x] **`AuthGuard` докстринг поправлен** — описан реальный слушатель
+  (`AuthRepository`) и цепочка до `App`.
+- [x] **Один источник «где мы»** — `currentRoutePath()` в
+  `utils/navigate_mixin.dart`. Его используют и `NavigateMixin`, и `App`.
+  Покрыто тестом `test/navigate_current_path_test.dart` (после старта путь
+  равен `/loginModule/login`).
 
 ---
 
