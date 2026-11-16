@@ -155,3 +155,38 @@
   `Modular.routerDelegate.currentConfiguration`**, а `NavigateMixin` — через
   `Modular.to.navigateHistory`. Два разных источника «где мы» в одном
   проекте. Свести к одному.
+
+---
+
+## 6. Зависимости: сделано и что осталось
+
+Обновлено и проверено (analyze + тесты после каждого):
+- [x] `pointycastle` 3.9.1 → 4.0.0 (шифрование `CryptoJsAes`, тесты зелёные)
+- [x] `equatable` 2.1.0 → 3.0.0
+- [x] `flutter_bloc` 8.1.6 → 9.1.1 (+ `bloc` 9.2.1)
+- [x] `flutter_lints` 4.0.0 → 6.0.0 (+ `lints` 6.1.0)
+
+- [ ] **`flutter_modular` 6.4.1 → 7.1.1 — отложено осознанно.**
+  Это **не обновление, а полный рерайт пакета** (CHANGELOG 7.0.0-dev.1:
+  «Ground-up rewrite»). Что меняется:
+  - глобальный `Modular` (facade) удалён → `context.pushNamed`/`navigate`/`pop`;
+  - `Module` с `List<Bind> get binds` / `List<ModularRoute> get routes`
+    заменён на `createModule(register:)` + `ModularContext`;
+  - `ModuleRoute`/`ChildRoute`/`Bind` → `route(path, child:, provide:, children:)`;
+  - `modular_core` и `result_dart` уходят из зависимостей;
+  - `TransitionType.rightToLeft`/`fadeIn` больше нет (остались
+    `material`/`fade`/`none`), нужен `CustomTransition`;
+  - `binds` → `register`; DI — `auto_injector` под капотом.
+
+  Замер по нашему коду на момент откладывания: **229 ошибок компиляции**,
+  189 из них — `undefined_identifier` (`Modular`), 21 — модули без
+  `register`, 19 — удалённые `TransitionType`.
+
+  Это отдельная задача на день-два, а не пункт «обновить пакеты»: трогает
+  **все** модули, роутинг, кубиты и DI. Начинать её стоит отдельно, с
+  планом и без смешивания с другими правками.
+
+- [ ] **Заблокированы ограничениями (руками не поднять):**
+  `material_color_utilities` 0.13.0 (0.13.1) и `test_api` 0.7.12 (0.7.15) —
+  транзитивные, ждут обновления родителей. После `flutter_modular` 7
+  пересмотреть.
