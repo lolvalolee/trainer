@@ -46,3 +46,6 @@ app.*.map.json
 
 # AI assistant rules (local only, do not commit)
 AGENTS.md
+
+# Local development notes (backlog, process — not for the repo)
+DEVELOPMENT.md
