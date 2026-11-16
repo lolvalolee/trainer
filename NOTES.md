@@ -125,8 +125,10 @@
   `point_type`, `reward`, `reward_view`, `regular_events`, `dashboard`,
   `trainings_list`. Не тронуто: `messages_screen` — там не меню, а ввод
   времени.
-- [ ] **Каркас формы** «поле + `_busy` + `FilledButton` со спиннером» —
-  кандидат в `widgets/app_core/submit_button.dart`.
+- [x] ~~**Каркас формы** «поле + `_busy` + `FilledButton` со спиннером»~~ —
+  **кнопка вынесена**: `widgets/app_core/submit_button.dart` (`label`,
+  `saving`, `onPressed`). Переведено 17 экранов. `_saving` и логика
+  сохранения остались в формах — кнопка только рисует.
 
 - [ ] **`KeysMultiSelect` / `load()`** — см. §3: три вызова, решить про
   загрузку на старте.
