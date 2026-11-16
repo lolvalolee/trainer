@@ -16,11 +16,11 @@ dependencies:
 
   # Стан. Беремо Cubit (спрощений Bloc): екран слухає потік станів,
   # а логіка живе поза віджетом і тестується без UI.
-  flutter_bloc: ^8.1.6
+  flutter_bloc: ^9.1.1
 
   # Порівняння значень за вмістом, а не за посиланням. Без нього кожен
   # emit() нового об'єкта перемальовував би екран, навіть якщо дані ті самі.
-  equatable: ^2.0.7
+  equatable: ^3.0.0
 
   # Тексти в JSON, а не в коді. Мова перемикається в рантаймі й зберігається.
   easy_localization: ^3.0.7
@@ -32,7 +32,7 @@ dependencies:
   # Шифрування check_phrase сумісно з CryptoJS.AES.encrypt(phrase, key):
   # AES-256-CBC + EVP_BytesToKey(MD5) у форматі OpenSSL «Salted__».
   crypto: ^3.0.6
-  pointycastle: ^3.9.1
+  pointycastle: ^4.0.0
   timezone: ^0.11.1
   web_socket_channel: ^3.0.3
 
@@ -45,7 +45,7 @@ dev_dependencies:
     sdk: flutter
 
   # Правила статичного аналізу. Дивись analysis_options.yaml.
-  flutter_lints: ^4.0.0
+  flutter_lints: ^6.0.0
 
 flutter:
   uses-material-design: true
