@@ -10,6 +10,7 @@ import '../../../../widgets/app_core/app_notice.dart';
 import '../../../../widgets/app_core/app_page.dart';
 import '../../../point_type_module/cubits/point_type_cubit.dart';
 import '../../cubits/reward_point_price_cubit.dart';
+import '../../../../widgets/app_core/submit_button.dart';
 
 /// Що форма ціни отримує через `arguments`.
 ///
@@ -138,18 +139,10 @@ class _RewardPriceFormScreenState extends State<RewardPriceFormScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: _saving ? null : _save,
-                child: _saving
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : Text('common.save'.tr()),
-              ),
+            SubmitButton(
+              label: 'common.save'.tr(),
+              saving: _saving,
+              onPressed: _saving ? null : _save,
             ),
             const SizedBox(height: 12),
           ],

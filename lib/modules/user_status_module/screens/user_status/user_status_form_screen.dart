@@ -6,6 +6,7 @@ import '../../../../widgets/app_core/app_notice.dart';
 import '../../../../widgets/app_core/app_page.dart';
 import '../../../../widgets/app_core/encrypted_text_field.dart';
 import '../../cubits/user_status_cubit.dart';
+import '../../../../widgets/app_core/submit_button.dart';
 
 /// Екран створення статусу (`POST /api/user-status/`).
 ///
@@ -68,18 +69,10 @@ class _UserStatusFormScreenState extends State<UserStatusFormScreen> {
               onChanged: _onNameChanged,
             ),
             const SizedBox(height: 32),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: _busy ? null : _submit,
-                child: _busy
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Text('Додати'),
-              ),
+            SubmitButton(
+              label: 'Додати',
+              saving: _busy,
+              onPressed: _busy ? null : _submit,
             ),
           ],
         ),

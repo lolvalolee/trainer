@@ -17,6 +17,7 @@ import '../../../exercises_module/cubits/exercises/exercises_cubit.dart';
 import '../../cubits/regular_events/regular_events_cubit.dart';
 import '../../cubits/training/training_cubit.dart';
 import '../../training_routes_config.dart';
+import '../../../../widgets/app_core/submit_button.dart';
 
 /// Екран створення тренування.
 ///
@@ -200,18 +201,10 @@ class _TrainingCreateScreenState extends State<TrainingCreateScreen> {
               ),
               const SizedBox(height: 12),
               // Кнопка збереження — спільна, внизу, поза табами.
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: _saving ? null : _save,
-                  child: _saving
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : Text('common.save'.tr()),
-                ),
+              SubmitButton(
+                label: 'common.save'.tr(),
+                saving: _saving,
+                onPressed: _saving ? null : _save,
               ),
               const SizedBox(height: 12),
             ],

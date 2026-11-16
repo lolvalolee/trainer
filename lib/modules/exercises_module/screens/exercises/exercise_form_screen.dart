@@ -13,6 +13,7 @@ import '../../../../widgets/app_core/encrypted_text_field.dart';
 import '../../../../widgets/app_core/extra_field_row.dart';
 import '../../../custom_form_module/cubits/custom_forms/custom_forms_cubit.dart';
 import '../../cubits/exercises/exercises_cubit.dart';
+import '../../../../widgets/app_core/submit_button.dart';
 
 /// Форма вправи — окремий екран, спільний для створення й редагування.
 ///
@@ -196,18 +197,10 @@ class _ExerciseFormScreenState extends State<ExerciseFormScreen> {
               ),
               const SizedBox(height: 12),
               // Кнопка збереження — спільна, внизу, поза табами.
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: _saving ? null : _save,
-                  child: _saving
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : Text('common.save'.tr()),
-                ),
+              SubmitButton(
+                label: 'common.save'.tr(),
+                saving: _saving,
+                onPressed: _saving ? null : _save,
               ),
               const SizedBox(height: 12),
             ],

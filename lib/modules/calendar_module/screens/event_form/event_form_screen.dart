@@ -18,6 +18,7 @@ import '../../../../widgets/app_core/encrypted_text_field.dart';
 import '../../../../widgets/app_core/extra_field_row.dart';
 import '../../../core/auth_cubit.dart';
 import '../../cubits/event_form/event_form_cubit.dart';
+import '../../../../widgets/app_core/submit_button.dart';
 
 /// Форма события — створення й редагування в одному екрані.
 ///
@@ -299,18 +300,10 @@ class _EventFormScreenState extends State<EventFormScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton(
-              onPressed: _saving ? null : _save,
-              child: _saving
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : Text('common.save'.tr()),
-            ),
+          SubmitButton(
+            label: 'common.save'.tr(),
+            saving: _saving,
+            onPressed: _saving ? null : _save,
           ),
           const SizedBox(height: 12),
         ],

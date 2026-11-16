@@ -9,6 +9,7 @@ import '../../../../widgets/app_core/app_page.dart';
 import '../../../../widgets/app_core/encrypted_text_field.dart';
 import '../../../encryption_keys_module/cubits/encryption_keys_cubit.dart';
 import '../../cubits/reward_cubit.dart';
+import '../../../../widgets/app_core/submit_button.dart';
 
 /// Форма нагороди — окремий екран, спільний для створення й редагування.
 ///
@@ -101,18 +102,10 @@ class _RewardFormScreenState extends State<RewardFormScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: _saving ? null : _save,
-                child: _saving
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : Text('common.save'.tr()),
-              ),
+            SubmitButton(
+              label: 'common.save'.tr(),
+              saving: _saving,
+              onPressed: _saving ? null : _save,
             ),
             const SizedBox(height: 12),
           ],

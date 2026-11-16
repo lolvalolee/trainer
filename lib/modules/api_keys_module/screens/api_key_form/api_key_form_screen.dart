@@ -4,6 +4,7 @@ import 'package:flutter_modular/flutter_modular.dart';
 import '../../../../widgets/app_core/app_notice.dart';
 import '../../../../widgets/app_core/app_page.dart';
 import '../../cubits/api_keys_cubit.dart';
+import '../../../../widgets/app_core/submit_button.dart';
 
 /// Екран створення API-ключа.
 ///
@@ -74,18 +75,10 @@ class _ApiKeyFormScreenState extends State<ApiKeyFormScreen> {
               ),
             ),
             const SizedBox(height: 32),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: _busy ? null : _submit,
-                child: _busy
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Text('Додати'),
-              ),
+            SubmitButton(
+              label: 'Додати',
+              saving: _busy,
+              onPressed: _busy ? null : _submit,
             ),
           ],
         ),

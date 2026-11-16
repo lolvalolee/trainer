@@ -8,6 +8,7 @@ import '../../../../widgets/app_core/app_notice.dart';
 import '../../../../widgets/app_core/app_page.dart';
 import '../../../point_type_module/cubits/point_type_cubit.dart';
 import '../../cubits/reward_point_price_cubit.dart';
+import '../../../../widgets/app_core/submit_button.dart';
 
 /// Погашення награди: форма з **одним** полем — сумою.
 ///
@@ -111,18 +112,10 @@ class _RewardClaimScreenState extends State<RewardClaimScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: _saving ? null : _claim,
-                child: _saving
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : Text('common.save'.tr()),
-              ),
+            SubmitButton(
+              label: 'common.save'.tr(),
+              saving: _saving,
+              onPressed: _saving ? null : _claim,
             ),
             const SizedBox(height: 12),
           ],

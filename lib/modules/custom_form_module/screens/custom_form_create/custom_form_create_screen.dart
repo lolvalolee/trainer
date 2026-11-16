@@ -7,6 +7,7 @@ import '../../../../widgets/app_core/app_page.dart';
 import '../../../../widgets/app_core/custom_form_item_row.dart';
 import '../../../../widgets/app_core/encrypted_text_field.dart';
 import '../../cubits/custom_forms/custom_forms_cubit.dart';
+import '../../../../widgets/app_core/submit_button.dart';
 
 /// Екран створення произвольной форми.
 ///
@@ -91,18 +92,10 @@ class _CustomFormCreateScreenState extends State<CustomFormCreateScreen> {
                 onRemove: (index) => setState(() => _items.removeAt(index)),
               ),
               const SizedBox(height: 24),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: _saving ? null : _save,
-                  child: _saving
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : Text('common.save'.tr()),
-                ),
+              SubmitButton(
+                label: 'common.save'.tr(),
+                saving: _saving,
+                onPressed: _saving ? null : _save,
               ),
             ],
           ),

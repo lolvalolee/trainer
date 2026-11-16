@@ -10,6 +10,7 @@ import '../../../../widgets/app_core/app_page.dart';
 import '../../../core/auth_cubit.dart';
 import '../../../private_settings_module/cubits/private_settings_cubit.dart';
 import '../settings/settings_screen.dart';
+import '../../../../widgets/app_core/submit_button.dart';
 
 /// Профіль користувача у трьох табах: «Профіль», «Приватні налаштування»
 /// і «Налаштування».
@@ -218,18 +219,10 @@ class _ProfileTabState extends State<_ProfileTab>
               ),
             ),
             const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: _saving || state.busy ? null : _save,
-                child: _saving || state.busy
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Text('Зберегти'),
-              ),
+            SubmitButton(
+              label: 'Зберегти',
+              saving: _saving || state.busy,
+              onPressed: _saving || state.busy ? null : _save,
             ),
             const SizedBox(height: 12),
           ],
@@ -349,18 +342,10 @@ class _PrivateSettingsTabState extends State<_PrivateSettingsTab>
           ),
         ),
         const SizedBox(height: 12),
-        SizedBox(
-          width: double.infinity,
-          child: FilledButton(
-            onPressed: _busy ? null : _save,
-            child: _busy
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Text('Зберегти'),
-          ),
+        SubmitButton(
+          label: 'Зберегти',
+          saving: _busy,
+          onPressed: _busy ? null : _save,
         ),
         const SizedBox(height: 12),
       ],
