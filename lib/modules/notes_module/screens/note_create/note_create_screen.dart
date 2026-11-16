@@ -2,25 +2,19 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
-import '../../../../data/repositories/key_vault_repository.dart';
-import '../../../../domain/models/encryption_key.dart';
 import '../../../../domain/models/related_object.dart';
 import '../../../../domain/models/tag.dart';
 import '../../../../resources/constants.dart';
-import '../../../../utils/cryptojs_aes.dart';
 import '../../../../widgets/app_core/app_notice.dart';
 import '../../../../widgets/app_core/app_page.dart';
-import '../../../../widgets/app_core/decrypt_key_dialog.dart';
-import '../../../../widgets/app_core/keys_multi_select.dart';
+import '../../../../widgets/app_core/encrypted_text_field.dart';
 import '../../../../widgets/app_core/tags_multi_select.dart';
-import '../../../encryption_keys_module/cubits/encryption_keys_cubit.dart';
 import '../../cubits/notes/notes_cubit.dart';
 
 /// Форма створення записки: текст (з шифруванням) і теги.
 ///
-/// Зберігає сама: по «Зберегти» шифрує текст вибраними ключами, кличе кубіт,
-/// при успіху закривається. Шифрування — така сама механіка, як у формах
-/// вправи й тренування (вибір ключів + пароль).
+/// Шифрування — вся логіка в [EncryptedTextField] (вибір ключів, disabled без
+/// пароля, зашифроване значення). Форма лише збирає результат і шле в кубіт.
 ///
 /// [related] — необовʼязковий обʼєкт, до якого привʼязуємо коментар (напр.
 /// тренування, коли форму відкрили зі списку). Якщо заданий — показуємо «на що
@@ -36,13 +30,9 @@ class NoteCreateScreen extends StatefulWidget {
 
 class _NoteCreateScreenState extends State<NoteCreateScreen> {
   final NotesCubit _cubit = Modular.get<NotesCubit>();
-  final KeyVaultRepository _keyVault = Modular.get<KeyVaultRepository>();
-  final EncryptionKeysCubit _keysCubit = Modular.get<EncryptionKeysCubit>();
 
-  final TextEditingController _text = TextEditingController();
-
-  /// Вибрані ключі — списком, бо важливий порядок шифрування.
-  final List<int> _selectedKeys = [];
+  /// Что поле отправит в `value`: не трогали / очистили / поменяли.
+  EncryptedFieldValue _value = const EncryptedValueUnchanged();
 
   /// Вибрані теги — назвами (сервер сам створює відсутні).
   final List<String> _tags = [];
@@ -55,7 +45,6 @@ class _NoteCreateScreenState extends State<NoteCreateScreen> {
   @override
   void initState() {
     super.initState();
-    _keysCubit.load();
     _loadTags();
   }
 
@@ -65,67 +54,15 @@ class _NoteCreateScreenState extends State<NoteCreateScreen> {
     setState(() => _suggestions = [for (final Tag tag in tags) tag.name]);
   }
 
-  @override
-  void dispose() {
-    _text.dispose();
-    super.dispose();
-  }
-
-  /// Обробляє вибір ключа: нерасшифрований спершу проводить через вікно.
-  Future<void> _toggleKey(EncryptionKey key) async {
-    if (_selectedKeys.contains(key.id)) {
-      setState(() => _selectedKeys.remove(key.id));
-      return;
-    }
-    if (_keyVault.passwordFor(key.name) == null) {
-      final ok = await _decrypt(key);
-      if (!ok || !mounted) return;
-    }
-    setState(() => _selectedKeys.add(key.id));
-  }
-
-  Future<bool> _decrypt(EncryptionKey key) async {
-    final password = await showDialog<String>(
-      context: context,
-      builder: (context) => DecryptKeyDialog(
-        cipherText: key.checkPhrase ?? '',
-        initialKey: _keyVault.passwordFor(key.name),
-      ),
-    );
-    if (password == null) return false;
-    await _keyVault.save(key.name, password);
-    return true;
-  }
-
-  /// Шифрує текст паролями вибраних ключів — по черзі, у порядку вибору.
-  String _encrypt(String value, List<String> keys) {
-    var result = value;
-    for (final name in keys) {
-      final password = _keyVault.passwordFor(name);
-      if (password == null || password.isEmpty) continue;
-      result = CryptoJsAes.encrypt(result, password);
-    }
-    return result;
-  }
-
   Future<void> _save() async {
-    final text = _text.text.trim();
-    if (text.isEmpty || _saving) return;
-
-    // Назви вибраних ключів у порядку вибору — саме їх чекає сервер.
-    final state = _keysCubit.state;
-    final byId = state is EncryptionKeysReady
-        ? {for (final key in state.keys) key.id: key.name}
-        : const <int, String>{};
-    final keys = [
-      for (final id in _selectedKeys)
-        if (byId[id] case final keyName?) keyName,
-    ];
+    // Здесь только создание: «не трогали» = пусто, отправлять нечего.
+    final value = _value;
+    if (value is! EncryptedValueChanged || _saving) return;
 
     setState(() => _saving = true);
     final ok = await _cubit.add(
-      value: _encrypt(text, keys),
-      keys: keys,
+      value: value.value.value,
+      keys: value.value.keys ?? const [],
       tags: _tags,
       related: widget.related,
     );
@@ -156,17 +93,17 @@ class _NoteCreateScreenState extends State<NoteCreateScreen> {
                       _RelatedBanner(title: related.title),
                       const SizedBox(height: 16),
                     ],
-                    TextField(
-                      controller: _text,
+                    // Шифроване поле — вся логика в `EncryptedTextField`
+                    // (disabled без пароля, заглушка не пишется).
+                    EncryptedTextField(
+                      label: 'notes.text'.tr(),
                       autofocus: true,
+                      enabled: !_saving,
                       maxLines: null,
                       minLines: 3,
-                      textCapitalization: TextCapitalization.sentences,
-                      decoration: InputDecoration(
-                        labelText: 'notes.text'.tr(),
-                        border: const OutlineInputBorder(),
-                        alignLabelWithHint: true,
-                      ),
+                      border: const OutlineInputBorder(),
+                      alignLabelWithHint: true,
+                      onChanged: (v) => setState(() => _value = v),
                     ),
                     const SizedBox(height: 16),
                     TagsMultiSelect(
@@ -177,11 +114,6 @@ class _NoteCreateScreenState extends State<NoteCreateScreen> {
                       onRemove: (name) => setState(() => _tags.remove(name)),
                     ),
                     const SizedBox(height: 16),
-                    KeysMultiSelect(
-                      cubit: _keysCubit,
-                      selected: _selectedKeys,
-                      onToggle: _toggleKey,
-                    ),
                   ],
                 ),
               ),

@@ -35,10 +35,15 @@ class UserExerciseRepository {
     );
   }
 
+  /// `PUT` — полная замена. Имя уходит всегда: новое ([value]),
+  /// обнулённое ([clearName]) или прежнее ([keepName] — `{value, keys}` как
+  /// есть с сервера).
   Future<void> updateExercise({
     required int id,
-    required String value,
-    required List<String> keys,
+    String? value,
+    List<String>? keys,
+    bool clearName = false,
+    Map<String, dynamic>? keepName,
     required Map<String, dynamic> extraData,
   }) {
     final token = _requireToken();
@@ -47,6 +52,8 @@ class UserExerciseRepository {
       id: id,
       value: value,
       keys: keys,
+      clearName: clearName,
+      keepName: keepName,
       extraData: extraData,
     );
   }

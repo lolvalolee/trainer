@@ -44,6 +44,24 @@ class EncryptedValueChanged extends EncryptedFieldValue {
   List<Object?> get props => [value];
 }
 
+/// Значение, которое форма подставляет в [EncryptedTextField] программно.
+///
+/// Нужно там, где текст берётся не от пользователя, а из другого объекта
+/// (форма тренировки копирует название регулярной події). Сравнивается по
+/// значению: повтором того же объекта поле не перезаписывается.
+class EncryptedFieldPrefill extends Equatable {
+  const EncryptedFieldPrefill({required this.text, this.keys = const []});
+
+  /// Текст, уже расшифрованный формой.
+  final String text;
+
+  /// Названия ключей — какие ключи отметить (в порядке выбора).
+  final List<String> keys;
+
+  @override
+  List<Object?> get props => [text, ...keys];
+}
+
 /// Шифрованное поле ввода: `TextField` + вибір ключів, всё вместе.
 ///
 /// Одноразово для всех форм — здесь живут **все** правила шифрования из
@@ -67,8 +85,13 @@ class EncryptedTextField extends StatefulWidget {
     this.onChanged,
     this.autofocus = false,
     this.enabled = true,
+    this.prefill,
     this.textCapitalization = TextCapitalization.sentences,
     this.textInputAction,
+    this.maxLines = 1,
+    this.minLines,
+    this.border,
+    this.alignLabelWithHint = false,
   });
 
   /// Підпис поля.
@@ -86,8 +109,26 @@ class EncryptedTextField extends StatefulWidget {
   /// Внешний запрет на ввод (напр. форма в режиме `saving`).
   final bool enabled;
 
+  /// Подставить значение извне (напр. «взяти назву з регулярної події»).
+  ///
+  /// Меняется только при смене объекта: `text` + `keys` (названия ключей —
+  /// их ids находим по загруженному списку). Текст подставляется только если
+  /// все ключи расшифрованы — как и при первом заполнении.
+  final EncryptedFieldPrefill? prefill;
+
   final TextCapitalization textCapitalization;
   final TextInputAction? textInputAction;
+
+  /// Розмір поля: `1` — рядок (типово), `null` — багаторядкове (текст
+  /// заметки). Пробрасывается в `TextField` как есть.
+  final int? maxLines;
+  final int? minLines;
+
+  /// Рамка поля, якщо форма малює її сама (`OutlineInputBorder`).
+  final InputBorder? border;
+
+  /// Підняти підпис над багаторядковим полем.
+  final bool alignLabelWithHint;
 
   @override
   State<EncryptedTextField> createState() => _EncryptedTextFieldState();
@@ -157,6 +198,44 @@ class _EncryptedTextFieldState extends State<EncryptedTextField> {
   }
 
   StreamSubscription<EncryptionKeysState>? _keysSub;
+
+  @override
+  void didUpdateWidget(EncryptedTextField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final prefill = widget.prefill;
+    if (prefill == null || prefill == oldWidget.prefill) return;
+    _applyPrefill(prefill);
+  }
+
+  /// Подставляет [EncryptedFieldPrefill]: выбирает ключи по названиям и
+  /// кладёт текст. Текст — только когда все ключи доступны, иначе в поле
+  /// попала бы заглушка `«not decrypted»`.
+  Future<void> _applyPrefill(EncryptedFieldPrefill prefill) async {
+    for (final name in prefill.keys) {
+      if (_hasPassword(name)) continue;
+      // Пароля нет — окно спроса показываем только по явной просьбе формы;
+      // здесь молча оставляем поле как есть, ключи не выбираем.
+      return;
+    }
+
+    final state = _keysCubit.state;
+    final byName = state is EncryptionKeysReady
+        ? {for (final key in state.keys) key.name: key.id}
+        : const <String, int>{};
+
+    if (!mounted) return;
+    setState(() {
+      _selectedKeys
+        ..clear()
+        ..addAll([
+          for (final name in prefill.keys)
+            if (byName[name] case final id?) id,
+        ]);
+      _initialText = prefill.text;
+      _text.text = prefill.text;
+    });
+    _emit();
+  }
 
   /// Восстанавливает выбор ключей и текст названия из [widget.initialValue].
   ///
@@ -304,12 +383,16 @@ class _EncryptedTextFieldState extends State<EncryptedTextField> {
           controller: _text,
           enabled: canEdit,
           autofocus: widget.autofocus,
+          maxLines: widget.maxLines,
+          minLines: widget.minLines,
           textCapitalization: widget.textCapitalization,
           textInputAction: widget.textInputAction,
           onChanged: (_) => _emit(),
           decoration: InputDecoration(
             labelText: widget.label,
             hintText: _isEdit && !_canEdit ? 'Зашифровано' : null,
+            border: widget.border,
+            alignLabelWithHint: widget.alignLabelWithHint,
           ),
         ),
         const SizedBox(height: 16),

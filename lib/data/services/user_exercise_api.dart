@@ -75,18 +75,33 @@ class UserExerciseApi extends BaseApi {
   /// Оновлює вправу (`PUT /api/user-exercise/{id}/`).
   ///
   /// Той самий формат `name`, що й при створенні. `extra_data` шлемо порожнім.
+  /// `PUT` — полная замена, поэтому `name` уходит всегда:
+  /// - [clearName] — `"name": null`;
+  /// - [value] задано — новый `{value, keys}`;
+  /// - ни то, ни другое — текущее имя **без изменений** (передаёт [keepName]).
+  ///
+  /// Отправлять «не трогали» как «не слать поле» здесь нельзя: `PUT` без
+  /// `name` обнулит его. `keepName` — `{value, keys}` как есть с сервера,
+  /// собрать его заново на клиенте невозможно (шифрование потеряет ключи).
   Future<void> updateExercise({
     required String accessToken,
     required int id,
-    required String value,
-    required List<String> keys,
+    String? value,
+    List<String>? keys,
+    bool clearName = false,
+    Map<String, dynamic>? keepName,
     required Map<String, dynamic> extraData,
   }) async {
     try {
       await dio.put<Map<String, dynamic>>(
         '${url(_path)}$id/',
         data: {
-          'name': {'value': value, 'keys': keys},
+          if (clearName)
+            'name': null
+          else if (value != null)
+            'name': {'value': value, 'keys': keys ?? const <String>[]}
+          else
+            'name': keepName,
           'extra_data': extraData,
         },
         options: Options(

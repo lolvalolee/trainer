@@ -5,16 +5,13 @@ import 'package:flutter_modular/flutter_modular.dart';
 
 import '../../../../data/repositories/key_vault_repository.dart';
 import '../../../../domain/models/custom_form.dart';
-import '../../../../domain/models/encryption_key.dart';
 import '../../../../domain/models/extra_field.dart';
+import '../../../../domain/models/localized_value.dart';
 import '../../../../domain/models/user_exercise.dart';
-import '../../../../utils/cryptojs_aes.dart';
 import '../../../../widgets/app_core/app_page.dart';
-import '../../../../widgets/app_core/decrypt_key_dialog.dart';
+import '../../../../widgets/app_core/encrypted_text_field.dart';
 import '../../../../widgets/app_core/extra_field_row.dart';
-import '../../../../widgets/app_core/keys_multi_select.dart';
 import '../../../custom_form_module/cubits/custom_forms/custom_forms_cubit.dart';
-import '../../../encryption_keys_module/cubits/encryption_keys_cubit.dart';
 import '../../cubits/exercises/exercises_cubit.dart';
 
 /// Форма вправи — окремий екран, спільний для створення й редагування.
@@ -34,13 +31,13 @@ class ExerciseFormScreen extends StatefulWidget {
 class _ExerciseFormScreenState extends State<ExerciseFormScreen> {
   final ExercisesCubit _cubit = Modular.get<ExercisesCubit>();
   final KeyVaultRepository _keyVault = Modular.get<KeyVaultRepository>();
-  final EncryptionKeysCubit _keysCubit = Modular.get<EncryptionKeysCubit>();
   final CustomFormsCubit _formsCubit = Modular.get<CustomFormsCubit>();
 
-  late final TextEditingController _name;
+  /// Что поле отправит в `name`: не трогали / очистили / поменяли.
+  EncryptedFieldValue _name = const EncryptedValueUnchanged();
 
-  /// Вибрані ключі — **списком**, бо важливий порядок вибору.
-  final List<int> _selectedKeys = [];
+  /// Начальное значение для [EncryptedTextField] (режим редактирования).
+  LocalizedValue? _initialName;
 
   /// Довільні поля `extra_data` з унікальним id для стабільних ключів.
   final List<_ExtraEntry> _extraFields = [];
@@ -57,7 +54,7 @@ class _ExerciseFormScreenState extends State<ExerciseFormScreen> {
   void initState() {
     super.initState();
     final exercise = _findExercise();
-    _name = TextEditingController(text: exercise?.name.value ?? '');
+    _initialName = exercise?.name;
     // Заповнюємо extra_data, якщо редагуємо наявну вправу.
     final extra = exercise?.extraData;
     if (extra != null) {
@@ -74,16 +71,9 @@ class _ExerciseFormScreenState extends State<ExerciseFormScreen> {
         );
       }
     }
-    _keysCubit.load();
     // Форми потрібні для вибору у табі extra_data. Вантажимо самі, якщо
     // даних ще немає — не сподіваємось на попередні екрани.
     if (_formsCubit.state is! CustomFormsReady) _formsCubit.load();
-  }
-
-  @override
-  void dispose() {
-    _name.dispose();
-    super.dispose();
   }
 
   /// Дістає вправу зі стану кубіта за id (список уже завантажено).
@@ -132,57 +122,8 @@ class _ExerciseFormScreenState extends State<ExerciseFormScreen> {
     });
   }
 
-  /// Обробляє вибір ключа: нерасшифрований спершу проводить через вікно.
-  Future<void> _toggleKey(EncryptionKey key) async {
-    if (_selectedKeys.contains(key.id)) {
-      setState(() => _selectedKeys.remove(key.id));
-      return;
-    }
-
-    if (_keyVault.passwordFor(key.name) == null) {
-      final ok = await _decrypt(key);
-      if (!ok || !mounted) return;
-    }
-    setState(() => _selectedKeys.add(key.id));
-  }
-
-  Future<bool> _decrypt(EncryptionKey key) async {
-    final password = await showDialog<String>(
-      context: context,
-      builder: (context) => DecryptKeyDialog(
-        cipherText: key.checkPhrase ?? '',
-        initialKey: _keyVault.passwordFor(key.name),
-      ),
-    );
-    if (password == null) return false;
-    await _keyVault.save(key.name, password);
-    return true;
-  }
-
-  /// Шифрує назву паролями вибраних ключів — по черзі, у порядку вибору.
-  String _encrypt(String value, List<String> keys) {
-    var result = value;
-    for (final name in keys) {
-      final password = _keyVault.passwordFor(name);
-      if (password == null || password.isEmpty) continue;
-      result = CryptoJsAes.encrypt(result, password);
-    }
-    return result;
-  }
-
   Future<void> _save() async {
-    final name = _name.text.trim();
-    if (name.isEmpty || _saving) return;
-
-    // Назви вибраних ключів у порядку вибору — саме їх чекає сервер.
-    final state = _keysCubit.state;
-    final byId = state is EncryptionKeysReady
-        ? {for (final key in state.keys) key.id: key.name}
-        : const <int, String>{};
-    final keys = [
-      for (final id in _selectedKeys)
-        if (byId[id] case final keyName?) keyName,
-    ];
+    if (_saving) return;
 
     // Лише заповнені поля — порожні рядки у словник не додаємо.
     final extraData = <String, dynamic>{
@@ -191,16 +132,34 @@ class _ExerciseFormScreenState extends State<ExerciseFormScreen> {
           entry.field.name.trim(): entry.field.jsonValue,
     };
 
+    final name = _name;
+
+    // Создание: пустое имя — сохранять нечего.
+    if (!_isEdit && name is! EncryptedValueChanged) return;
+
+    // Правка, но имя не меняли — отправляем прежнее как есть (`PUT` — полная
+    // замена, без `name` сервер его обнулит).
+    if (_isEdit && name is EncryptedValueUnchanged && _initialName == null) {
+      return;
+    }
+
     setState(() => _saving = true);
-    final value = _encrypt(name, keys);
     final ok = _isEdit
         ? await _cubit.update(
             id: widget.exerciseId!,
-            value: value,
-            keys: keys,
+            value: name is EncryptedValueChanged ? name.value.value : null,
+            keys: name is EncryptedValueChanged ? name.value.keys : null,
+            clearName: name is EncryptedValueCleared,
+            keepName: name is EncryptedValueUnchanged
+                ? _initialName?.toJson()
+                : null,
             extraData: extraData,
           )
-        : await _cubit.add(value: value, keys: keys, extraData: extraData);
+        : await _cubit.add(
+            value: (name as EncryptedValueChanged).value.value,
+            keys: name.value.keys ?? const [],
+            extraData: extraData,
+          );
     if (!mounted) return;
 
     setState(() => _saving = false);
@@ -262,17 +221,15 @@ class _ExerciseFormScreenState extends State<ExerciseFormScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            TextField(
-              controller: _name,
+            // Шифроване поле + вибір ключів — разом, як один блок.
+            // Правка без пароля ключа → поле недоступне, текст не затирається.
+            EncryptedTextField(
+              label: 'exercises.name'.tr(),
+              initialValue: _initialName,
               autofocus: !_isEdit,
+              enabled: !_saving,
               textInputAction: TextInputAction.done,
-              decoration: InputDecoration(labelText: 'exercises.name'.tr()),
-            ),
-            const SizedBox(height: 16),
-            KeysMultiSelect(
-              cubit: _keysCubit,
-              selected: _selectedKeys,
-              onToggle: _toggleKey,
+              onChanged: (v) => setState(() => _name = v),
             ),
           ],
         ),

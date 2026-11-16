@@ -64,10 +64,15 @@ class ExercisesCubit extends Cubit<ExercisesState> {
   }
 
   /// Перейменовує вправу і перечитує список.
+  ///
+  /// `PUT` — повна заміна, тож імʼя надсилаємо завжди: нове ([value]),
+  /// обнулене ([clearName]) або колишнє ([keepName]).
   Future<bool> update({
     required int id,
-    required String value,
-    required List<String> keys,
+    String? value,
+    List<String>? keys,
+    bool clearName = false,
+    Map<String, dynamic>? keepName,
     required Map<String, dynamic> extraData,
   }) {
     return _mutate(
@@ -75,6 +80,8 @@ class ExercisesCubit extends Cubit<ExercisesState> {
         id: id,
         value: value,
         keys: keys,
+        clearName: clearName,
+        keepName: keepName,
         extraData: extraData,
       ),
     );

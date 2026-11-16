@@ -2,21 +2,17 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
-import '../../../../data/repositories/key_vault_repository.dart';
 import '../../../../domain/models/custom_form.dart';
-import '../../../../domain/models/encryption_key.dart';
-import '../../../../utils/cryptojs_aes.dart';
 import '../../../../widgets/app_core/app_page.dart';
 import '../../../../widgets/app_core/custom_form_item_row.dart';
-import '../../../../widgets/app_core/decrypt_key_dialog.dart';
-import '../../../../widgets/app_core/keys_multi_select.dart';
-import '../../../encryption_keys_module/cubits/encryption_keys_cubit.dart';
+import '../../../../widgets/app_core/encrypted_text_field.dart';
 import '../../cubits/custom_forms/custom_forms_cubit.dart';
 
 /// Екран створення произвольной форми.
 ///
-/// Повторює логіку форми вправи: назва (з вибором ключів і шифруванням) та
-/// список визначень полів. Зберігає сама, при успіху закривається.
+/// Шифрування назви — вся логіка в [EncryptedTextField] (вибір ключів,
+/// disabled без пароля, зашифроване значення). Форма лише збирає визначення
+/// полів і шле в кубіт.
 class CustomFormCreateScreen extends StatefulWidget {
   const CustomFormCreateScreen({super.key});
 
@@ -26,13 +22,9 @@ class CustomFormCreateScreen extends StatefulWidget {
 
 class _CustomFormCreateScreenState extends State<CustomFormCreateScreen> {
   final CustomFormsCubit _cubit = Modular.get<CustomFormsCubit>();
-  final KeyVaultRepository _keyVault = Modular.get<KeyVaultRepository>();
-  final EncryptionKeysCubit _keysCubit = Modular.get<EncryptionKeysCubit>();
 
-  final TextEditingController _name = TextEditingController();
-
-  /// Вибрані ключі — **списком**, бо важливий порядок вибору.
-  final List<int> _selectedKeys = [];
+  /// Что поле отправит в `name`: не трогали / очистили / поменяли.
+  EncryptedFieldValue _name = const EncryptedValueUnchanged();
 
   /// Поля форми з унікальним id для стабільних ключів у списку.
   final List<_ItemEntry> _items = [];
@@ -40,68 +32,10 @@ class _CustomFormCreateScreenState extends State<CustomFormCreateScreen> {
 
   bool _saving = false;
 
-  @override
-  void initState() {
-    super.initState();
-    _keysCubit.load();
-  }
-
-  @override
-  void dispose() {
-    _name.dispose();
-    super.dispose();
-  }
-
-  /// Обробляє вибір ключа: нерасшифрований спершу проводить через вікно.
-  Future<void> _toggleKey(EncryptionKey key) async {
-    if (_selectedKeys.contains(key.id)) {
-      setState(() => _selectedKeys.remove(key.id));
-      return;
-    }
-
-    if (_keyVault.passwordFor(key.name) == null) {
-      final ok = await _decrypt(key);
-      if (!ok || !mounted) return;
-    }
-    setState(() => _selectedKeys.add(key.id));
-  }
-
-  Future<bool> _decrypt(EncryptionKey key) async {
-    final password = await showDialog<String>(
-      context: context,
-      builder: (context) => DecryptKeyDialog(
-        cipherText: key.checkPhrase ?? '',
-        initialKey: _keyVault.passwordFor(key.name),
-      ),
-    );
-    if (password == null) return false;
-    await _keyVault.save(key.name, password);
-    return true;
-  }
-
-  /// Шифрує назву паролями вибраних ключів — по черзі, у порядку вибору.
-  String _encrypt(String value, List<String> keys) {
-    var result = value;
-    for (final name in keys) {
-      final password = _keyVault.passwordFor(name);
-      if (password == null || password.isEmpty) continue;
-      result = CryptoJsAes.encrypt(result, password);
-    }
-    return result;
-  }
-
   Future<void> _save() async {
-    final name = _name.text.trim();
-    if (name.isEmpty || _saving) return;
-
-    final state = _keysCubit.state;
-    final byId = state is EncryptionKeysReady
-        ? {for (final key in state.keys) key.id: key.name}
-        : const <int, String>{};
-    final keys = [
-      for (final id in _selectedKeys)
-        if (byId[id] case final keyName?) keyName,
-    ];
+    // Здесь только создание: «не трогали» = пусто, отправлять нечего.
+    final name = _name;
+    if (name is! EncryptedValueChanged || _saving) return;
 
     // Беручи лише заповнені визначення полів.
     final items = [
@@ -111,8 +45,8 @@ class _CustomFormCreateScreenState extends State<CustomFormCreateScreen> {
 
     setState(() => _saving = true);
     final ok = await _cubit.add(
-      value: _encrypt(name, keys),
-      keys: keys,
+      value: name.value.value,
+      keys: name.value.keys ?? const [],
       items: items,
     );
     if (!mounted) return;
@@ -135,24 +69,19 @@ class _CustomFormCreateScreenState extends State<CustomFormCreateScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              TextField(
-                controller: _name,
+              // Шифроване поле + вибір ключів — разом, як один блок.
+              EncryptedTextField(
+                label: 'customForms.name'.tr(),
                 autofocus: true,
+                enabled: !_saving,
                 textInputAction: TextInputAction.done,
-                decoration: InputDecoration(labelText: 'customForms.name'.tr()),
-              ),
-              const SizedBox(height: 16),
-              KeysMultiSelect(
-                cubit: _keysCubit,
-                selected: _selectedKeys,
-                onToggle: _toggleKey,
+                onChanged: (v) => setState(() => _name = v),
               ),
               const SizedBox(height: 16),
               _ItemsEditor(
                 entries: _items,
                 onChanged: (index, item) => setState(
-                  () => _items[index] =
-                      _items[index].copyWith(item: item),
+                  () => _items[index] = _items[index].copyWith(item: item),
                 ),
                 onAdd: () => setState(
                   () => _items.add(

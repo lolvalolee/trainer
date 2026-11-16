@@ -4,19 +4,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
 import '../../../../data/repositories/key_vault_repository.dart';
-import '../../../../domain/models/encryption_key.dart';
 import '../../../../domain/models/regular_event.dart';
 import '../../../../domain/models/user_exercise.dart';
-import '../../../../utils/cryptojs_aes.dart';
 import '../../../../utils/timezone_iso.dart';
 import '../../../../widgets/app_core/app_notice.dart';
 import '../../../../widgets/app_core/assign_to_main_page_tab.dart';
 import '../../../../widgets/app_core/app_page.dart';
 import '../../../../widgets/app_core/datetime_field.dart';
-import '../../../../widgets/app_core/decrypt_key_dialog.dart';
-import '../../../../widgets/app_core/keys_multi_select.dart';
+import '../../../../widgets/app_core/encrypted_text_field.dart';
 import '../../../core/auth_cubit.dart';
-import '../../../encryption_keys_module/cubits/encryption_keys_cubit.dart';
 import '../../../exercises_module/cubits/exercises/exercises_cubit.dart';
 import '../../cubits/regular_events/regular_events_cubit.dart';
 import '../../cubits/training/training_cubit.dart';
@@ -37,14 +33,14 @@ class _TrainingCreateScreenState extends State<TrainingCreateScreen> {
   final ExercisesCubit _exercises = Modular.get<ExercisesCubit>();
   final TrainingCubit _cubit = Modular.get<TrainingCubit>();
   final AuthCubit _auth = Modular.get<AuthCubit>();
-  final EncryptionKeysCubit _keysCubit = Modular.get<EncryptionKeysCubit>();
   final RegularEventsCubit _regularEvents = Modular.get<RegularEventsCubit>();
   final KeyVaultRepository _keyVault = Modular.get<KeyVaultRepository>();
 
-  final TextEditingController _title = TextEditingController();
+  /// Что поле отправит в `title`: не трогали / очистили / поменяли.
+  EncryptedFieldValue _title = const EncryptedValueUnchanged();
 
-  /// Вибрані ключі шифрування заголовка — списком, бо важливий порядок.
-  final List<int> _selectedKeys = [];
+  /// Что подставить в поле заголовка программно (выбор регулярной події).
+  EncryptedFieldPrefill? _titlePrefill;
 
   /// Обраний час початку й завершення події — локальні дати без зони.
   DateTime? _start;
@@ -66,18 +62,13 @@ class _TrainingCreateScreenState extends State<TrainingCreateScreen> {
   @override
   void initState() {
     super.initState();
-    // Вправи, ключі й регулярні події могли ще не завантажитись — підстрахуємось.
+    // Вправи й регулярні події могли ще не завантажитись — підстрахуємось.
     // Кубіти — singleton, тож якщо дані вже є, показуємо їх і тихо перечитуємо
     // (без спінера), а повну загрузку робимо лише на перший раз.
     _ensureLoaded(
       ready: _exercises.state is ExercisesReady,
       load: _exercises.load,
       refresh: _exercises.refresh,
-    );
-    _ensureLoaded(
-      ready: _keysCubit.state is EncryptionKeysReady,
-      load: _keysCubit.load,
-      refresh: _keysCubit.refresh,
     );
     _ensureLoaded(
       ready: _regularEvents.state is RegularEventsReady,
@@ -99,92 +90,23 @@ class _TrainingCreateScreenState extends State<TrainingCreateScreen> {
     }
   }
 
-  @override
-  void dispose() {
-    _title.dispose();
-    super.dispose();
-  }
-
-  /// Обробляє вибір ключа: нерасшифрований спершу проводить через вікно.
-  Future<void> _toggleKey(EncryptionKey key) async {
-    if (_selectedKeys.contains(key.id)) {
-      setState(() => _selectedKeys.remove(key.id));
-      return;
-    }
-    if (_keyVault.passwordFor(key.name) == null) {
-      final ok = await _decrypt(key);
-      if (!ok || !mounted) return;
-    }
-    setState(() => _selectedKeys.add(key.id));
-  }
-
-  Future<bool> _decrypt(EncryptionKey key) async {
-    final password = await showDialog<String>(
-      context: context,
-      builder: (context) => DecryptKeyDialog(
-        cipherText: key.checkPhrase ?? '',
-        initialKey: _keyVault.passwordFor(key.name),
-      ),
-    );
-    if (password == null) return false;
-    await _keyVault.save(key.name, password);
-    return true;
-  }
-
-  /// Шифрує значення паролями вибраних ключів — по черзі, у порядку вибору.
-  String _encrypt(String value, List<String> keys) {
-    var result = value;
-    for (final name in keys) {
-      final password = _keyVault.passwordFor(name);
-      if (password == null || password.isEmpty) continue;
-      result = CryptoJsAes.encrypt(result, password);
-    }
-    return result;
-  }
-
-  /// Назви вибраних ключів у порядку вибору — саме їх чекає сервер.
-  List<String> _selectedKeyNames() {
-    final state = _keysCubit.state;
-    final byId = state is EncryptionKeysReady
-        ? {for (final key in state.keys) key.id: key.name}
-        : const <int, String>{};
-    return [
-      for (final id in _selectedKeys)
-        if (byId[id] case final name?) name,
-    ];
-  }
-
   /// Застосовує обране регулярне событие: копіює його назву в поле заголовка
-  /// й обирає його ключі шифрування (з вимогою пароля).
+  /// й обирає його ключі шифрування.
   ///
   /// Назву копіюємо лише якщо вона **розшифрована** — інакше показувати
-  /// заглушку «not decrypted» у полі безглуздо. Ключі обираємо завжди, щоб
+  /// заглушку «not decrypted» у полі безглуздо. Ключі передаємо завжди, щоб
   /// заголовок шифрувався так само, як було зашифровано джерело.
-  Future<void> _applyRegularEvent(RegularEvent event) async {
-    setState(() => _regularEventId = event.id);
-
-    // 1) Ключі события — за назвами знаходимо id й обираємо через _toggleKey
-    //    (він сам спитає пароль, якщо ключ ще не розшифровано).
-    final nameKeys = event.name.keys ?? const <String>[];
-    if (nameKeys.isNotEmpty) {
-      final state = _keysCubit.state;
-      final byName = state is EncryptionKeysReady
-          ? {for (final key in state.keys) key.name: key}
-          : const <String, EncryptionKey>{};
-      for (final keyName in nameKeys) {
-        final key = byName[keyName];
-        if (key == null || !mounted) continue;
-        if (!_selectedKeys.contains(key.id)) {
-          await _toggleKey(key);
-        }
-      }
-    }
-
-    // 2) Назва — лише розшифрована.
+  void _applyRegularEvent(RegularEvent event) {
     final deciphered = event.name.deciphered(_keyVault.passwordFor);
-    if (deciphered.isNotEmpty && deciphered != 'not decrypted') {
-      setState(() => _title.text = deciphered);
-    }
+    final usable = deciphered.isNotEmpty && deciphered != 'not decrypted';
+
+    setState(() {
+      _regularEventId = event.id;
+      _titlePrefill = EncryptedFieldPrefill(
+        text: usable ? deciphered : '',
+        keys: event.name.keys ?? const <String>[],
+      );
+    });
   }
 
   /// ISO-рядок з офсетом зони профілю; якщо час не обрано — `null`.
@@ -193,12 +115,16 @@ class _TrainingCreateScreenState extends State<TrainingCreateScreen> {
 
   /// Збирає обʼєкт події або `null`, якщо жодного поля не заповнено.
   Map<String, dynamic>? _buildEvent(String? timezone) {
-    final title = _title.text.trim();
-    final keys = _selectedKeyNames();
+    final title = _title;
     final start = _iso(_start, timezone);
     final end = _iso(_end, timezone);
 
-    if (title.isEmpty &&
+    // Пустое (после trim) имя — `null`: сервер сам решает, принять ли это.
+    final titleJson = title is EncryptedValueChanged ? title.value.toJson() : null;
+    final cleared = title is EncryptedValueCleared;
+
+    if (!cleared &&
+        titleJson == null &&
         start == null &&
         end == null &&
         _regularEventId == null) {
@@ -206,7 +132,7 @@ class _TrainingCreateScreenState extends State<TrainingCreateScreen> {
     }
 
     return {
-      'title': {'value': _encrypt(title, keys), 'keys': keys},
+      'title': titleJson,
       'start': start,
       'end': end,
       'regular_event': _regularEventId,
@@ -378,15 +304,12 @@ class _TrainingCreateScreenState extends State<TrainingCreateScreen> {
               },
             ),
             const SizedBox(height: 16),
-            TextField(
-              controller: _title,
-              decoration: InputDecoration(labelText: 'training.title'.tr()),
-            ),
-            const SizedBox(height: 16),
-            KeysMultiSelect(
-              cubit: _keysCubit,
-              selected: _selectedKeys,
-              onToggle: _toggleKey,
+            // Шифроване поле + вибір ключів — разом, як один блок.
+            EncryptedTextField(
+              label: 'training.title'.tr(),
+              enabled: !_saving,
+              prefill: _titlePrefill,
+              onChanged: (v) => setState(() => _title = v),
             ),
             const SizedBox(height: 16),
             DateTimeField(
