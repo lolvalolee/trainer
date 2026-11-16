@@ -115,13 +115,18 @@
       → `takeSaveError()`;
     - `dashboard_screen` — там уже показывается `message` с сервера.
 
-- [ ] **Общие каркасы экранов повторяются.** Модалка с `ListTile`-кнопками
-  (`actions` + «Удалить» красным) и каркас формы «поле + `_busy` +
-  `FilledButton` со спиннером» одинаковы в
-  `conditions_screen.dart`, `scripts_screen.dart`, `api_keys_screen.dart`,
-  `api_key_form_screen.dart` и в новом `user_status_module`.
-  Кандидаты: `widgets/app_core/actions_dialog.dart`,
-  `widgets/app_core/submit_button.dart`.
+- [x] ~~**Общие каркасы экранов повторяются.** Модалка с `ListTile`-кнопками~~
+  — **модалка вынесена**: `widgets/app_core/actions_dialog.dart`.
+  `DialogAction` (подпись, иконка, красное, `value`) + `showActionsDialog`.
+  Расширение без правки окна: необязательный `builder` (свой вид пункта) и
+  необязательный `onTap` (обработать внутри, для пунктов, одинаковых во всех
+  экранах). Нажатие по умолчанию — через `value` и `switch` в экране.
+  Переведены 10 окон: `api_keys`, `conditions`, `scripts`, `user_status`,
+  `point_type`, `reward`, `reward_view`, `regular_events`, `dashboard`,
+  `trainings_list`. Не тронуто: `messages_screen` — там не меню, а ввод
+  времени.
+- [ ] **Каркас формы** «поле + `_busy` + `FilledButton` со спиннером» —
+  кандидат в `widgets/app_core/submit_button.dart`.
 
 - [ ] **`KeysMultiSelect` / `load()`** — см. §3: три вызова, решить про
   загрузку на старте.

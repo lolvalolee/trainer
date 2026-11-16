@@ -7,6 +7,7 @@ import '../../../../data/repositories/point_record_repository.dart';
 import '../../../../data/repositories/reward_point_price_repository.dart';
 import '../../../../domain/models/reward.dart';
 import '../../../../domain/models/reward_point_price.dart';
+import '../../../../widgets/app_core/actions_dialog.dart';
 import '../../../../widgets/app_core/app_message.dart';
 import '../../../../widgets/app_core/app_notice.dart';
 import '../../../../widgets/app_core/app_page.dart';
@@ -82,40 +83,26 @@ class _RewardViewScreenState extends State<RewardViewScreen> {
 
   /// Модальне вікно дій над ціною.
   Future<void> _openPriceActions(RewardPointPrice price) async {
-    final action = await showDialog<_PriceAction>(
-      context: context,
-      builder: (context) {
-        final theme = Theme.of(context);
-        return AlertDialog(
-          contentPadding: const EdgeInsets.symmetric(vertical: 8),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ListTile(
-                leading: const Icon(Icons.shopping_cart_outlined),
-                title: const Text('Получить награду'),
-                onTap: () => Navigator.of(context).pop(_PriceAction.claim),
-              ),
-              ListTile(
-                leading: const Icon(Icons.edit_outlined),
-                title: const Text('Редактировать'),
-                onTap: () => Navigator.of(context).pop(_PriceAction.edit),
-              ),
-              ListTile(
-                leading: Icon(
-                  Icons.delete_outline,
-                  color: theme.colorScheme.error,
-                ),
-                title: Text(
-                  'Удалить',
-                  style: TextStyle(color: theme.colorScheme.error),
-                ),
-                onTap: () => Navigator.of(context).pop(_PriceAction.delete),
-              ),
-            ],
-          ),
-        );
-      },
+    final action = await showActionsDialog<_PriceAction>(
+      context,
+      actions: const [
+        DialogAction(
+          label: 'Получить награду',
+          icon: Icons.shopping_cart_outlined,
+          value: _PriceAction.claim,
+        ),
+        DialogAction(
+          label: 'Редактировать',
+          icon: Icons.edit_outlined,
+          value: _PriceAction.edit,
+        ),
+        DialogAction(
+          label: 'Удалить',
+          icon: Icons.delete_outline,
+          destructive: true,
+          value: _PriceAction.delete,
+        ),
+      ],
     );
     if (action == null || !mounted) return;
 

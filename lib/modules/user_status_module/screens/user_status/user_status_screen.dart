@@ -5,6 +5,7 @@ import 'package:flutter_modular/flutter_modular.dart';
 
 import '../../../../data/repositories/key_vault_repository.dart';
 import '../../../../domain/models/user_status.dart';
+import '../../../../widgets/app_core/actions_dialog.dart';
 import '../../../../widgets/app_core/app_message.dart';
 import '../../../../widgets/app_core/app_notice.dart';
 import '../../../../widgets/app_core/app_page.dart';
@@ -42,42 +43,24 @@ class _UserStatusScreenState extends State<UserStatusScreen> {
 
   /// Модальне вікно дій над статусом: перемикач і видалення.
   Future<void> _openActions(UserStatus status) async {
-    final action = await showDialog<_StatusAction>(
-      context: context,
-      builder: (context) {
-        final theme = Theme.of(context);
-        return AlertDialog(
-          contentPadding: const EdgeInsets.symmetric(vertical: 8),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Напис залежить від поточного стану: `on` → «Выключить».
-              ListTile(
-                leading: Icon(
-                  status.on
-                      ? Icons.toggle_on_outlined
-                      : Icons.toggle_off_outlined,
-                ),
-                title: Text(status.on ? 'Выключить' : 'Включить'),
-                onTap: () =>
-                    Navigator.of(context).pop(_StatusAction.toggle),
-              ),
-              ListTile(
-                leading: Icon(
-                  Icons.delete_outline,
-                  color: theme.colorScheme.error,
-                ),
-                title: Text(
-                  'Удалить',
-                  style: TextStyle(color: theme.colorScheme.error),
-                ),
-                onTap: () =>
-                    Navigator.of(context).pop(_StatusAction.delete),
-              ),
-            ],
-          ),
-        );
-      },
+    // Напис залежить від поточного стану: `on` → «Выключить».
+    final action = await showActionsDialog<_StatusAction>(
+      context,
+      actions: [
+        DialogAction(
+          label: status.on ? 'Выключить' : 'Включить',
+          icon: status.on
+              ? Icons.toggle_on_outlined
+              : Icons.toggle_off_outlined,
+          value: _StatusAction.toggle,
+        ),
+        const DialogAction(
+          label: 'Удалить',
+          icon: Icons.delete_outline,
+          destructive: true,
+          value: _StatusAction.delete,
+        ),
+      ],
     );
     if (action == null || !mounted) return;
 

@@ -4,6 +4,7 @@ import 'package:flutter_modular/flutter_modular.dart';
 
 import '../../../../data/repositories/key_vault_repository.dart';
 import '../../../../domain/models/condition.dart';
+import '../../../../widgets/app_core/actions_dialog.dart';
 import '../../../../widgets/app_core/app_message.dart';
 import '../../../../widgets/app_core/app_notice.dart';
 import '../../../../widgets/app_core/app_page.dart';
@@ -33,28 +34,16 @@ class _ConditionsScreenState extends State<ConditionsScreen> {
 
   /// Модальне вікно дій над умовою. Поки одна дія — «Удалить».
   Future<void> _openActions(Condition condition) async {
-    final delete = await showDialog<bool>(
-      context: context,
-      builder: (context) {
-        final theme = Theme.of(context);
-        return AlertDialog(
-          contentPadding: const EdgeInsets.symmetric(vertical: 8),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ListTile(
-                leading:
-                    Icon(Icons.delete_outline, color: theme.colorScheme.error),
-                title: Text(
-                  'Удалить',
-                  style: TextStyle(color: theme.colorScheme.error),
-                ),
-                onTap: () => Navigator.of(context).pop(true),
-              ),
-            ],
-          ),
-        );
-      },
+    final delete = await showActionsDialog<bool>(
+      context,
+      actions: const [
+        DialogAction(
+          label: 'Удалить',
+          icon: Icons.delete_outline,
+          destructive: true,
+          value: true,
+        ),
+      ],
     );
     if (delete != true || !mounted) return;
 

@@ -7,6 +7,7 @@ import '../../../../domain/models/related_object.dart';
 import '../../../../domain/models/training.dart';
 import '../../../../resources/constants.dart';
 import '../../../../widgets/app_core/app_button.dart';
+import '../../../../widgets/app_core/actions_dialog.dart';
 import '../../../../widgets/app_core/app_page.dart';
 import '../../../notes_module/notes_routes_config.dart';
 import '../../cubits/training/training_cubit.dart';
@@ -110,25 +111,15 @@ class _TrainingCard extends StatelessWidget {
 
   /// Модальне вікно дій над тренуванням (шестерёнка). Поки там лише коментар.
   Future<void> _openActions(BuildContext context) async {
-    final theme = Theme.of(context);
-    final action = await showDialog<_TrainingAction>(
-      context: context,
-      builder: (context) => AlertDialog(
-        contentPadding: const EdgeInsets.symmetric(vertical: 8),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: Icon(
-                Icons.comment_outlined,
-                color: theme.colorScheme.primary,
-              ),
-              title: Text('notes.comment'.tr()),
-              onTap: () => Navigator.of(context).pop(_TrainingAction.comment),
-            ),
-          ],
+    final action = await showActionsDialog<_TrainingAction>(
+      context,
+      actions: [
+        DialogAction(
+          label: 'notes.comment'.tr(),
+          icon: Icons.comment_outlined,
+          value: _TrainingAction.comment,
         ),
-      ),
+      ],
     );
     if (action == null || !context.mounted) return;
 

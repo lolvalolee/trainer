@@ -5,6 +5,7 @@ import 'package:flutter_modular/flutter_modular.dart';
 
 import '../../../../domain/models/script.dart';
 import '../../../../resources/constants.dart';
+import '../../../../widgets/app_core/actions_dialog.dart';
 import '../../../../widgets/app_core/app_message.dart';
 import '../../../../widgets/app_core/app_notice.dart';
 import '../../../../widgets/app_core/app_page.dart';
@@ -31,32 +32,21 @@ class _ScriptsScreenState extends State<ScriptsScreen> {
 
   /// Відкриває модальне вікно дій над скриптом (по центру екрана).
   Future<void> _openActions(Script script) async {
-    final action = await showDialog<_ScriptAction>(
-      context: context,
-      builder: (context) {
-        final theme = Theme.of(context);
-        return AlertDialog(
-          contentPadding: const EdgeInsets.symmetric(vertical: 8),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ListTile(
-                leading: const Icon(Icons.play_arrow),
-                title: const Text('Запустить'),
-                onTap: () => Navigator.of(context).pop(_ScriptAction.execute),
-              ),
-              ListTile(
-                leading: Icon(Icons.delete_outline, color: theme.colorScheme.error),
-                title: Text(
-                  'Удалить',
-                  style: TextStyle(color: theme.colorScheme.error),
-                ),
-                onTap: () => Navigator.of(context).pop(_ScriptAction.delete),
-              ),
-            ],
-          ),
-        );
-      },
+    final action = await showActionsDialog<_ScriptAction>(
+      context,
+      actions: const [
+        DialogAction(
+          label: 'Запустить',
+          icon: Icons.play_arrow,
+          value: _ScriptAction.execute,
+        ),
+        DialogAction(
+          label: 'Удалить',
+          icon: Icons.delete_outline,
+          destructive: true,
+          value: _ScriptAction.delete,
+        ),
+      ],
     );
     if (action == null || !mounted) return;
 

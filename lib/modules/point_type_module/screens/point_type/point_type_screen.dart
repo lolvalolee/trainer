@@ -6,6 +6,7 @@ import 'package:flutter_modular/flutter_modular.dart';
 import '../../../../data/repositories/key_vault_repository.dart';
 import '../../../../data/repositories/main_page_display_repository.dart';
 import '../../../../domain/models/point_type.dart';
+import '../../../../widgets/app_core/actions_dialog.dart';
 import '../../../../widgets/app_core/app_message.dart';
 import '../../../../widgets/app_core/app_notice.dart';
 import '../../../../widgets/app_core/app_page.dart';
@@ -64,43 +65,26 @@ class _PointTypeScreenState extends State<PointTypeScreen> {
 
   /// Модальне вікно дій над типом нагороди.
   Future<void> _openActions(PointType pointType) async {
-    final action = await showDialog<_PointTypeAction>(
-      context: context,
-      builder: (context) {
-        final theme = Theme.of(context);
-        return AlertDialog(
-          contentPadding: const EdgeInsets.symmetric(vertical: 8),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ListTile(
-                leading: const Icon(Icons.edit_outlined),
-                title: const Text('Редактировать'),
-                onTap: () =>
-                    Navigator.of(context).pop(_PointTypeAction.edit),
-              ),
-              ListTile(
-                leading: const Icon(Icons.dashboard_customize_outlined),
-                title: const Text('Добавить на главную'),
-                onTap: () =>
-                    Navigator.of(context).pop(_PointTypeAction.assign),
-              ),
-              ListTile(
-                leading: Icon(
-                  Icons.delete_outline,
-                  color: theme.colorScheme.error,
-                ),
-                title: Text(
-                  'Удалить',
-                  style: TextStyle(color: theme.colorScheme.error),
-                ),
-                onTap: () =>
-                    Navigator.of(context).pop(_PointTypeAction.delete),
-              ),
-            ],
-          ),
-        );
-      },
+    final action = await showActionsDialog<_PointTypeAction>(
+      context,
+      actions: const [
+        DialogAction(
+          label: 'Редактировать',
+          icon: Icons.edit_outlined,
+          value: _PointTypeAction.edit,
+        ),
+        DialogAction(
+          label: 'Добавить на главную',
+          icon: Icons.dashboard_customize_outlined,
+          value: _PointTypeAction.assign,
+        ),
+        DialogAction(
+          label: 'Удалить',
+          icon: Icons.delete_outline,
+          destructive: true,
+          value: _PointTypeAction.delete,
+        ),
+      ],
     );
     if (action == null || !mounted) return;
 

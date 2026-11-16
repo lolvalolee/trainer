@@ -7,6 +7,7 @@ import '../../../../data/repositories/key_vault_repository.dart';
 import '../../../../data/repositories/main_page_display_repository.dart';
 import '../../../../domain/models/regular_event.dart';
 import '../../../../resources/constants.dart';
+import '../../../../widgets/app_core/actions_dialog.dart';
 import '../../../../widgets/app_core/app_message.dart';
 import '../../../../widgets/app_core/app_notice.dart';
 import '../../../../widgets/app_core/app_page.dart';
@@ -90,50 +91,39 @@ class _RegularEventsScreenState extends State<RegularEventsScreen> {
   Future<void> _openActions(RegularEvent event) async {
     // Подія вже запускалась — тоді пропонуємо лише «Закончить», інакше «Начать».
     final isRunning = event.startedAt != null;
-    final action = await showDialog<_EventAction>(
-      context: context,
-      builder: (context) {
-        final theme = Theme.of(context);
-        return AlertDialog(
-          contentPadding: const EdgeInsets.symmetric(vertical: 8),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // «Начать» і «Закончить» — взаємовиключні: показуємо лише одне.
-              if (isRunning)
-                ListTile(
-                  leading: const Icon(Icons.stop),
-                  title: const Text('Закончить'),
-                  onTap: () => Navigator.of(context).pop(_EventAction.end),
-                )
-              else
-                ListTile(
-                  leading: const Icon(Icons.play_arrow),
-                  title: const Text('Начать'),
-                  onTap: () => Navigator.of(context).pop(_EventAction.start),
-                ),
-              ListTile(
-                leading: const Icon(Icons.edit_outlined),
-                title: const Text('Редактировать'),
-                onTap: () => Navigator.of(context).pop(_EventAction.edit),
-              ),
-              ListTile(
-                leading: const Icon(Icons.dashboard_customize_outlined),
-                title: const Text('Добавить на главную'),
-                onTap: () => Navigator.of(context).pop(_EventAction.assign),
-              ),
-              ListTile(
-                leading: Icon(Icons.delete_outline, color: theme.colorScheme.error),
-                title: Text(
-                  'Удалить',
-                  style: TextStyle(color: theme.colorScheme.error),
-                ),
-                onTap: () => Navigator.of(context).pop(_EventAction.delete),
-              ),
-            ],
+    final action = await showActionsDialog<_EventAction>(
+      context,
+      actions: [
+        // «Начать» і «Закончить» — взаємовиключні: показуємо лише одне.
+        if (isRunning)
+          const DialogAction(
+            label: 'Закончить',
+            icon: Icons.stop,
+            value: _EventAction.end,
+          )
+        else
+          const DialogAction(
+            label: 'Начать',
+            icon: Icons.play_arrow,
+            value: _EventAction.start,
           ),
-        );
-      },
+        const DialogAction(
+          label: 'Редактировать',
+          icon: Icons.edit_outlined,
+          value: _EventAction.edit,
+        ),
+        const DialogAction(
+          label: 'Добавить на главную',
+          icon: Icons.dashboard_customize_outlined,
+          value: _EventAction.assign,
+        ),
+        const DialogAction(
+          label: 'Удалить',
+          icon: Icons.delete_outline,
+          destructive: true,
+          value: _EventAction.delete,
+        ),
+      ],
     );
     if (action == null || !mounted) return;
 

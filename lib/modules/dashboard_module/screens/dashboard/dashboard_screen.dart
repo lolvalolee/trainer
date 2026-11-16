@@ -9,6 +9,7 @@ import '../../../../domain/models/main_page_display_item.dart';
 import '../../../../domain/models/point_type.dart';
 import '../../../../domain/models/training.dart';
 import '../../../../resources/constants.dart';
+import '../../../../widgets/app_core/actions_dialog.dart';
 import '../../../../widgets/app_core/app_page.dart';
 import '../../../core/auth_cubit.dart';
 import '../../../encryption_keys_module/cubits/encryption_keys_cubit.dart';
@@ -123,37 +124,26 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   /// Відкриває модальне вікно дій над событием (по центру екрана).
   Future<void> _openEventActions(Event event) async {
-    final action = await showDialog<_EventAction>(
-      context: context,
-      builder: (context) {
-        final theme = Theme.of(context);
-        return AlertDialog(
-          contentPadding: const EdgeInsets.symmetric(vertical: 8),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ListTile(
-                leading: const Icon(Icons.stop_circle_outlined),
-                title: const Text('Завершить сейчас'),
-                onTap: () => Navigator.of(context).pop(_EventAction.endNow),
-              ),
-              ListTile(
-                leading: const Icon(Icons.event_busy_outlined),
-                title: const Text('Завершить'),
-                onTap: () => Navigator.of(context).pop(_EventAction.endAt),
-              ),
-              ListTile(
-                leading: Icon(Icons.delete_outline, color: theme.colorScheme.error),
-                title: Text(
-                  'Удалить',
-                  style: TextStyle(color: theme.colorScheme.error),
-                ),
-                onTap: () => Navigator.of(context).pop(_EventAction.delete),
-              ),
-            ],
-          ),
-        );
-      },
+    final action = await showActionsDialog<_EventAction>(
+      context,
+      actions: const [
+        DialogAction(
+          label: 'Завершить сейчас',
+          icon: Icons.stop_circle_outlined,
+          value: _EventAction.endNow,
+        ),
+        DialogAction(
+          label: 'Завершить',
+          icon: Icons.event_busy_outlined,
+          value: _EventAction.endAt,
+        ),
+        DialogAction(
+          label: 'Удалить',
+          icon: Icons.delete_outline,
+          destructive: true,
+          value: _EventAction.delete,
+        ),
+      ],
     );
     if (action == null || !mounted) return;
 

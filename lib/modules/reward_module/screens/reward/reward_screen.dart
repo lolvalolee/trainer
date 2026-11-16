@@ -5,6 +5,7 @@ import 'package:flutter_modular/flutter_modular.dart';
 
 import '../../../../data/repositories/key_vault_repository.dart';
 import '../../../../domain/models/reward.dart';
+import '../../../../widgets/app_core/actions_dialog.dart';
 import '../../../../widgets/app_core/app_message.dart';
 import '../../../../widgets/app_core/app_notice.dart';
 import '../../../../widgets/app_core/app_page.dart';
@@ -49,35 +50,21 @@ class _RewardScreenState extends State<RewardScreen> {
 
   /// Модальне вікно дій над нагородою.
   Future<void> _openActions(Reward reward) async {
-    final action = await showDialog<_RewardAction>(
-      context: context,
-      builder: (context) {
-        final theme = Theme.of(context);
-        return AlertDialog(
-          contentPadding: const EdgeInsets.symmetric(vertical: 8),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ListTile(
-                leading: const Icon(Icons.edit_outlined),
-                title: const Text('Редактировать'),
-                onTap: () => Navigator.of(context).pop(_RewardAction.edit),
-              ),
-              ListTile(
-                leading: Icon(
-                  Icons.delete_outline,
-                  color: theme.colorScheme.error,
-                ),
-                title: Text(
-                  'Удалить',
-                  style: TextStyle(color: theme.colorScheme.error),
-                ),
-                onTap: () => Navigator.of(context).pop(_RewardAction.delete),
-              ),
-            ],
-          ),
-        );
-      },
+    final action = await showActionsDialog<_RewardAction>(
+      context,
+      actions: const [
+        DialogAction(
+          label: 'Редактировать',
+          icon: Icons.edit_outlined,
+          value: _RewardAction.edit,
+        ),
+        DialogAction(
+          label: 'Удалить',
+          icon: Icons.delete_outline,
+          destructive: true,
+          value: _RewardAction.delete,
+        ),
+      ],
     );
     if (action == null || !mounted) return;
 

@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
 import '../../../../domain/models/api_key.dart';
+import '../../../../widgets/app_core/actions_dialog.dart';
 import '../../../../widgets/app_core/app_message.dart';
 import '../../../../widgets/app_core/app_notice.dart';
 import '../../../../widgets/app_core/app_page.dart';
@@ -32,28 +33,16 @@ class _ApiKeysScreenState extends State<ApiKeysScreen> {
 
   /// Модальне вікно дій над ключем. Поки одна дія — «Удалить».
   Future<void> _openActions(ApiKey apiKey) async {
-    final delete = await showDialog<bool>(
-      context: context,
-      builder: (context) {
-        final theme = Theme.of(context);
-        return AlertDialog(
-          contentPadding: const EdgeInsets.symmetric(vertical: 8),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ListTile(
-                leading:
-                    Icon(Icons.delete_outline, color: theme.colorScheme.error),
-                title: Text(
-                  'Удалить',
-                  style: TextStyle(color: theme.colorScheme.error),
-                ),
-                onTap: () => Navigator.of(context).pop(true),
-              ),
-            ],
-          ),
-        );
-      },
+    final delete = await showActionsDialog<bool>(
+      context,
+      actions: const [
+        DialogAction(
+          label: 'Удалить',
+          icon: Icons.delete_outline,
+          destructive: true,
+          value: true,
+        ),
+      ],
     );
     if (delete != true || !mounted) return;
 
