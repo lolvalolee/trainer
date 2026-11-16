@@ -10,11 +10,19 @@ import 'base_api.dart';
 /// розбіжність — старі клієнти з новим API ламаються мовчки, і без
 /// попередження це виглядає як випадковий баг.
 class VersionApi extends BaseApi {
-  VersionApi({super.dio, super.baseUrl});
+  /// Авторизация этому эндпоинту не нужна, поэтому `dio` идёт **без**
+  /// перехватчика токенов ([BaseApi.withNoAuthGuard]): 401 здесь (прокси,
+  /// старый бекенд, кривой маршрут) не должен ни стирать токены, ни уводить
+  /// на экран «сессия истекла».
+  VersionApi({super.dio, super.baseUrl}) : super.withNoAuthGuard();
 
   static const String _path = '/api/version/';
 
   /// Завантажує версію бекенду. Кидає [VersionApiException] при невдачі.
+  ///
+  /// 401 — тоже неудача, но **локальная** и без последствий: сигнал токенов
+  /// на этом `dio` не висит, токены не стираются, экран не меняется. Наверх
+  /// уходит обычное исключение, которое старт застосунку уже умеет глотать.
   Future<String> fetchVersion() async {
     try {
       final response = await dio.get<dynamic>(url(_path));

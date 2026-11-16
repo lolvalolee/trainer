@@ -26,6 +26,15 @@ abstract class BaseApi {
       : dio = _withAuthGuard(dio ?? Dio(), baseUrl ?? resolvedBaseUrl),
         baseUrl = baseUrl ?? resolvedBaseUrl;
 
+  /// То же, но **без** перехватчика токенов.
+  ///
+  /// Нужно api, чей эндпоинт не требует авторизации: 401 от него — не признак
+  /// просроченного access-токена (см. `VersionApi`). Иначе «я не знаю версию
+  /// сервера» выкидывало бы пользователя с экрана «сессия истекла».
+  BaseApi.withNoAuthGuard({Dio? dio, String? baseUrl})
+      : dio = dio ?? Dio(),
+        baseUrl = baseUrl ?? resolvedBaseUrl;
+
   /// Вешает перехватчик на [dio]: ответ, который [AuthGuard.isExpired]
   /// считает потерей доступа (сейчас — только **401**), значит, что
   /// access-токен не принят. Такой ответ касается всех api сразу, поэтому
@@ -93,4 +102,3 @@ abstract class BaseApi {
   /// Полный URL: `baseUrl` + путь вида `/api/...`.
   String url(String path) => '$baseUrl$path';
 }
-

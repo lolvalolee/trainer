@@ -1,7 +1,7 @@
-
 import 'package:dio/dio.dart';
 import 'package:flutter_starter/data/services/auth_guard.dart';
 import 'package:flutter_starter/data/services/base_api.dart';
+import 'package:flutter_starter/data/services/version_api.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Ответ 401 обязан доходить до [AuthGuard] — на нём держится весь переход
@@ -37,7 +37,11 @@ void main() {
     // Сигнал приходит синхронно в перехватчике, но подписка асинхронна.
     await Future<void>.delayed(Duration.zero);
 
-    expect(signals, isNotEmpty, reason: '401 должен поднимать сигнал AuthGuard');
+    expect(
+      signals,
+      isNotEmpty,
+      reason: '401 должен поднимать сигнал AuthGuard',
+    );
   });
 
   test('403 не считается потерей доступа (сейчас только 401)', () async {
@@ -75,6 +79,26 @@ void main() {
 
     expect(signals, isEmpty);
   });
+
+  test('401 от /api/version/ не трогает сессию', () async {
+    final sub = AuthGuard.expiredChanges.listen(signals.add);
+    addTearDown(sub.cancel);
+
+    final dio = Dio()..httpClientAdapter = _FakeAdapter(401);
+    final api = VersionApi(dio: dio, baseUrl: 'http://test.local');
+
+    await expectLater(
+      api.fetchVersion(),
+      throwsA(isA<VersionApiException>()),
+    );
+    await Future<void>.delayed(Duration.zero);
+
+    expect(
+      signals,
+      isEmpty,
+      reason: 'версия не требует авторизации — 401 от неё не сигнал',
+    );
+  });
 }
 
 /// Конкретный наследник [BaseApi] — сам по себе он абстрактный.
@@ -101,6 +125,7 @@ class _FakeAdapter implements HttpClientAdapter {
           Headers.contentTypeHeader: [Headers.jsonContentType],
         },
       );
+
   @override
   void close({bool force = false}) {}
 }
