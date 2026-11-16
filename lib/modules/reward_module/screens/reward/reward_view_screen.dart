@@ -8,7 +8,6 @@ import '../../../../data/repositories/reward_point_price_repository.dart';
 import '../../../../domain/models/reward.dart';
 import '../../../../domain/models/reward_point_price.dart';
 import '../../../../widgets/app_core/app_message.dart';
-import '../../../../widgets/app_core/auth_problem_message.dart';
 import '../../../../widgets/app_core/app_notice.dart';
 import '../../../../widgets/app_core/app_page.dart';
 import '../../cubits/reward_cubit.dart';
@@ -148,11 +147,12 @@ class _RewardViewScreenState extends State<RewardViewScreen> {
               RewardLoading() => const Center(
                   child: CircularProgressIndicator(),
                 ),
-              RewardFailed(:final message, :final isAuthProblem) =>
-                  AuthProblemMessage(
-                message: message,
-                onRetry: _cubit.load,
-                isAuthProblem: isAuthProblem,
+              RewardFailed(:final message) => AppMessage(
+                icon: Icons.error_outline,
+                title: 'Помилка',
+                subtitle: message,
+                actionLabel: 'Повторити',
+                onAction: _cubit.load,
               ),
               RewardReady() => _body(_cubit.findById(widget.rewardId)),
             },
@@ -247,11 +247,12 @@ class _PricesTab extends StatelessWidget {
             RewardPointPriceLoading() => const Center(
                 child: CircularProgressIndicator(),
               ),
-            RewardPointPriceFailed(:final message, :final isAuthProblem) =>
-                AuthProblemMessage(
-              message: message,
-              onRetry: cubit.load,
-              isAuthProblem: isAuthProblem,
+            RewardPointPriceFailed(:final message) => AppMessage(
+              icon: Icons.error_outline,
+              title: 'Помилка',
+              subtitle: message,
+              actionLabel: 'Повторити',
+              onAction: cubit.load,
             ),
             RewardPointPriceReady(:final prices) => prices.isEmpty
                 ? const AppMessage(

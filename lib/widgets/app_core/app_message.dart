@@ -25,8 +25,7 @@ class AppMessage extends StatelessWidget {
   final String? actionLabel;
   final VoidCallback? onAction;
 
-  /// Друга дія — **під першою**. Нею показуємо, наприклад, «Перейти до
-  /// входу», коли токен прострочений (див. `AuthProblemMessage`).
+  /// Друга дія — **під першою**.
   final String? action2Label;
   final VoidCallback? onAction2;
 
