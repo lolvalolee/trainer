@@ -33,7 +33,7 @@ class UserStatusApi extends BaseApi {
           UserStatus.fromJson(item),
       ];
     } on DioException catch (e) {
-      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити статуси'));
+      throw apiException(e, what: 'Не вдалося завантажити статуси');
     }
   }
 
@@ -61,7 +61,7 @@ class UserStatusApi extends BaseApi {
       }
       return UserStatus.fromJson(data);
     } on DioException catch (e) {
-      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити статуси'));
+      throw apiException(e, what: 'Не вдалося завантажити статуси');
     }
   }
 
@@ -86,7 +86,7 @@ class UserStatusApi extends BaseApi {
       }
       return UserStatus.fromJson(data);
     } on DioException catch (e) {
-      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити статуси'));
+      throw apiException(e, what: 'Не вдалося завантажити статуси');
     }
   }
 
@@ -105,7 +105,7 @@ class UserStatusApi extends BaseApi {
         ),
       );
     } on DioException catch (e) {
-      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити статуси'));
+      throw apiException(e, what: 'Не вдалося завантажити статуси');
     }
   }
 

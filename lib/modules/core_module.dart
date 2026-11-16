@@ -3,9 +3,14 @@ import 'package:flutter_modular/flutter_modular.dart';
 import '../data/repositories/auth_repository.dart';
 import '../data/repositories/content_type_repository.dart';
 import '../data/repositories/key_vault_repository.dart';
+import '../data/repositories/main_page_display_repository.dart';
+import '../resources/app_version.dart';
 import '../data/repositories/settings_repository.dart';
+import '../data/repositories/version_repository.dart';
 import '../data/services/auth_api.dart';
 import '../data/services/content_type_api.dart';
+import '../data/services/main_page_display_api.dart';
+import '../data/services/version_api.dart';
 import 'core/auth_cubit.dart';
 import 'core/settings_cubit.dart';
 import 'core/user_socket_cubit.dart';
@@ -34,6 +39,28 @@ class CoreModule extends Module {
       () => ContentTypeRepository(
         api: i<ContentTypeApi>(),
         auth: i<AuthRepository>(),
+      ),
+    );
+
+    // «Показ на головній»: додати туди обʼєкт може будь-яка фіча (подія,
+    // нагорода, …), тож джерело в ядрі, а не в кожному модулі окремо.
+    i.addSingleton(MainPageDisplayApi.new);
+    i.addSingleton(
+      () => MainPageDisplayRepository(
+        api: i<MainPageDisplayApi>(),
+        auth: i<AuthRepository>(),
+        contentTypes: i<ContentTypeRepository>(),
+      ),
+    );
+
+    // Версія бекенду: порівнюється з версією клієнта на старті, щоб показати
+    // попередження, коли фронт і сервер розійшлися. Версію фронтенду знає
+    // `AppVersion` (дзеркало `version:` з pubspec).
+    i.addSingleton(VersionApi.new);
+    i.addSingleton(
+      () => VersionRepository(
+        api: i<VersionApi>(),
+        appVersion: AppVersion.current,
       ),
     );
 

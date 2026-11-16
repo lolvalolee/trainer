@@ -196,8 +196,26 @@ class _EncryptedTextFieldState extends State<EncryptedTextField> {
   ///
   /// Если текст не менялся — ничего не сообщаем (поле не идёт в запрос).
   void _emit() {
-    if (_initialText == null) return; // поле ещё не готово / disabled
     final text = _text.text;
+
+    // Создание: начального значения нет и быть не может — значит всё, что
+    // ввели, уже новое. Без этой ветки поле при создании молчало бы всегда
+    // (`_initialText == null`), и форма уходила бы в сохранение ни с чем.
+    if (!_isEdit) {
+      if (text.trim().isEmpty) return; // ещё ничего не ввели
+      final keys = _keyNames;
+      widget.onChanged?.call(
+        EncryptedValueChanged(
+          LocalizedValue(value: _encrypt(text, keys), keys: keys),
+        ),
+      );
+      return;
+    }
+
+    // Редактирование, но текст не показать (не расшифровано) — поле
+    // `disabled`, сравнивать нечего.
+    if (_initialText == null) return;
+
     if (text == _initialText) return;
 
     if (text.trim().isEmpty) {

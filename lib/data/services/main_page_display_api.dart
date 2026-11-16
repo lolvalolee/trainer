@@ -35,7 +35,7 @@ class MainPageDisplayApi extends BaseApi {
           .map(MainPageDisplayItem.fromJson)
           .toList();
     } on DioException catch (e) {
-      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити головну'));
+      throw apiException(e, what: 'Не вдалося завантажити головну');
     }
   }
 
@@ -57,7 +57,7 @@ class MainPageDisplayApi extends BaseApi {
         ),
       );
     } on DioException catch (e) {
-      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити головну'));
+      throw apiException(e, what: 'Не вдалося завантажити головну');
     }
   }
 

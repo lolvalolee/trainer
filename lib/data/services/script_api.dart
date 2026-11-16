@@ -29,7 +29,7 @@ class ScriptApi extends BaseApi {
 
       return asMapList(response.data?['results']).map(Script.fromJson).toList();
     } on DioException catch (e) {
-      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити скрипти'));
+      throw apiException(e, what: 'Не вдалося завантажити скрипти');
     }
   }
 
@@ -64,7 +64,7 @@ class ScriptApi extends BaseApi {
 
       return Script.fromJson(response.data ?? const {});
     } on DioException catch (e) {
-      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити скрипти'));
+      throw apiException(e, what: 'Не вдалося завантажити скрипти');
     }
   }
 
@@ -83,7 +83,7 @@ class ScriptApi extends BaseApi {
         ),
       );
     } on DioException catch (e) {
-      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити скрипти'));
+      throw apiException(e, what: 'Не вдалося завантажити скрипти');
     }
   }
 
@@ -100,7 +100,7 @@ class ScriptApi extends BaseApi {
         ),
       );
     } on DioException catch (e) {
-      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити скрипти'));
+      throw apiException(e, what: 'Не вдалося завантажити скрипти');
     }
   }
 

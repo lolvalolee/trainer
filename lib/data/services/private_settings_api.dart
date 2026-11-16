@@ -29,7 +29,7 @@ class PrivateSettingsApi extends BaseApi {
       }
       return PrivateSettings.fromJson(data);
     } on DioException catch (e) {
-      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося виконати запит до приватних налаштувань'));
+      throw apiException(e, what: 'Не вдалося виконати запит до приватних налаштувань');
     }
   }
 
@@ -52,7 +52,7 @@ class PrivateSettingsApi extends BaseApi {
       }
       return PrivateSettings.fromJson(data);
     } on DioException catch (e) {
-      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося виконати запит до приватних налаштувань'));
+      throw apiException(e, what: 'Не вдалося виконати запит до приватних налаштувань');
     }
   }
 

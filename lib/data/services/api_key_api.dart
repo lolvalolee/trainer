@@ -27,7 +27,7 @@ class ApiKeyApi extends BaseApi {
 
       return asMapList(response.data?['results']).map(ApiKey.fromJson).toList();
     } on DioException catch (e) {
-      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити API-ключі'));
+      throw apiException(e, what: 'Не вдалося завантажити API-ключі');
     }
   }
 
@@ -53,7 +53,7 @@ class ApiKeyApi extends BaseApi {
       }
       return ApiKey.fromJson(data);
     } on DioException catch (e) {
-      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити API-ключі'));
+      throw apiException(e, what: 'Не вдалося завантажити API-ключі');
     }
   }
 
@@ -70,7 +70,7 @@ class ApiKeyApi extends BaseApi {
         ),
       );
     } on DioException catch (e) {
-      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити API-ключі'));
+      throw apiException(e, what: 'Не вдалося завантажити API-ключі');
     }
   }
 

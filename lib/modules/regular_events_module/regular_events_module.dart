@@ -3,12 +3,10 @@ import 'package:flutter_modular/flutter_modular.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/content_type_repository.dart';
 import '../../data/repositories/current_event_repository.dart';
-import '../../data/repositories/main_page_display_repository.dart';
 import '../../data/repositories/regular_event_repository.dart';
 import '../../data/services/condition_api.dart';
 import '../../data/services/handler_api.dart';
 import '../../data/services/current_event_api.dart';
-import '../../data/services/main_page_display_api.dart';
 import '../../data/services/regular_event_api.dart';
 import '../../domain/models/regular_event.dart';
 import '../core/user_socket_cubit.dart';
@@ -64,14 +62,6 @@ class RegularEventsModule extends Module {
         repository: i<RegularEventRepository>(),
         events: i<CurrentEventRepository>(),
         contentTypes: i<ContentTypeRepository>(),
-      ),
-    );
-    // Для «додати на головну» (POST /api/dashboard/assign/).
-    i.addLazySingleton(MainPageDisplayApi.new);
-    i.addLazySingleton(
-      () => MainPageDisplayRepository(
-        api: i<MainPageDisplayApi>(),
-        auth: i<AuthRepository>(),
       ),
     );
   }

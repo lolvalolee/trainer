@@ -41,7 +41,7 @@ class AuthApi extends BaseApi {
 
       return AuthSession(access: access, refresh: refresh);
     } on DioException catch (e) {
-      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося увійти. Перевірте пошту та пароль'));
+      throw apiException(e, what: 'Не вдалося увійти. Перевірте пошту та пароль');
     }
   }
 
@@ -64,7 +64,7 @@ class AuthApi extends BaseApi {
 
       return User.fromJson(data);
     } on DioException catch (e) {
-      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося увійти. Перевірте пошту та пароль'));
+      throw apiException(e, what: 'Не вдалося увійти. Перевірте пошту та пароль');
     }
   }
 
@@ -115,7 +115,7 @@ class AuthApi extends BaseApi {
       }
       return User.fromJson(data);
     } on DioException catch (e) {
-      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося увійти. Перевірте пошту та пароль'));
+      throw apiException(e, what: 'Не вдалося увійти. Перевірте пошту та пароль');
     }
   }
 
@@ -127,9 +127,19 @@ class AuthApi extends BaseApi {
 
 /// Помилка рівня авторизації з готовим для показу текстом.
 class AuthApiException implements Exception {
-  const AuthApiException(this.message);
+  const AuthApiException(this.message, {this.statusCode});
 
   final String message;
+
+  /// HTTP-статус ответа сервера. `null` — ответа не было (нет сети, таймаут)
+  /// или исключение создано не из `DioException`.
+  final int? statusCode;
+
+  /// Проблема именно с **доступом**: токен прострочений, чужий або відсутній.
+  ///
+  /// 401 — токен не принят, 403 — принят, но прав нет. Только в этом случае
+  /// экран предлагает войти заново; при 400/500 вход не поможет.
+  bool get isAuthProblem => statusCode == 401 || statusCode == 403;
 
   @override
   String toString() => 'AuthApiException: $message';

@@ -26,10 +26,14 @@ import '../messages_module/messages_module.dart';
 import '../messages_module/messages_routes_config.dart';
 import '../notes_module/notes_module.dart';
 import '../notes_module/notes_routes_config.dart';
+import '../point_type_module/point_type_module.dart';
+import '../point_type_module/point_type_routes_config.dart';
 import '../private_settings_module/private_settings_module.dart';
 import '../private_settings_module/private_settings_routes_config.dart';
 import '../regular_events_module/regular_events_module.dart';
 import '../regular_events_module/regular_events_routes_config.dart';
+import '../reward_module/reward_module.dart';
+import '../reward_module/reward_routes_config.dart';
 import '../login_module/login_routes_config.dart';
 import '../scripts_module/scripts_module.dart';
 import '../scripts_module/scripts_routes_config.dart';
@@ -146,6 +150,16 @@ class AppModule extends Module {
     r.module(
       UserStatusRoutesConfig.moduleRoute,
       module: UserStatusModule(),
+      transition: TransitionType.rightToLeft,
+    );
+    r.module(
+      PointTypeRoutesConfig.moduleRoute,
+      module: PointTypeModule(),
+      transition: TransitionType.rightToLeft,
+    );
+    r.module(
+      RewardRoutesConfig.moduleRoute,
+      module: RewardModule(),
       transition: TransitionType.rightToLeft,
     );
   }

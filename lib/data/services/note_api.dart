@@ -31,7 +31,7 @@ class NoteApi extends BaseApi {
 
       return asMapList(response.data?['results']).map(Note.fromJson).toList();
     } on DioException catch (e) {
-      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити записки'));
+      throw apiException(e, what: 'Не вдалося завантажити записки');
     }
   }
 
@@ -49,7 +49,7 @@ class NoteApi extends BaseApi {
 
       return asMapList(response.data?['results']).map(Tag.fromJson).toList();
     } on DioException catch (e) {
-      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити записки'));
+      throw apiException(e, what: 'Не вдалося завантажити записки');
     }
   }
 
@@ -89,7 +89,7 @@ class NoteApi extends BaseApi {
       }
       return Note.fromJson(data);
     } on DioException catch (e) {
-      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити записки'));
+      throw apiException(e, what: 'Не вдалося завантажити записки');
     }
   }
 

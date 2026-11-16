@@ -29,7 +29,7 @@ class CurrentEventApi extends BaseApi {
 
       return asMapList(response.data?['results']).map(Event.fromJson).toList();
     } on DioException catch (e) {
-      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити поточні событія'));
+      throw apiException(e, what: 'Не вдалося завантажити поточні событія');
     }
   }
 
@@ -52,7 +52,7 @@ class CurrentEventApi extends BaseApi {
 
       return asMapList(response.data?['results']).map(Event.fromJson).toList();
     } on DioException catch (e) {
-      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити поточні событія'));
+      throw apiException(e, what: 'Не вдалося завантажити поточні событія');
     }
   }
 
@@ -82,7 +82,7 @@ class CurrentEventApi extends BaseApi {
 
       return asMapList(response.data?['results']).map(Event.fromJson).toList();
     } on DioException catch (e) {
-      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити поточні событія'));
+      throw apiException(e, what: 'Не вдалося завантажити поточні событія');
     }
   }
 
@@ -124,7 +124,7 @@ class CurrentEventApi extends BaseApi {
       }
       return Event.fromJson(data);
     } on DioException catch (e) {
-      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити поточні событія'));
+      throw apiException(e, what: 'Не вдалося завантажити поточні событія');
     }
   }
 
@@ -163,7 +163,7 @@ class CurrentEventApi extends BaseApi {
       }
       return Event.fromJson(data);
     } on DioException catch (e) {
-      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити поточні событія'));
+      throw apiException(e, what: 'Не вдалося завантажити поточні событія');
     }
   }
 
@@ -185,7 +185,7 @@ class CurrentEventApi extends BaseApi {
       }
       return Event.fromJson(data);
     } on DioException catch (e) {
-      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити поточні событія'));
+      throw apiException(e, what: 'Не вдалося завантажити поточні событія');
     }
   }
 
@@ -229,7 +229,7 @@ class CurrentEventApi extends BaseApi {
         ),
       );
     } on DioException catch (e) {
-      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити поточні событія'));
+      throw apiException(e, what: 'Не вдалося завантажити поточні событія');
     }
   }
 
@@ -246,7 +246,7 @@ class CurrentEventApi extends BaseApi {
         ),
       );
     } on DioException catch (e) {
-      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити поточні событія'));
+      throw apiException(e, what: 'Не вдалося завантажити поточні событія');
     }
   }
 

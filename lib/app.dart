@@ -5,14 +5,17 @@ import 'package:flutter_modular/flutter_modular.dart';
 
 import 'data/repositories/key_vault_repository.dart';
 import 'data/repositories/settings_repository.dart';
+import 'data/repositories/version_repository.dart';
 import 'modules/app_module/cubits/splash/splash_cubit.dart';
 import 'modules/core/auth_cubit.dart';
 import 'modules/core/settings_cubit.dart';
 import 'modules/core/user_socket_cubit.dart';
+import 'modules/login_module/login_routes_config.dart';
 import 'resources/constants.dart';
 import 'resources/theme/app_text_styles.dart';
 import 'resources/theme/app_theme.dart';
 import 'widgets/app_core/app_notice.dart';
+import 'widgets/app_core/version_mismatch_notice.dart';
 
 /// Кореневий віджет: тема, мова, роутер.
 ///
@@ -36,6 +39,12 @@ class _AppState extends State<App> {
   /// прочитані з диска. Поки `false` — роутер не будуємо, щоб екрани глибокого
   /// маршруту не пішли в API раніше за токен.
   bool _ready = false;
+
+  /// Показувати смугу попередження про розбіжність версій.
+  ///
+  /// `false` також коли бекенд не відповів: «невідомо» — це не «не збігається»,
+  /// і лякати користувача через недоступний ендпоінт версії не можна.
+  bool _versionMismatch = false;
 
   @override
   void initState() {
@@ -69,12 +78,46 @@ class _AppState extends State<App> {
       // показуємо застосунок: екран входу зможе відпрацювати далі.
     }
 
+    // Версія бекенду — паралельно з каналом: вона не потрібна для входу, і
+    // роутер не повинен чекати на неї.
+    _checkVersions();
+
     // Піднімаємо канал користувача: він сам підпишеться на сесію і відкриє
     // WebSocket `/ws/user/<id>/`, щойно зʼявиться залогінений профіль.
     _startUserSocket();
 
     if (mounted) setState(() => _ready = true);
   }
+
+  /// Тягне версію бекенду й вирішує, чи показувати попередження.
+  ///
+  /// Помилку ковтаємо навмисно: недоступний `/api/version/` (старий бекенд,
+  /// обірваний звʼязок) — не привід ламати старт застосунку.
+  Future<void> _checkVersions() async {
+    final versions = Modular.tryGet<VersionRepository>();
+    if (versions == null) return;
+
+    try {
+      await versions.load();
+    } catch (_) {
+      return;
+    }
+
+    if (!mounted || !versions.isMismatch) return;
+
+    // Про цю саму пару версій уже попереджали — не повторюємо на кожному
+    // запуску. Користувач бачив повідомлення, рішення за ним.
+    final alreadyShown = await versions.wasMismatchShown();
+    if (alreadyShown || !mounted) return;
+
+    await versions.markMismatchShown();
+    if (!mounted) return;
+    setState(() => _versionMismatch = true);
+  }
+
+  /// Ховає смугу попередження. Пам'ять про показане вже стоїть — повторно
+  /// на цьому запуску вона не з'явиться.
+  void _dismissVersionMismatch() => setState(() => _versionMismatch = false);
 
   /// Створює [UserSocketCubit], щоб він почав слідкувати за сесією.
   ///
@@ -98,12 +141,16 @@ class _AppState extends State<App> {
     // перемальовувати весь застосунок, а не один екран.
     final settings = Modular.get<SettingsCubit>();
     final auth = Modular.get<AuthCubit>();
+    final versions = Modular.get<VersionRepository>();
 
     return BlocListener<AuthCubit, AuthState>(
       bloc: auth,
-      // Мова з профілю — це побічний ефект (змінює локаль), тому listener,
-      // а не builder: перемальовувати дерево на кожен стан не треба.
-      listener: (context, state) => _applyProfileLanguage(context, state),
+      // Два побічні ефекти: мова з профілю (listener, а не builder — дерево
+      // немає перемальовуватись) і вихід на екран входу, коли сесія скінчилась.
+      listener: (context, state) {
+        _applyProfileLanguage(context, state);
+        _leaveToLoginOnSignOut(state);
+      },
       child: BlocBuilder<SettingsCubit, SettingsState>(
         bloc: settings,
         builder: (context, state) => MaterialApp.router(
@@ -119,11 +166,51 @@ class _AppState extends State<App> {
           routerDelegate: Modular.routerDelegate,
           // Хост сповіщень стоїть над усіма екранами: короткі алерти
           // (напр. «тренування створено») видно незалежно від навігації.
-          builder: (context, child) =>
-              AppNoticeHost(child: child ?? const SizedBox.shrink()),
+          builder: (context, child) => AppNoticeHost(
+            child: _WithVersionBanner(
+              show: _versionMismatch,
+              appVersion: versions.appVersion,
+              backendVersion: versions.backendVersion ?? '',
+              onDismiss: _dismissVersionMismatch,
+              child: child ?? const SizedBox.shrink(),
+            ),
+          ),
         ),
       ),
     );
+  }
+
+  /// Уводит с любого экрана, когда сессия закончилась.
+  ///
+  /// Две разные причины — два разных адреса:
+  /// - сервер не принял токен (`AuthCubit.sessionExpired`) → **отдельный
+  ///   экран** «сессия истекла»: человек должен увидеть, что случилось;
+  /// - пользователь вышел сам → сразу форма входа, объяснять нечего.
+  ///
+  /// Решение принимается **здесь**, а не на экранах: отказ по токену касается
+  /// всего приложения сразу, и каждый экран не должен про него знать.
+  void _leaveToLoginOnSignOut(AuthState state) {
+    final session = state.session;
+    final loggedIn = session.access != null && session.access!.isNotEmpty;
+    // Пока сессия жива — никуда не уводим. Смена «пользователь → null» при
+    // выходе тоже подходит: токенов больше нет.
+    if (loggedIn) return;
+
+    final loginPath = LoginRoute().path();
+    final expiredPath = SessionExpiredRoute().path();
+
+    // Условие собрано из обоих адресов: с экрана «сессия истекла» повторно
+    // туда же не переходим, со входа — не уходим на вход.
+    final current = Modular.routerDelegate.currentConfiguration?.uri.path;
+    if (current == loginPath || current == expiredPath) return;
+
+    final target = Modular.get<AuthCubit>().sessionExpired
+        ? expiredPath
+        : loginPath;
+
+    // `false` — чтобы «назад» не вернул на экран с уже недействительным
+    // токеном.
+    Modular.to.pushNamedAndRemoveUntil(target, (_) => false);
   }
 
   /// Ставить локаль за мовою з профілю (`user.language`, напр. `"ru"`).
@@ -170,4 +257,41 @@ class _BootSplash extends StatelessWidget {
           ),
         ),
       );
+}
+
+/// Смуга розбіжності версій над усім деревом екранів.
+///
+/// Окремий віджет, а не `Column` прямо в `builder`: коли попередження немає,
+/// дерево маршруту не обгортається зайвим `Column` і не втрачає розтягнення
+/// по висоті.
+class _WithVersionBanner extends StatelessWidget {
+  const _WithVersionBanner({
+    required this.show,
+    required this.appVersion,
+    required this.backendVersion,
+    required this.onDismiss,
+    required this.child,
+  });
+
+  final bool show;
+  final String appVersion;
+  final String backendVersion;
+  final VoidCallback onDismiss;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!show) return child;
+
+    return Column(
+      children: [
+        VersionMismatchNotice(
+          appVersion: appVersion,
+          backendVersion: backendVersion,
+          onDismiss: onDismiss,
+        ),
+        Expanded(child: child),
+      ],
+    );
+  }
 }

@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
 
+import 'auth_api.dart';
+
 /// Одно место, где `DioException` превращается в текст для пользователя.
 ///
 /// Раньше в каждом `*_api.dart` лежала своя копия `_messageFor` — 18 штук
@@ -8,7 +10,7 @@ import 'package:dio/dio.dart';
 ///
 /// ```dart
 /// } on DioException catch (e) {
-///   throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити статуси'));
+///   throw apiException(e, what: 'Не вдалося завантажити статуси');
 /// }
 /// ```
 ///
@@ -39,3 +41,21 @@ String apiErrorMessage(DioException e, {required String what}) {
       return what;
   }
 }
+
+/// Собирает `AuthApiException` из `DioException`: текст — [apiErrorMessage],
+/// плюс **HTTP-статус**.
+///
+/// Статус нужен, чтобы отличить «токен прострочений» (401/403 — треба вхід)
+/// от прочих ошибок (400/500 — вхід не допоможе). Поэтому `catch` в api
+/// пишет одну строку, а не две.
+///
+/// ```dart
+/// } on DioException catch (e) {
+///   throw apiException(e, what: 'Не вдалося завантажити ціни');
+/// }
+/// ```
+AuthApiException apiException(DioException e, {required String what}) =>
+    AuthApiException(
+      apiErrorMessage(e, what: what),
+      statusCode: e.response?.statusCode,
+    );

@@ -1,6 +1,7 @@
 import '../../domain/models/main_page_display_item.dart';
 import '../services/main_page_display_api.dart';
 import 'auth_repository.dart';
+import 'content_type_repository.dart';
 
 /// Джерело записів «показ на головній».
 ///
@@ -9,11 +10,14 @@ class MainPageDisplayRepository {
   MainPageDisplayRepository({
     required MainPageDisplayApi api,
     required AuthRepository auth,
+    required ContentTypeRepository contentTypes,
   })  : _api = api,
-        _auth = auth;
+        _auth = auth,
+        _contentTypes = contentTypes;
 
   final MainPageDisplayApi _api;
   final AuthRepository _auth;
+  final ContentTypeRepository _contentTypes;
 
   Future<List<MainPageDisplayItem>> fetchItems() {
     final token = _auth.tokenOrThrow;
@@ -31,5 +35,22 @@ class MainPageDisplayRepository {
       contentTypeId: contentTypeId,
       objectId: objectId,
     );
+  }
+
+  /// Те саме, але тип контенту задано **назвою** (напр. `PointType`).
+  ///
+  /// `contentTypeName` — технічна назва з довідника `content_type`
+  /// (пор. `PointType.verboseName`). Повертає `false`, якщо довідник ще не
+  /// завантажено або такого типу немає — екран лише покаже повідомлення.
+  ///
+  /// Так екрани не повторюють `idByName` + виклик власними руками.
+  Future<bool> assignByName({
+    required String contentTypeName,
+    required int objectId,
+  }) async {
+    final contentTypeId = _contentTypes.idByName(contentTypeName);
+    if (contentTypeId == null) return false;
+    await assign(contentTypeId: contentTypeId, objectId: objectId);
+    return true;
   }
 }

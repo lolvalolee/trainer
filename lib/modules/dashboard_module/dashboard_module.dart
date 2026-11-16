@@ -4,7 +4,6 @@ import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/current_event_repository.dart';
 import '../../data/repositories/main_page_display_repository.dart';
 import '../../data/services/current_event_api.dart';
-import '../../data/services/main_page_display_api.dart';
 import '../core_module.dart';
 import '../encryption_keys_module/encryption_keys_module.dart';
 import '../messages_module/messages_module.dart';
@@ -31,13 +30,6 @@ class DashboardModule extends Module {
 
   @override
   void binds(i) {
-    i.addLazySingleton(MainPageDisplayApi.new);
-    i.addLazySingleton(
-      () => MainPageDisplayRepository(
-        api: i<MainPageDisplayApi>(),
-        auth: i<AuthRepository>(),
-      ),
-    );
     i.addLazySingleton(
       () => MainPageDisplayCubit(repository: i<MainPageDisplayRepository>()),
     );

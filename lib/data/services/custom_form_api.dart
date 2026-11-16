@@ -29,7 +29,7 @@ class CustomFormApi extends BaseApi {
           .map(CustomForm.fromJson)
           .toList();
     } on DioException catch (e) {
-      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити форми'));
+      throw apiException(e, what: 'Не вдалося завантажити форми');
     }
   }
 
@@ -60,7 +60,7 @@ class CustomFormApi extends BaseApi {
       }
       return CustomForm.fromJson(data);
     } on DioException catch (e) {
-      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити форми'));
+      throw apiException(e, what: 'Не вдалося завантажити форми');
     }
   }
 
@@ -77,7 +77,7 @@ class CustomFormApi extends BaseApi {
         ),
       );
     } on DioException catch (e) {
-      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити форми'));
+      throw apiException(e, what: 'Не вдалося завантажити форми');
     }
   }
 

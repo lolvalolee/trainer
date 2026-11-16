@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../../utils/json.dart';
+import 'point_type.dart';
 import 'training.dart';
 
 /// Запис «показ на головній» з `GET /api/main-page-display/`.
@@ -9,8 +10,8 @@ import 'training.dart';
 /// обʼєкт через `content_type_id` + `content_object`; тип названо рядком у
 /// `content_object_verbose_name` (`"UserTraining"`, `"Reward"` тощо).
 ///
-/// Поки підтримуємо лише тренування: [toTraining] поверне [Training] тільки
-/// для `UserTraining`, інакше `null` — і такий запис пропускаємо.
+/// Підтримуємо тренування ([toTraining]) і типи нагород ([toPointType]);
+/// запис іншого типу обидва методи повернуть як `null` — його пропускаємо.
 class MainPageDisplayItem extends Equatable {
   const MainPageDisplayItem({
     required this.id,
@@ -55,6 +56,13 @@ class MainPageDisplayItem extends Equatable {
     final data = contentObject;
     if (data == null || verboseName != Training.verboseName) return null;
     return Training.fromJson(data);
+  }
+
+  /// Тип нагороди, якщо тип запису — `PointType`; інакше `null`.
+  PointType? toPointType() {
+    final data = contentObject;
+    if (data == null || verboseName != PointType.verboseName) return null;
+    return PointType.fromJson(data);
   }
 
   @override

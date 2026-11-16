@@ -41,7 +41,7 @@ class MessageApi extends BaseApi {
         items: items,
       );
     } on DioException catch (e) {
-      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити повідомлення'));
+      throw apiException(e, what: 'Не вдалося завантажити повідомлення');
     }
   }
 
@@ -60,7 +60,7 @@ class MessageApi extends BaseApi {
         ),
       );
     } on DioException catch (e) {
-      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити повідомлення'));
+      throw apiException(e, what: 'Не вдалося завантажити повідомлення');
     }
   }
 
@@ -83,7 +83,7 @@ class MessageApi extends BaseApi {
         ),
       );
     } on DioException catch (e) {
-      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити повідомлення'));
+      throw apiException(e, what: 'Не вдалося завантажити повідомлення');
     }
   }
 
@@ -107,7 +107,7 @@ class MessageApi extends BaseApi {
         ),
       );
     } on DioException catch (e) {
-      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити повідомлення'));
+      throw apiException(e, what: 'Не вдалося завантажити повідомлення');
     }
   }
 

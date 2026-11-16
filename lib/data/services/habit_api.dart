@@ -28,7 +28,7 @@ class HabitApi extends BaseApi {
 
       return asMapList(response.data?['results']).map(Habit.fromJson).toList();
     } on DioException catch (e) {
-      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося виконати запит до привычок'));
+      throw apiException(e, what: 'Не вдалося виконати запит до привычок');
     }
   }
 
@@ -52,7 +52,7 @@ class HabitApi extends BaseApi {
       }
       return Habit.fromJson(data);
     } on DioException catch (e) {
-      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося виконати запит до привычок'));
+      throw apiException(e, what: 'Не вдалося виконати запит до привычок');
     }
   }
 
@@ -87,7 +87,7 @@ class HabitApi extends BaseApi {
       }
       return Habit.fromJson(data);
     } on DioException catch (e) {
-      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося виконати запит до привычок'));
+      throw apiException(e, what: 'Не вдалося виконати запит до привычок');
     }
   }
 
@@ -113,7 +113,7 @@ class HabitApi extends BaseApi {
         ),
       );
     } on DioException catch (e) {
-      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося виконати запит до привычок'));
+      throw apiException(e, what: 'Не вдалося виконати запит до привычок');
     }
   }
 

@@ -15,6 +15,8 @@ class AppMessage extends StatelessWidget {
     this.subtitle,
     this.actionLabel,
     this.onAction,
+    this.action2Label,
+    this.onAction2,
   });
 
   final IconData icon;
@@ -22,6 +24,11 @@ class AppMessage extends StatelessWidget {
   final String? subtitle;
   final String? actionLabel;
   final VoidCallback? onAction;
+
+  /// Друга дія — **під першою**. Нею показуємо, наприклад, «Перейти до
+  /// входу», коли токен прострочений (див. `AuthProblemMessage`).
+  final String? action2Label;
+  final VoidCallback? onAction2;
 
   @override
   Widget build(BuildContext context) {
@@ -45,6 +52,10 @@ class AppMessage extends StatelessWidget {
           if (actionLabel != null && onAction != null) ...[
             const SizedBox(height: 24),
             AppButton(label: actionLabel!, onPressed: onAction),
+          ],
+          if (action2Label != null && onAction2 != null) ...[
+            const SizedBox(height: 8),
+            AppButton(label: action2Label!, onPressed: onAction2),
           ],
         ],
       ),

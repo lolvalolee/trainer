@@ -34,7 +34,7 @@ class EncryptionKeyApi extends BaseApi {
           .map(EncryptionKey.fromJson)
           .toList();
     } on DioException catch (e) {
-      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося виконати запит'));
+      throw apiException(e, what: 'Не вдалося виконати запит');
     }
   }
 
@@ -63,7 +63,7 @@ class EncryptionKeyApi extends BaseApi {
       }
       return EncryptionKey.fromJson(data);
     } on DioException catch (e) {
-      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося виконати запит'));
+      throw apiException(e, what: 'Не вдалося виконати запит');
     }
   }
 
@@ -80,7 +80,7 @@ class EncryptionKeyApi extends BaseApi {
         ),
       );
     } on DioException catch (e) {
-      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося виконати запит'));
+      throw apiException(e, what: 'Не вдалося виконати запит');
     }
   }
 

@@ -35,6 +35,11 @@ class AuthCubit extends Cubit<AuthState> {
   /// Базова адреса сервера — щоб екран зібрав повний URL зображення профілю.
   String get baseUrl => _repository.baseUrl;
 
+  /// `true`, если сессию снял сам сервер (отказ по токену), а не пользователь
+  /// через выход. `App` по этому флагу решает, вести на экран «сессия
+  /// истекла» или на форму входа.
+  bool get sessionExpired => _repository.sessionExpired;
+
   /// Читає збережені токени. Викликається заставкою.
   Future<void> load() => _repository.load();
 

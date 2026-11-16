@@ -6,6 +6,7 @@ import 'package:flutter_modular/flutter_modular.dart';
 import '../../../../data/repositories/key_vault_repository.dart';
 import '../../../../domain/models/event.dart';
 import '../../../../domain/models/main_page_display_item.dart';
+import '../../../../domain/models/point_type.dart';
 import '../../../../domain/models/training.dart';
 import '../../../../resources/constants.dart';
 import '../../../../widgets/app_core/app_page.dart';
@@ -18,8 +19,9 @@ import '../../cubits/main_page_display/main_page_display_cubit.dart';
 
 /// Головний екран застосунку.
 ///
-/// Показує закріплене «на головній» (`GET /api/main-page-display/`). Поки
-/// підтримуємо лише тренування — інші типи пропускаємо (див. модель запису).
+/// Показує закріплене «на головній» (`GET /api/main-page-display/`).
+/// Підтримуємо тренування і типи нагород — інші записи пропускаємо
+/// (див. модель запису).
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
 
@@ -209,7 +211,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  /// Секція «закріплене на головній» (лише тренування).
+  /// Секція «закріплене на головній» (тренування і типи нагород).
   Widget _mainPageDisplayView(MainPageDisplayState state) => switch (state) {
         MainPageDisplayLoading() => const Center(
             child: CircularProgressIndicator(),
@@ -218,26 +220,36 @@ class _DashboardScreenState extends State<DashboardScreen> {
         MainPageDisplayReady(:final items) => _itemsView(items),
       };
 
-  /// Список карток. Записи, які не вміємо показати (не тренування),
-  /// відкидаємо — тож у списку лишаються готові тренування.
+  /// Список карток. Записи, які не вміємо показати, відкидаємо.
+  ///
+  /// Порядок — як у відповіді сервера: тренування й типи нагород
+  /// перемішуються в тому порядку, у якому їх закріпили.
   Widget _itemsView(List<MainPageDisplayItem> items) {
-    final trainings = [
-      for (final item in items)
-        if (item.toTraining() case final Training training?) training,
-    ];
+    final cards = <Widget>[];
+    for (final item in items) {
+      if (item.toTraining() case final Training training?) {
+        cards.add(
+          _TrainingCard(title: training.title, id: training.id),
+        );
+      } else if (item.toPointType() case final PointType pointType?) {
+        cards.add(
+          _PointTypeCard(
+            pointType: pointType,
+            passwordFor: _keyVault.passwordFor,
+          ),
+        );
+      }
+    }
 
-    if (trainings.isEmpty) {
+    if (cards.isEmpty) {
       return Center(child: Text('dashboard.empty'.tr()));
     }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final training in trainings)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: _TrainingCard(title: training.title, id: training.id),
-          ),
+        for (final card in cards)
+          Padding(padding: const EdgeInsets.only(bottom: 10), child: card),
       ],
     );
   }
@@ -326,6 +338,58 @@ Future<DateTime?> showDateTimePicker({
 }
 
 /// Картка одного тренування: лише заголовок, клік веде на екран деталей.
+/// Картка типу нагороди на головній: назва (шифроване поле) і залишок балів.
+///
+/// Натиск не веде нікуди — окремого екрана для типу нагороди немає;
+/// змінюється він шестерінкою у списку «Награды → Point type».
+class _PointTypeCard extends StatelessWidget {
+  const _PointTypeCard({required this.pointType, required this.passwordFor});
+
+  final PointType pointType;
+
+  /// Пароль ключа за назвою — для розшифровки [PointType.name].
+  final String? Function(String name) passwordFor;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final title = pointType.name.deciphered(passwordFor).trim();
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(cardRadius),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.card_giftcard, color: theme.colorScheme.primary),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  title.isEmpty ? 'Тип #${pointType.id}' : title,
+                  style: theme.textTheme.bodyMedium,
+                ),
+                // `total_amount` рахує сервер; поки не порахував — прочерк.
+                Text(
+                  'Залишок: ${pointType.totalAmount ?? '—'}',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.outline,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _TrainingCard extends StatelessWidget {
   const _TrainingCard({required this.title, required this.id});
 

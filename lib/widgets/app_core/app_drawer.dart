@@ -10,7 +10,9 @@ import '../../modules/dashboard_module/dashboard_routes_config.dart';
 import '../../modules/encryption_keys_module/encryption_keys_routes_config.dart';
 import '../../modules/exercises_module/exercises_routes_config.dart';
 import '../../modules/habits_module/habits_routes_config.dart';
+import '../../modules/point_type_module/point_type_routes_config.dart';
 import '../../modules/regular_events_module/regular_events_routes_config.dart';
+import '../../modules/reward_module/reward_routes_config.dart';
 import '../../modules/scripts_module/scripts_routes_config.dart';
 import '../../modules/training_module/training_routes_config.dart';
 import '../../modules/user_status_module/user_status_routes_config.dart';
@@ -38,6 +40,34 @@ class AppDrawer extends StatelessWidget {
                   title: Text(item.label),
                   onTap: () => _go(context, item.route),
                 ),
+              // «Тренировки» — розкривний пункт із власними підпунктами.
+              ExpansionTile(
+                leading: const Icon(Icons.fitness_center),
+                title: const Text('Тренировки'),
+                childrenPadding: const EdgeInsets.only(left: 16),
+                children: [
+                  for (final item in _trainingItems)
+                    ListTile(
+                      leading: Icon(item.icon),
+                      title: Text(item.label),
+                      onTap: () => _go(context, item.route),
+                    ),
+                ],
+              ),
+              // «Награды» — розкривний пункт із власними підпунктами.
+              ExpansionTile(
+                leading: const Icon(Icons.card_giftcard),
+                title: const Text('Награды'),
+                childrenPadding: const EdgeInsets.only(left: 16),
+                children: [
+                  for (final item in _rewardItems)
+                    ListTile(
+                      leading: Icon(item.icon),
+                      title: Text(item.label),
+                      onTap: () => _go(context, item.route),
+                    ),
+                ],
+              ),
               // «Календар» — розкривний пункт із власними підпунктами.
               ExpansionTile(
                 leading: const Icon(Icons.calendar_month_outlined),
@@ -109,19 +139,37 @@ List<_DrawerItem> get _items => [
         DashboardRoute().path(),
       ),
       _DrawerItem(
+        Icons.repeat_outlined,
+        'habits.title'.tr(),
+        HabitsListRoute().path(),
+      ),
+    ];
+
+/// Підпункти розділу «Тренировки».
+List<_DrawerItem> get _trainingItems => [
+      _DrawerItem(
         Icons.event_note_outlined,
-        'training.listTitle'.tr(),
+        'Список тренировок',
         TrainingListRoute().path(),
       ),
       _DrawerItem(
         Icons.fitness_center,
-        'exercises.title'.tr(),
+        'Упражнения',
         ExercisesListRoute().path(),
       ),
+    ];
+
+/// Підпункти розділу «Награды».
+List<_DrawerItem> get _rewardItems => [
       _DrawerItem(
-        Icons.repeat_outlined,
-        'habits.title'.tr(),
-        HabitsListRoute().path(),
+        Icons.stars_outlined,
+        'Point type',
+        PointTypeListRoute().path(),
+      ),
+      _DrawerItem(
+        Icons.card_giftcard,
+        'Список',
+        RewardListRoute().path(),
       ),
     ];
 

@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
-import '../../../../data/repositories/content_type_repository.dart';
 import '../../../../data/repositories/key_vault_repository.dart';
 import '../../../../data/repositories/main_page_display_repository.dart';
 import '../../../../domain/models/regular_event.dart';
@@ -30,7 +29,6 @@ class _RegularEventsScreenState extends State<RegularEventsScreen> {
   final AuthCubit _auth = Modular.get<AuthCubit>();
   final MainPageDisplayRepository _mainPageDisplay =
       Modular.get<MainPageDisplayRepository>();
-  final ContentTypeRepository _contentTypes = Modular.get<ContentTypeRepository>();
 
   @override
   void initState() {
@@ -163,18 +161,17 @@ class _RegularEventsScreenState extends State<RegularEventsScreen> {
 
   /// Додає подію [event] на головну (`POST /api/dashboard/assign/`).
   Future<void> _assign(RegularEvent event) async {
-    final contentTypeId = _contentTypes.idByName(RegularEvent.verboseName);
-    if (contentTypeId == null) {
-      AppNotice.error('Не вдалося визначити тип події');
-      return;
-    }
     try {
-      await _mainPageDisplay.assign(
-        contentTypeId: contentTypeId,
+      final ok = await _mainPageDisplay.assignByName(
+        contentTypeName: RegularEvent.verboseName,
         objectId: event.id,
       );
       if (!mounted) return;
-      AppNotice.success('Додано на головну');
+      if (ok) {
+        AppNotice.success('Додано на головну');
+      } else {
+        AppNotice.error('Не вдалося визначити тип події');
+      }
     } catch (_) {
       if (!mounted) return;
       AppNotice.error('common.unknownError'.tr());

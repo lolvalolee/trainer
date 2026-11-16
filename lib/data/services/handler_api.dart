@@ -38,7 +38,7 @@ class HandlerApi extends BaseApi {
 
       return asMapList(response.data?['results']).map(Handler.fromJson).toList();
     } on DioException catch (e) {
-      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити скрипти'));
+      throw apiException(e, what: 'Не вдалося завантажити скрипти');
     }
   }
 

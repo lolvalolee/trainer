@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../domain/models/auth_session.dart';
 import '../../domain/models/user.dart';
 import '../services/auth_api.dart';
+import '../services/auth_guard.dart';
 
 /// Єдине місце, яке знає, як вхід робиться і де лежать токени.
 ///
@@ -12,7 +13,26 @@ import '../services/auth_api.dart';
 /// вони говорять лише з репозиторієм. Тому логіку екрана можна тестувати,
 /// підсунувши фейковий репозиторій.
 class AuthRepository {
-  AuthRepository({required AuthApi api}) : _api = api;
+  AuthRepository({required AuthApi api}) : _api = api {
+    // Сервер не принял токен ([AuthGuard.isExpired], сейчас — 401 от любого
+    // api): токены больше не годятся, стираем их и снимаем сессию.
+    //
+    // Куда уводить пользователя, репозиторий **не** решает — он лишь
+    // публикует новую сессию через [changes]. Навигацию делает `App`, а
+    // экраном для этого случая служит `SessionExpiredScreen`.
+    //
+    // Флаг хранится до тех пор, пока сессию не восстановят, — на него
+    // смотрит `App`, чтобы отличить отказ токена от обычного выхода.
+    AuthGuard.expiredChanges.listen((_) {
+      _sessionExpired = true;
+      signOut();
+    });
+  }
+
+  /// `true`, если сессия была снята из-за отказа сервера по токену, а не
+  /// из-за ручного выхода. Сбрасывается при следующем успешном входе.
+  bool get sessionExpired => _sessionExpired;
+  bool _sessionExpired = false;
 
   static const _kAccess = 'auth.access';
   static const _kRefresh = 'auth.refresh';
@@ -23,6 +43,8 @@ class AuthRepository {
   AuthSession _current = const AuthSession.loggedOut();
 
   final _controller = StreamController<AuthSession>.broadcast();
+
+
 
   /// Останній відомий стан сесії. Читати безпечно ще до [load].
   AuthSession get current => _current;
@@ -62,6 +84,9 @@ class AuthRepository {
     required String password,
   }) async {
     final session = await _api.signIn(email: email, password: password);
+
+    // Вход состоялся — прошлый отказ по токену больше не актуален.
+    _sessionExpired = false;
 
     final prefs = _prefs ??= await SharedPreferences.getInstance();
     await prefs.setString(_kAccess, session.access ?? '');

@@ -33,7 +33,7 @@ class TrainingApi extends BaseApi {
           .map(Training.fromJson)
           .toList();
     } on DioException catch (e) {
-      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити тренування'));
+      throw apiException(e, what: 'Не вдалося завантажити тренування');
     }
   }
 
@@ -58,7 +58,7 @@ class TrainingApi extends BaseApi {
       }
       return Training.fromJson(data);
     } on DioException catch (e) {
-      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити тренування'));
+      throw apiException(e, what: 'Не вдалося завантажити тренування');
     }
   }
 
@@ -93,7 +93,7 @@ class TrainingApi extends BaseApi {
       }
       return Training.fromJson(data);
     } on DioException catch (e) {
-      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити тренування'));
+      throw apiException(e, what: 'Не вдалося завантажити тренування');
     }
   }
 
@@ -116,7 +116,7 @@ class TrainingApi extends BaseApi {
         ),
       );
     } on DioException catch (e) {
-      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити тренування'));
+      throw apiException(e, what: 'Не вдалося завантажити тренування');
     }
   }
 
@@ -139,7 +139,7 @@ class TrainingApi extends BaseApi {
         ),
       );
     } on DioException catch (e) {
-      throw AuthApiException(apiErrorMessage(e, what: 'Не вдалося завантажити тренування'));
+      throw apiException(e, what: 'Не вдалося завантажити тренування');
     }
   }
 
