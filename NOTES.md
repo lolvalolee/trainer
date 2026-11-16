@@ -5,23 +5,31 @@
 
 ---
 
-## 1. Перевести остальные формы на `EncryptedTextField`
+## 1. Перевести остальные формы на `EncryptedTextField` (сделано)
 
 Сделано (новый виджет `lib/widgets/app_core/encrypted_text_field.dart`):
 - [x] форма **события** — `calendar_module/screens/event_form/event_form_screen.dart`
 - [x] форма **регулярной події** — `regular_events_module/screens/regular_event_create/regular_event_form_screen.dart`
+- [x] форма **привычки** — `habits_module/screens/habit_create/habit_form_screen.dart`
+- [x] форма **вправы** — `exercises_module/screens/exercises/exercise_form_screen.dart`
+- [x] форма **тренировки** — `training_module/screens/training_create/training_create_screen.dart`
+- [x] форма **произвольной форми** — `custom_form_module/screens/custom_form_create/custom_form_create_screen.dart`
+- [x] форма **заметки** — `notes_module/screens/note_create/note_create_screen.dart`
 
-Осталось (там до сих пор свой `_selectedKeys` + `TextField` + `_encrypt` + `DecryptKeyDialog`):
-- [ ] форма **привычки** — `habits_module/screens/habit_create/habit_form_screen.dart`
-- [ ] форма **вправы** — `exercises_module/screens/exercises/exercise_form_screen.dart`
-- [ ] форма **тренировки** — `training_module/screens/training_create/training_create_screen.dart`
-- [ ] форма **произвольной форми** — `custom_form_module/screens/custom_form_create/custom_form_create_screen.dart`
-- [ ] форма **заметки** — `notes_module/screens/note_create/note_create_screen.dart`
+Копипаста (`_selectedKeys` + `TextField` + `_encrypt` + `DecryptKeyDialog`)
+ушла из всех форм. Осталась только в форме **ключа** — там шифруется
+`check_phrase` самого ключа, это другая задача, не шифрованое поле записи.
 
-Каждый перевод = заменить `TextField` + `KeysMultiSelect` на `EncryptedTextField`
-и в `_save()` разложить `EncryptedFieldValue` на три случая
-(`Unchanged` → поля нет в `PATCH`, `Cleared` → `null`, `Changed` → `{value, keys}`).
-В API/репозиторий/кубит модуля добавить флаг `clearName`-подобный.
+Что добавилось в `EncryptedTextField` по ходу:
+- `maxLines`/`minLines`/`border`/`alignLabelWithHint` — многострочная заметка;
+- `prefill` ([`EncryptedFieldPrefill`]) — программная подстановка текста и
+  ключей; нужна тренировке, которая копирует название регулярной події.
+
+**Важно про `PUT`:** вправа обновляется через `PUT` (полная замена), а не
+`PATCH`. Поэтому правило «поле не трогали → не отправляем» там звучит как
+«поле не трогали → отправляем **прежнее**»: `name` = `initialValue.toJson()`.
+Иначе сервер обнулил бы имя. Для этого в библиотеке
+`Exercise.update_exercise()` получил `clear_name` и `current`.
 
 ---
 
