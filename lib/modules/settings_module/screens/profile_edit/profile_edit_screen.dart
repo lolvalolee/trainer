@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_modular/flutter_modular.dart';
@@ -287,7 +288,10 @@ class _PrivateSettingsTabState extends State<_PrivateSettingsTab>
     if (ok) {
       AppNotice.success('Збережено');
     } else {
-      AppNotice.error('Не вдалося зберегти');
+      // Текст с сервера, своей фразы не придумываем.
+      AppNotice.error(
+        _cubit.takeSaveError() ?? 'common.unknownError'.tr(),
+      );
     }
   }
 

@@ -162,19 +162,16 @@ class _RegularEventsScreenState extends State<RegularEventsScreen> {
   /// Додає подію [event] на головну (`POST /api/dashboard/assign/`).
   Future<void> _assign(RegularEvent event) async {
     try {
-      final ok = await _mainPageDisplay.assignByName(
+      await _mainPageDisplay.assignByName(
         contentTypeName: RegularEvent.verboseName,
         objectId: event.id,
       );
       if (!mounted) return;
-      if (ok) {
-        AppNotice.success('Додано на головну');
-      } else {
-        AppNotice.error('Не вдалося визначити тип події');
-      }
-    } catch (_) {
+      AppNotice.success('Додано на головну');
+    } catch (e) {
       if (!mounted) return;
-      AppNotice.error('common.unknownError'.tr());
+      // Текст причины (сервер или отсутствие типа в довіднику).
+      AppNotice.error('$e'.replaceFirst('Bad state: ', ''));
     }
   }
 

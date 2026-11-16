@@ -35,15 +35,26 @@ class PrivateSettingsCubit extends Cubit<PrivateSettingsState> {
   ///
   /// Повертає `true` у разі успіху. При помилці лишає поточний стан і
   /// повертає `false`, щоб екран показав повідомлення.
+  /// Текст последней ошибки сохранения — забирается один раз.
+  String? _saveError;
+
+  String? takeSaveError() {
+    final error = _saveError;
+    _saveError = null;
+    return error;
+  }
+
   Future<bool> save({required String handlerRepo}) async {
     try {
       final updated =
           await _repository.updateSettings(handlerRepo: handlerRepo);
       if (!isClosed) emit(PrivateSettingsReady(updated));
       return true;
-    } on AuthApiException {
+    } on AuthApiException catch (e) {
+      _saveError = e.message;
       return false;
-    } on StateError {
+    } on StateError catch (e) {
+      _saveError = e.message;
       return false;
     }
   }

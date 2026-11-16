@@ -49,19 +49,16 @@ class _PointTypeScreenState extends State<PointTypeScreen> {
   /// (`POST /api/dashboard/assign/`).
   Future<void> _assign(PointType pointType) async {
     try {
-      final ok = await _mainPageDisplay.assignByName(
+      await _mainPageDisplay.assignByName(
         contentTypeName: PointType.verboseName,
         objectId: pointType.id,
       );
       if (!mounted) return;
-      if (ok) {
-        AppNotice.success('Додано на головну');
-      } else {
-        AppNotice.error('Не вдалося визначити тип нагороди');
-      }
-    } catch (_) {
+      AppNotice.success('Додано на головну');
+    } catch (e) {
       if (!mounted) return;
-      AppNotice.error('common.unknownError'.tr());
+      // Текст причины (сервер или отсутствие типа в довіднику).
+      AppNotice.error('$e'.replaceFirst('Bad state: ', ''));
     }
   }
 

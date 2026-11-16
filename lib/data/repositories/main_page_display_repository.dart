@@ -44,13 +44,21 @@ class MainPageDisplayRepository {
   /// завантажено або такого типу немає — екран лише покаже повідомлення.
   ///
   /// Так екрани не повторюють `idByName` + виклик власними руками.
-  Future<bool> assignByName({
+  /// Додає обʼєкт на головну за імʼям типу контенту.
+  ///
+  /// [contentTypeName] — `verbose_name` моделі (`RegularEvent.verboseName`).
+  /// Якщо типу немає у довіднику — кидає [StateError] з текстом, щоб виклик
+  /// показав причину, а не мовчав `false`.
+  Future<void> assignByName({
     required String contentTypeName,
     required int objectId,
   }) async {
     final contentTypeId = _contentTypes.idByName(contentTypeName);
-    if (contentTypeId == null) return false;
+    if (contentTypeId == null) {
+      throw StateError(
+        'Довідник типів контенту не містить «$contentTypeName»',
+      );
+    }
     await assign(contentTypeId: contentTypeId, objectId: objectId);
-    return true;
   }
 }

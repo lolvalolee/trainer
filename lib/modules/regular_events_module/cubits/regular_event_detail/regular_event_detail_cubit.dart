@@ -95,6 +95,18 @@ class RegularEventDetailCubit extends Cubit<RegularEventDetailState> {
     }
   }
 
+  /// Последняя ошибка создания условия — текст, который покажет форма.
+  ///
+  /// Забирается один раз ([takeConditionError]): форма забирает после
+  /// `false` и показывает фразу сервера, своих фраз не придумывает.
+  String? _conditionError;
+
+  String? takeConditionError() {
+    final error = _conditionError;
+    _conditionError = null;
+    return error;
+  }
+
   /// Створює умову для регулярної події [id] і перечитує список умов.
   ///
   /// Секцію (`SECTION_EVENT_REGULAR`) підставляє репозиторій, `content_type`
@@ -108,7 +120,7 @@ class RegularEventDetailCubit extends Cubit<RegularEventDetailState> {
   }) async {
     final contentType = _contentTypes.idByName(RegularEvent.verboseName);
     if (contentType == null) {
-      if (!isClosed) _emitConditions(const RegularEventConditionsFailed(''));
+      _conditionError = 'Сервер не повернув тип контенту регулярної події';
       return false;
     }
     try {
@@ -120,13 +132,13 @@ class RegularEventDetailCubit extends Cubit<RegularEventDetailState> {
         extraData: extraData,
       );
     } on AuthApiException catch (e) {
-      if (!isClosed) _emitConditions(RegularEventConditionsFailed(e.message));
+      _conditionError = e.message;
       return false;
     } on StateError catch (e) {
-      if (!isClosed) _emitConditions(RegularEventConditionsFailed(e.message));
+      _conditionError = e.message;
       return false;
     } catch (e) {
-      if (!isClosed) _emitConditions(RegularEventConditionsFailed('$e'));
+      _conditionError = '$e';
       return false;
     }
     await loadConditions(id);

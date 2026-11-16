@@ -217,7 +217,8 @@ class _RegularEventConditionFormScreenState
       AppNotice.success('Умову створено');
       Navigator.of(context).pop();
     } else {
-      AppNotice.error('Не вдалося створити умову');
+      // Текст с сервера, своих фраз не придумываем.
+      AppNotice.error(_cubit.takeConditionError() ?? 'common.unknownError'.tr());
     }
   }
 
