@@ -28,17 +28,9 @@ lib/
 └── widgets/app_core/      shared widgets
 ```
 
-Where to start reading:
-
-- `lib/main.dart` → `lib/app.dart` — how the app boots, the router and the auth
-  guard;
-- `lib/modules/routes_interface.dart` — how navigation is described (see
-  `lib/utils/navigate_mixin.dart` for how the current path is read);
-- `lib/modules/core_module.dart` — what is shared between modules;
-- any `<feature>_module/` — the shape a feature takes.
-
-The pieces themselves are described below: **Code skeleton**,
-**Encrypted fields**, **Errors**.
+Where to start reading: `lib/main.dart` → `lib/app.dart` (boot, router, auth
+guard), then `lib/modules/routes_interface.dart` (how navigation is described)
+and `lib/modules/core_module.dart` (what is shared between modules).
 
 ## Encrypted fields
 
@@ -109,6 +101,10 @@ do not interpret it and do not reserve key names.
 
 **To prefill a value programmatically** (a training copying a regular event's
 title, for example) use `EncryptedFieldPrefill`.
+
+The current route is read in `lib/utils/navigate_mixin.dart`; the pieces
+themselves are described below: **Code skeleton**, **Encrypted fields**,
+**Errors**.
 
 ## Code skeleton
 
