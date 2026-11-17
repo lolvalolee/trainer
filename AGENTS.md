@@ -1,0 +1,118 @@
+# Working on this project with an AI assistant
+
+Rules and knowledge for anyone — human or AI — changing the code, including
+after a fork.
+
+## Encrypted fields
+
+Some values are encrypted **on the device before they are sent** and decrypted
+after the response comes back. All of it lives in one widget:
+`lib/widgets/app_core/encrypted_text_field.dart`. A form does not encrypt or
+decrypt anything itself — it only decides what to send:
+
+```dart
+switch (_title) {
+  case EncryptedValueUnchanged(): /* not touched -> not in the body        */
+  case EncryptedValueCleared():   /* cleared     -> send null              */
+  case EncryptedValueChanged(:final value): /* send {value, keys}          */
+}
+```
+
+**How it works.** The value is encrypted with the passwords of the selected
+keys in selection order (`CryptoJsAes.encrypt`) and decrypted through
+`LocalizedValue.deciphered` with passwords from `KeyVaultRepository`. The keys
+the value was encrypted with are kept in `LocalizedValue.keys`.
+
+**Rules the widget enforces itself** — forms must not repeat them:
+
+- **No key password → the field is `disabled`.** Not decrypted means not
+  editable at all. `"not decrypted"` is a **rendering placeholder** only; it is
+  never saved.
+- **No password → no comparison and nothing to send.** The question "was the
+  field changed?" exists only for an active field.
+- **Keys are restored when the key list loads, not in `initState`.**
+  `EncryptionKeysCubit.load()` is async and the list is still empty on the
+  first frame.
+- **A key without a password is shown red** in `KeysMultiSelect`
+  (`colorScheme.error`).
+- **Key passwords live in memory only** (`KeyVaultRepository`); a page reload
+  clears them. That is intentional, not a defect.
+
+**Rules for sending:**
+
+- **`PATCH` is a diff.** An untouched field is **not** in the body (neither
+  `value` nor `keys`); only the difference from the original value is sent.
+- **Cleared field** (empty after `trim()`) → send `null` instead of the JSON
+  object. The server decides whether to accept it or return an error; its
+  `detail` is shown as is, no wording of our own.
+- **`PUT` is the exception.** With a full replacement "not touched" means
+  "send the previous value", otherwise the server would wipe the field.
+- **`extra_data` is not encrypted** — it is arbitrary user data, whatever was
+  typed is stored. Never put secrets there.
+- **Deleting a key in use is the server's business**, not the frontend's: keys
+  are per user, and a "foreign or deleted key" is not handled on the client.
+
+**To prefill a value programmatically** (a training copying a regular event's
+title, for example) use `EncryptedFieldPrefill`.
+
+## Code skeleton
+
+**Three layers, dependencies point downwards only:** `modules` → `data` →
+`domain`. `domain` knows nothing about UI or storage; `data` knows nothing
+about `modules`.
+
+**A new feature is a new folder** `lib/modules/<name>_module` with its own
+routes, screens and cubits. Copying an existing module and renaming it is
+faster than starting from scratch. Wiring it up is one line in
+`lib/modules/app_module/app_module.dart`. Removing a feature is deleting that
+folder and that line.
+
+**A module's own `binds` are private** to its injector: a sibling module asking
+for one gets `BindNotFoundException` at runtime. Shared dependencies are
+declared in `CoreModule` in `exportedBinds`.
+
+**Routes are objects** (`RouteDestination`,
+`lib/modules/routes_interface.dart`), not strings: a string is not checked by
+the compiler, an object carries the path and the arguments together.
+
+**APIs extend `BaseApi`** (`data/services/base_api.dart`) — it provides `dio`,
+`baseUrl`, `defaultBaseUrl` and `url(path)`; a service declares only its
+`_path` and its methods. Repositories are the only ones that know where data
+comes from; `AuthRepository.tokenOrThrow` is the single place that fails
+without a token.
+
+**Reuse the shared widgets** (`lib/widgets/app_core/`) instead of writing a
+copy next to your screen: `AppPage`, `AppMessage`, `AppNotice`, `AppButton`,
+`SubmitButton`, `EncryptedTextField`, `KeysMultiSelect`, `DecryptKeyDialog`,
+`DatetimeField`, `TagsMultiSelect`, `ExtraFieldRow`.
+
+**Action menus go through `showActionsDialog`** (`actions_dialog.dart`).
+`DialogAction` describes an item (label, icon, destructive, `value`) and the
+dialog decides how to draw it. It can be extended without touching the dialog:
+`builder` gives an item its own look, `onTap` handles it inside. By default the
+dialog returns `value` and the screen switches on its own enum, so a new item is
+a new enum value, a new list entry and a new branch.
+
+## Errors: show the server's text
+
+The server explains the error: it returns `detail`, and **that text is what is
+shown**. Do not invent messages of your own.
+
+**`apiErrorMessage(e, what:)`** (`data/services/api_error.dart`) is the single
+place where a `DioException` turns into text. Priority: the server's `detail` →
+generic wording for timeouts and connection failures → the `what` phrase of the
+specific api. If there is a response but no `detail`, the status code is
+reported: guessing the cause is not allowed. `apiException(e, what:)` in the
+same file builds an `AuthApiException` with the text **and** the HTTP status.
+
+**Cubits keep the error and hand it out once** — `takeError()`,
+`takeSaveError()`, `takeConditionError()`. The screen shows it through
+`AppMessage(title: ..., subtitle: message)`, not a template of its own.
+
+**"Session expired" codes live in `AuthGuard.expiredCodes`**
+(`data/services/auth_guard.dart`). To make a new code (403, for example) lead
+to the expired-session screen, it is added **to that set only** — the
+interceptor and the listeners know nothing else about codes. The check is
+present in **both** dio handlers (`onResponse` and `onError`): with the default
+`validateStatus` a 401 arrives through `onError`, and `onResponse` is called for
+2xx only. Without the `onError` branch a token rejection is not caught at all.

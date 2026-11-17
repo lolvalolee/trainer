@@ -39,10 +39,11 @@ send. Key passwords are kept in memory only.
 
 ## Working with AI assistants
 
-`AGENTS.md` holds the rules for anyone — human or AI — changing the code:
-conventions, terminology, how features are structured. Read it before making
-significant changes, or ask an AI assistant about the project: the rules it
-follows are written there.
+`AGENTS.md` holds the knowledge needed to extend this project: how the code is
+structured, where the extension points are, and the non-obvious rules that are
+easy to break — encrypted fields, the module skeleton, and error handling. It
+is written for an AI assistant, so the most reliable way is to simply ask one
+about the project: the rules it follows are in that file.
 
 ## Further reading
 
