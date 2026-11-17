@@ -295,6 +295,23 @@ dialog decides how to draw it. It can be extended without touching the dialog:
 dialog returns `value` and the screen switches on its own enum, so a new item is
 a new enum value, a new list entry and a new branch.
 
+## Scripts
+
+A **script** is a Python file the backend runs on the user's behalf. It is not
+Dart and not part of this app:
+
+- the user points the backend at a repository with Python files — the app only
+  stores and edits that repository setting (`PrivateSettings.handler_repo`),
+  lists scripts and runs them;
+- the backend imports a script and calls its `handle()` entry point, passing
+  the user's token — so every request the script makes is the user's request;
+- parameters reach a script through the `handler_extra_data` environment
+  variable, as JSON.
+
+So `scripts_module` in the client edits **settings and triggers**, never the
+script code itself. Do not try to run, parse or validate a script on the Flutter
+side: that belongs to the backend and to the repository it points at.
+
 ## Tests
 
 Tests live in `test/` and run with `flutter test`.
