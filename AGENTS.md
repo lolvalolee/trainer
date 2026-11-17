@@ -3,6 +3,9 @@
 Rules and knowledge for anyone — human or AI — changing the code, including
 after a fork.
 
+This file is **not a backlog**. What is done, what is left and what was
+deferred is the business of whoever works on the fork; keep it elsewhere.
+
 This is a **Flutter client for personal planning**: calendar events, habits,
 regular (repeating) events, trainings, exercises, notes, custom forms,
 conditions, rewards and reward point types, user statuses, scripts and API
