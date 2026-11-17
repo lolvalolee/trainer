@@ -176,6 +176,30 @@ your choosing:
 Do not invent a top-level model field for something the server will not return:
 it will be `null` on every fetched object and silently ignored on save.
 
+## Cubits and state
+
+A screen's state lives in a cubit under `<feature>_module/cubits/<name>/`:
+one class for the state (a `part` of the cubit file) and one cubit per
+feature — the list, the details, the form.
+
+- The state class is **`sealed`** and extends `Equatable`, so a `switch` over
+  it is checked by the compiler. A list screen normally has `Loading`,
+  `Ready(data)` and `Failed(message)`.
+- **Errors of actions live in the state, not in a separate state.** Saving,
+  deleting or reloading a script does not throw the list away: `Ready` carries
+  an `error: String?` next to the data and a `withError(...)` copy, and the
+  screen takes it once with `takeError()` — the cubit emits the same state with
+  `error: null` after handing it out. A `Failed` state is for "there is nothing
+  to show", an error field is for "the list is fine, the action was not".
+- `if (isClosed) return;` before every `emit` after an `await`: the screen may
+  be gone by the time the response arrives.
+- A reloading `load()` must not fall back to `Loading` when data is already
+  there — keep it on screen and swap it when the fresh copy arrives.
+- Cubits are often singletons (`exportedBinds`): reopening a screen finds the
+  previous state in memory, and that is expected.
+- `AuthApiException` and `StateError` are the two catches; the message is the
+  text from the server (see **Errors**), not a wording of our own.
+
 ## Code skeleton
 
 **Three layers, dependencies point downwards only:** `modules` → `data` →
