@@ -241,6 +241,22 @@ should hold the router back.
 Anything that must be available to the first screen (a repository, a cubit)
 belongs in `CoreModule`, not in `main()`.
 
+## Where to put a new screen
+
+Before creating anything, decide which of the three cases it is:
+
+1. **A screen of an existing feature** — a new file in that module's
+   `screens/<name>/`, a route class next to the module's other routes, and a
+   cubit under `cubits/`. No new module.
+2. **A feature that does not exist yet** — a new
+   `lib/modules/<name>_module/`, wired with one line in
+   `lib/modules/app_module/app_module.dart`.
+3. **A dialog or a bottom sheet** — not a route at all. Put it in the module
+   that opens it, next to the screen.
+
+A route is registered where its module already registers routes; do not add a
+second place for registration.
+
 ## Code skeleton
 
 **Three layers, dependencies point downwards only:** `modules` → `data` →
@@ -278,6 +294,23 @@ dialog decides how to draw it. It can be extended without touching the dialog:
 `builder` gives an item its own look, `onTap` handles it inside. By default the
 dialog returns `value` and the screen switches on its own enum, so a new item is
 a new enum value, a new list entry and a new branch.
+
+## What is not worth adding
+
+The list above says what to reuse. This is the other half: paths that look
+convenient and are not.
+
+- **A copy of a shared widget** next to a screen ("it only differs a little").
+  The copy drifts and the fix lands in one of the two.
+- **`toJson` on a model** — see **Adding a field**.
+- **A top-level model field for something the server does not return** — it is
+  `null` everywhere and ignored on save. Use `extra_data`.
+- **A new module for one screen.** A module is a route subtree with its own
+  injector; a screen that belongs to an existing feature goes into that
+  module's `screens/`.
+- **A new shared singleton** outside `CoreModule` when two modules need it — it
+  cannot be reached across modules any other way.
+- **A wording of our own for a server error** — show `detail`.
 
 ## Errors: show the server's text
 
