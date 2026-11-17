@@ -9,6 +9,9 @@ import 'localized_value.dart';
 /// зашифрованим, як назви вправ/форм), `tags` — список `{name}` звичайними
 /// рядками (не шифруються).
 class Note extends Equatable {
+  /// Технічна назва типу для довідника `content_type` (`Note`).
+  static const String verboseName = 'Note';
+
   const Note({
     required this.id,
     this.text = const LocalizedValue(),

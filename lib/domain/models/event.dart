@@ -12,6 +12,9 @@ import 'localized_value.dart';
 /// `null`, если ещё идёт). `extraData` — произвольные данные из `extra_data`
 /// (обычный словарь, структуру не интерпретируем).
 class Event extends Equatable {
+  /// Технічна назва типу для довідника `content_type` (`Event`).
+  static const String verboseName = 'Event';
+
   const Event({
     required this.id,
     this.title = const LocalizedValue(),

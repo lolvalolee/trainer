@@ -9,6 +9,9 @@ import 'localized_value.dart';
 /// [on] — увімкнено статус чи ні; перемикається
 /// `POST /api/user-status/<pk>/switch/`.
 class UserStatus extends Equatable {
+  /// Технічна назва типу для довідника `content_type` (`User status`).
+  static const String verboseName = 'User status';
+
   const UserStatus({required this.id, this.name = const LocalizedValue(), this.on = false});
 
   factory UserStatus.fromJson(Map<String, dynamic> json) => UserStatus(
