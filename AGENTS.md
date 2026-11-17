@@ -134,6 +134,39 @@ The current route is read in `lib/utils/navigate_mixin.dart`; the pieces
 themselves are described below: **Code skeleton**, **Encrypted fields**,
 **Errors**.
 
+## Adding a field
+
+Two cases, and they differ in where the field actually goes.
+
+**A field the backend already returns** — a model field:
+
+- the model is an immutable class with `Equatable`, a `const` constructor and a
+  `factory fromJson`; every field is `final` and listed in `props`, otherwise
+  equality breaks silently;
+- JSON is read through the helpers in `lib/utils/json.dart` (`asMap`, etc.), not
+  by casting: on web a map arrives as `ImmutableMap`;
+- a field the server computes (for example `PointType.totalAmount`) is not sent
+  back — it is described as read-only in the model doc comment;
+- models carry no `toJson`: requests are built in the api by hand, field by
+  field. That is deliberate — `PATCH` sends only what changed, so a model-wide
+  serialiser would send the whole object. The two exceptions are value objects
+  that are sent whole inside a request body: `LocalizedValue` and
+  `CustomFormItem`.
+
+**A field the backend does not have** — goes to `extra_data.N*`:
+
+- nothing changes in the model: `extraData` is already a `Map<String, dynamic>?`
+  read with `asMap(json['extra_data'])`;
+- the api passes the map straight into the body under `'extra_data'`; a key
+  added to that map is enough for it to be stored and filtered with
+  `extra_data__<key>`;
+- it is edited in the form through `ExtraFieldRow`
+  (`lib/widgets/app_core/extra_field_row.dart`), the same widget the event,
+  point type and exercise forms reuse.
+
+Do not invent a top-level model field for something the server will not return:
+it will be `null` on every fetched object and silently ignored on save.
+
 ## Code skeleton
 
 **Three layers, dependencies point downwards only:** `modules` → `data` →
