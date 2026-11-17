@@ -295,6 +295,19 @@ dialog decides how to draw it. It can be extended without touching the dialog:
 dialog returns `value` and the screen switches on its own enum, so a new item is
 a new enum value, a new list entry and a new branch.
 
+## Tests
+
+Tests live in `test/` and run with `flutter test`.
+
+They are **regression tests, not coverage**: each one guards a concrete thing
+that used to be broken, and the file says which one in its doc comment. For
+example `auth_guard_test` pins the `onError` branch (a 401 arrives there, not
+in `onResponse`) and `training_skip_test` pins `extra_data.skipped` reaching
+the model, which broke on web where `is Map<String, dynamic>` returned false.
+
+So: add a test when a change fixes something that could silently come back,
+and write down in the test what broke. Do not add a test for every getter.
+
 ## What is not worth adding
 
 The list above says what to reuse. This is the other half: paths that look
