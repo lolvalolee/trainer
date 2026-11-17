@@ -34,9 +34,6 @@ and `lib/modules/core_module.dart` (what is shared between modules).
 
 ## Terminology
 
-- **`N*`** — any key name inside `extra_data`. The placeholder used below and
-  in tasks: "add a field `N*`" means the field lives in `extra_data.N*`, not as
-  a top-level model field.
 - **`extra_data`** — a flat `Map<String, dynamic>?` on many models, filled in
   by the user. See **What you can and cannot change** and **Encrypted fields**.
 
@@ -47,8 +44,8 @@ endpoint, a new field on the server, or a changed response cannot be shipped
 from here — so in practice very little can be invented.
 
 **The exception is `extra_data`.** When a screen needs a field the backend does
-not have, the field is added **on the frontend** and its value is sent under
-`extra_data.N*`, where `N*` is any key name. No server change is needed:
+not have, the field is added **on the frontend** and its value is sent under a
+key of your choosing inside `extra_data`. No server change is needed:
 `extra_data` is a free-form flat map (see **Encrypted fields**), stored as typed
 and filterable with `extra_data__<key>`.
 
@@ -153,13 +150,14 @@ Two cases, and they differ in where the field actually goes.
   that are sent whole inside a request body: `LocalizedValue` and
   `CustomFormItem`.
 
-**A field the backend does not have** — goes to `extra_data.N*`:
+**A field the backend does not have** — goes to `extra_data`, under a key of
+your choosing:
 
 - nothing changes in the model: `extraData` is already a `Map<String, dynamic>?`
   read with `asMap(json['extra_data'])`;
-- the api passes the map straight into the body under `'extra_data'`; a key
-  added to that map is enough for it to be stored and filtered with
-  `extra_data__<key>`;
+- the api passes the map straight into the body under `'extra_data'`; adding
+  `'reps': 12` to it is all it takes for the value to be stored and filtered
+  with `extra_data__reps`;
 - it is edited in the form through `ExtraFieldRow`
   (`lib/widgets/app_core/extra_field_row.dart`), the same widget the event,
   point type and exercise forms reuse.
