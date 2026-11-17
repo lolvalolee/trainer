@@ -200,6 +200,20 @@ feature — the list, the details, the form.
 - `AuthApiException` and `StateError` are the two catches; the message is the
   text from the server (see **Errors**), not a wording of our own.
 
+## Text and translation
+
+UI strings come from `easy_localization` with three locales (`uk`, `en`, `ru`,
+English as fallback): `assets/translations/*.json`, read in code as
+`'common.add'.tr()`. The keys are shared, so **never delete or rename one** —
+266 call sites depend on them.
+
+When a new string is needed, add a key to all three JSON files under the
+existing section names; a key present in one locale and missing in another is a
+bug. A key added only to code will throw at render time in the other locales.
+
+This is a client for one user's own data: it is not translated for a public
+audience, so keeping the three files in sync is enough — no new locales.
+
 ## Code skeleton
 
 **Three layers, dependencies point downwards only:** `modules` → `data` →
