@@ -3,6 +3,43 @@
 Rules and knowledge for anyone — human or AI — changing the code, including
 after a fork.
 
+This is a **Flutter client for personal planning**: calendar events, habits,
+regular (repeating) events, trainings, exercises, notes, custom forms,
+conditions, rewards and reward point types, user statuses, scripts and API
+keys. About twenty feature modules, one folder each (`app_module` is the root,
+`core_module` the shared injector, the rest are features).
+
+## Orientation
+
+```
+lib/
+├── main.dart              entry point: initialisation before the first frame
+├── app.dart               MaterialApp: theme, locale, router, auth guard
+├── domain/models/         immutable models with copyWith / Equatable
+├── data/
+│   ├── services/          one BaseApi subclass per resource
+│   └── repositories/      the only places that know where data comes from
+├── modules/               one folder per feature
+│   ├── core_module.dart   shared singletons, exportedBinds
+│   ├── routes_interface.dart
+│   └── <feature>_module/  routes, cubits, screens
+├── resources/             constants, theme
+├── utils/                 navigation, time, crypto helpers
+└── widgets/app_core/      shared widgets
+```
+
+Where to start reading:
+
+- `lib/main.dart` → `lib/app.dart` — how the app boots, the router and the auth
+  guard;
+- `lib/modules/routes_interface.dart` — how navigation is described (see
+  `lib/utils/navigate_mixin.dart` for how the current path is read);
+- `lib/modules/core_module.dart` — what is shared between modules;
+- any `<feature>_module/` — the shape a feature takes.
+
+The pieces themselves are described below: **Code skeleton**,
+**Encrypted fields**, **Errors**.
+
 ## Encrypted fields
 
 Some values are encrypted **on the device before they are sent** and decrypted
