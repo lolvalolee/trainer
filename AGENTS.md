@@ -77,6 +77,12 @@ keys in selection order (`CryptoJsAes.encrypt`) and decrypted through
 `LocalizedValue.deciphered` with passwords from `KeyVaultRepository`. The keys
 the value was encrypted with are kept in `LocalizedValue.keys`.
 
+**The model type is `LocalizedValue`** (`lib/domain/models/localized_value.dart`):
+`value` is the stored text — the plain string, or the ciphertext when the field
+is encrypted — and `keys` is the list of key names or `null`. Any text field of
+the backend has this shape, so `name.value` and `name.keys` is how it is read
+everywhere.
+
 **Rules the widget enforces itself** — forms must not repeat them:
 
 - **No key password → the field is `disabled`.** Not decrypted means not
@@ -142,6 +148,11 @@ Two cases, and they differ in where the field actually goes.
   equality breaks silently;
 - JSON is read through the helpers in `lib/utils/json.dart` (`asMap`, etc.), not
   by casting: on web a map arrives as `ImmutableMap`;
+- `id` is read as `(json['id'] as num?)?.toInt() ?? 0`: `id == 0` means
+  "not created yet", not an error;
+- a model is never mutated in place — a change means a new instance.
+  `copyWith` exists only on models edited locally (settings, session, custom
+  forms); do not add it just to change a field once;
 - a field the server computes (for example `PointType.totalAmount`) is not sent
   back — it is described as read-only in the model doc comment;
 - models carry no `toJson`: requests are built in the api by hand, field by
