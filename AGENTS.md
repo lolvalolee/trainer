@@ -32,6 +32,34 @@ Where to start reading: `lib/main.dart` → `lib/app.dart` (boot, router, auth
 guard), then `lib/modules/routes_interface.dart` (how navigation is described)
 and `lib/modules/core_module.dart` (what is shared between modules).
 
+## Terminology
+
+- **`N*`** — any key name inside `extra_data`. The placeholder used below and
+  in tasks: "add a field `N*`" means the field lives in `extra_data.N*`, not as
+  a top-level model field.
+- **`extra_data`** — a flat `Map<String, dynamic>?` on many models, filled in
+  by the user. See **What you can and cannot change** and **Encrypted fields**.
+
+## What you can and cannot change
+
+**There is no backend in this repository, and no access to one.** A new
+endpoint, a new field on the server, or a changed response cannot be shipped
+from here — so in practice very little can be invented.
+
+**The exception is `extra_data`.** When a screen needs a field the backend does
+not have, the field is added **on the frontend** and its value is sent under
+`extra_data.N*`, where `N*` is any key name. No server change is needed:
+`extra_data` is a free-form flat map (see **Encrypted fields**), stored as typed
+and filterable with `extra_data__<key>`.
+
+The limits, so this does not turn into inventing a schema:
+
+- **one level only** — scalars, no nested objects;
+- **the key must be stable** — filtering and later code rely on it;
+- **`Condition` is the exception**: its `extra_data` keys are condition
+  parameters from `ConditionField`, not free-form names;
+- **never secrets** — `extra_data` is not encrypted.
+
 ## Encrypted fields
 
 Some values are encrypted **on the device before they are sent** and decrypted
