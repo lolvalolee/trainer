@@ -1,8 +1,15 @@
 import 'package:equatable/equatable.dart';
 
 import '../../utils/json.dart';
+import 'event.dart';
+import 'habit.dart';
+import 'message.dart';
+import 'note.dart';
 import 'point_type.dart';
+import 'regular_event.dart';
+import 'reward.dart';
 import 'training.dart';
+import 'user_status.dart';
 
 /// Запис «показ на головній» з `GET /api/main-page-display/`.
 ///
@@ -10,8 +17,10 @@ import 'training.dart';
 /// обʼєкт через `content_type_id` + `content_object`; тип названо рядком у
 /// `content_object_verbose_name` (`"UserTraining"`, `"Reward"` тощо).
 ///
-/// Підтримуємо тренування ([toTraining]) і типи нагород ([toPointType]);
-/// запис іншого типу обидва методи повернуть як `null` — його пропускаємо.
+/// Для кожного підтриманого типу є свій `to<Model>()`: картки на головній
+/// різні, тож розбір і показ тримаємо окремо по типу. Новий тип = новий
+/// `to<Model>()` тут, нова гілка в `_itemsView` і нова картка на екрані.
+/// Запис непідтриманого типу всі методи повернуть `null` — його пропускаємо.
 class MainPageDisplayItem extends Equatable {
   const MainPageDisplayItem({
     required this.id,
@@ -63,6 +72,55 @@ class MainPageDisplayItem extends Equatable {
     final data = contentObject;
     if (data == null || verboseName != PointType.verboseName) return null;
     return PointType.fromJson(data);
+  }
+
+  /// Событие, якщо тип запису — `Event`; інакше `null`.
+  Event? toEvent() {
+    final data = contentObject;
+    if (data == null || verboseName != Event.verboseName) return null;
+    return Event.fromJson(data);
+  }
+
+  /// Регулярное событие, якщо тип запису — `RegularEvent`; інакше `null`.
+  RegularEvent? toRegularEvent() {
+    final data = contentObject;
+    if (data == null || verboseName != RegularEvent.verboseName) return null;
+    return RegularEvent.fromJson(data);
+  }
+
+  /// Привычка, якщо тип запису — `UserHabit`; інакше `null`.
+  Habit? toHabit() {
+    final data = contentObject;
+    if (data == null || verboseName != Habit.verboseName) return null;
+    return Habit.fromJson(data);
+  }
+
+  /// Награда, якщо тип запису — `Reward`; інакше `null`.
+  Reward? toReward() {
+    final data = contentObject;
+    if (data == null || verboseName != Reward.verboseName) return null;
+    return Reward.fromJson(data);
+  }
+
+  /// Статус користувача, якщо тип запису — `User status`; інакше `null`.
+  UserStatus? toUserStatus() {
+    final data = contentObject;
+    if (data == null || verboseName != UserStatus.verboseName) return null;
+    return UserStatus.fromJson(data);
+  }
+
+  /// Записка, якщо тип запису — `Note`; інакше `null`.
+  Note? toNote() {
+    final data = contentObject;
+    if (data == null || verboseName != Note.verboseName) return null;
+    return Note.fromJson(data);
+  }
+
+  /// Повідомлення, якщо тип запису — `Message`; інакше `null`.
+  Message? toMessage() {
+    final data = contentObject;
+    if (data == null || verboseName != Message.verboseName) return null;
+    return Message.fromJson(data);
   }
 
   @override

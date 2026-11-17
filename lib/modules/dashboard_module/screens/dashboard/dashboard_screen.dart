@@ -5,9 +5,15 @@ import 'package:flutter_modular/flutter_modular.dart';
 
 import '../../../../data/repositories/key_vault_repository.dart';
 import '../../../../domain/models/event.dart';
+import '../../../../domain/models/habit.dart';
 import '../../../../domain/models/main_page_display_item.dart';
+import '../../../../domain/models/message.dart';
+import '../../../../domain/models/note.dart';
 import '../../../../domain/models/point_type.dart';
+import '../../../../domain/models/regular_event.dart';
+import '../../../../domain/models/reward.dart';
 import '../../../../domain/models/training.dart';
+import '../../../../domain/models/user_status.dart';
 import '../../../../resources/constants.dart';
 import '../../../../widgets/app_core/actions_dialog.dart';
 import '../../../../widgets/app_core/app_page.dart';
@@ -212,9 +218,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   /// Список карток. Записи, які не вміємо показати, відкидаємо.
   ///
-  /// Порядок — як у відповіді сервера: тренування й типи нагород
-  /// перемішуються в тому порядку, у якому їх закріпили.
+  /// Порядок — як у відповіді сервера: картки різних типів перемішуються в
+  /// тому порядку, у якому обʼєкти закріпили. Тип визначає `to<Model>()`
+  /// моделі запису, а картка у кожного типу своя.
   Widget _itemsView(List<MainPageDisplayItem> items) {
+    final passwordFor = _keyVault.passwordFor;
     final cards = <Widget>[];
     for (final item in items) {
       if (item.toTraining() case final Training training?) {
@@ -225,8 +233,54 @@ class _DashboardScreenState extends State<DashboardScreen> {
         cards.add(
           _PointTypeCard(
             pointType: pointType,
-            passwordFor: _keyVault.passwordFor,
+            passwordFor: passwordFor,
           ),
+        );
+      } else if (item.toEvent() case final Event event?) {
+        cards.add(
+          _TitleCard(
+            icon: Icons.event_outlined,
+            title: event.title.deciphered(passwordFor),
+          ),
+        );
+      } else if (item.toRegularEvent() case final RegularEvent regularEvent?) {
+        cards.add(
+          _TitleCard(
+            icon: Icons.repeat,
+            title: regularEvent.name.deciphered(passwordFor),
+          ),
+        );
+      } else if (item.toHabit() case final Habit habit?) {
+        cards.add(
+          _TitleCard(
+            icon: Icons.check_circle_outline,
+            title: habit.name.deciphered(passwordFor),
+          ),
+        );
+      } else if (item.toReward() case final Reward reward?) {
+        cards.add(
+          _TitleCard(
+            icon: Icons.emoji_events_outlined,
+            title: reward.name.deciphered(passwordFor),
+          ),
+        );
+      } else if (item.toUserStatus() case final UserStatus userStatus?) {
+        cards.add(
+          _TitleCard(
+            icon: Icons.badge_outlined,
+            title: userStatus.name.deciphered(passwordFor),
+          ),
+        );
+      } else if (item.toNote() case final Note note?) {
+        cards.add(
+          _TitleCard(
+            icon: Icons.sticky_note_2_outlined,
+            title: note.text.deciphered(passwordFor),
+          ),
+        );
+      } else if (item.toMessage() case final Message message?) {
+        cards.add(
+          _TitleCard(icon: Icons.message_outlined, title: message.title),
         );
       }
     }
@@ -328,6 +382,44 @@ Future<DateTime?> showDateTimePicker({
 }
 
 /// Картка одного тренування: лише заголовок, клік веде на екран деталей.
+/// Картка обʼєкта на головній, у якого поки що показуємо лише назву.
+///
+/// Спільна для всіх типів, окрім тренування і типу нагороди: у них свої
+/// картки з додатковими даними. Коли в типа зʼявиться своє відображення,
+/// він отримує власну картку в `_itemsView`, як `_TrainingCard`.
+class _TitleCard extends StatelessWidget {
+  const _TitleCard({required this.icon, required this.title});
+
+  final IconData icon;
+
+  /// Уже розшифрована назва; порожня — покажемо заглушку «без назви».
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(cardRadius),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, color: theme.colorScheme.primary),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              title.trim().isEmpty ? 'common.noName'.tr() : title,
+              style: theme.textTheme.bodyMedium,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// Картка типу нагороди на головній: назва (шифроване поле) і залишок балів.
 ///
 /// Натиск не веде нікуди — окремого екрана для типу нагороди немає;
