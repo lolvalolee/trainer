@@ -86,6 +86,24 @@ the value was encrypted with are kept in `LocalizedValue.keys`.
   "send the previous value", otherwise the server would wipe the field.
 - **`extra_data` is not encrypted** — it is arbitrary user data, whatever was
   typed is stored. Never put secrets there.
+
+**What `extra_data` is.** A **flat** `Map<String, dynamic>?` on many models
+(`Event`, `Exercise`, `Training`, `TrainingExercise`, `Condition`,
+`PointType`, ...). The user fills it in for themselves; the app and the library
+do not interpret it and do not reserve key names.
+
+- **One level only** — values are scalars (`String`, `int`, `bool`, an ISO
+  datetime), never nested objects.
+- **It exists for filtering.** The backend accepts `extra_data__<key>` query
+  parameters, including lookups; `__` is the operator separator, so a key name
+  cannot contain it.
+- **One exception, and it is important:** for `Condition` the keys are **not**
+  free-form — they are the condition's action parameters, listed in
+  `lib/domain/models/condition.dart` (`ConditionField`). Adding a condition
+  means picking a key from there, not inventing one.
+- The user edits it through `ExtraFieldRow`
+  (`lib/widgets/app_core/extra_field_row.dart`), reused by the event, point
+  type and exercise forms.
 - **Deleting a key in use is the server's business**, not the frontend's: keys
   are per user, and a "foreign or deleted key" is not handled on the client.
 
