@@ -214,6 +214,33 @@ bug. A key added only to code will throw at render time in the other locales.
 This is a client for one user's own data: it is not translated for a public
 audience, so keeping the three files in sync is enough — no new locales.
 
+## Boot and the first frame
+
+`lib/main.dart` holds only what must exist **before the first frame** — no
+application logic:
+
+- `WidgetsFlutterBinding.ensureInitialized()` first: plugins (storage,
+  localisation) must not touch the platform while the channel is still closed;
+- timezone data, then `EasyLocalization.ensureInitialized()`;
+- `runApp` wraps `App` in `ModularApp(module: AppModule())` — that is what
+  switches on the router and the injector — and in `EasyLocalization`.
+
+Application initialisation is **not** in `main.dart`: it is `_initialise()` in
+`lib/app.dart`, run once from `addPostFrameCallback` in `initState` (binds are
+already registered by then). It loads the token, settings and encryption keys,
+and only then sets `_ready`, which is what builds the router.
+
+The point of the flag: a page reload on a deep route (F5) must not reach the
+API before the token is read from disk — otherwise every request fails with
+"no access token". That is why initialisation lives in `App`, not on the splash
+screen it used to be.
+
+Version check and the user socket start **after** that, in parallel: neither
+should hold the router back.
+
+Anything that must be available to the first screen (a repository, a cubit)
+belongs in `CoreModule`, not in `main()`.
+
 ## Code skeleton
 
 **Three layers, dependencies point downwards only:** `modules` → `data` →
