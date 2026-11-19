@@ -20,6 +20,10 @@ import '../../../../widgets/app_core/app_page.dart';
 import '../../../core/auth_cubit.dart';
 import '../../../encryption_keys_module/cubits/encryption_keys_cubit.dart';
 import '../../../messages_module/cubits/messages/messages_cubit.dart';
+import '../../../calendar_module/calendar_routes_config.dart';
+import '../../../habits_module/habits_routes_config.dart';
+import '../../../regular_events_module/regular_events_routes_config.dart';
+import '../../../reward_module/reward_routes_config.dart';
 import '../../../training_module/training_routes_config.dart';
 import '../../cubits/current_events/current_events_cubit.dart';
 import '../../cubits/main_page_display/main_page_display_cubit.dart';
@@ -241,6 +245,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           _TitleCard(
             icon: Icons.event_outlined,
             title: event.title.deciphered(passwordFor),
+            onTap: () => Modular.to.pushNamed(EventEditRoute(event.id).path()),
           ),
         );
       } else if (item.toRegularEvent() case final RegularEvent regularEvent?) {
@@ -248,6 +253,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
           _TitleCard(
             icon: Icons.repeat,
             title: regularEvent.name.deciphered(passwordFor),
+            onTap: () => Modular.to.pushNamed(
+              RegularEventDetailRoute(regularEvent.id).path(),
+            ),
           ),
         );
       } else if (item.toHabit() case final Habit habit?) {
@@ -255,6 +263,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
           _TitleCard(
             icon: Icons.check_circle_outline,
             title: habit.name.deciphered(passwordFor),
+            onTap: () =>
+                Modular.to.pushNamed(HabitDetailRoute(habit.id).path()),
           ),
         );
       } else if (item.toReward() case final Reward reward?) {
@@ -262,9 +272,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
           _TitleCard(
             icon: Icons.emoji_events_outlined,
             title: reward.name.deciphered(passwordFor),
+            onTap: () => Modular.to.pushNamed(
+              RewardViewRoute(rewardId: reward.id).path(),
+            ),
           ),
         );
       } else if (item.toUserStatus() case final UserStatus userStatus?) {
+        // Экрана конкретного статуса нет — только общий список.
         cards.add(
           _TitleCard(
             icon: Icons.badge_outlined,
@@ -272,6 +286,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
         );
       } else if (item.toNote() case final Note note?) {
+        // Экрана конкретной записки нет — только список и создание.
         cards.add(
           _TitleCard(
             icon: Icons.sticky_note_2_outlined,
@@ -279,6 +294,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
         );
       } else if (item.toMessage() case final Message message?) {
+        // Экрана одного сообщения нет — только общий список.
         cards.add(
           _TitleCard(icon: Icons.message_outlined, title: message.title),
         );
@@ -388,22 +404,21 @@ Future<DateTime?> showDateTimePicker({
 /// картки з додатковими даними. Коли в типа зʼявиться своє відображення,
 /// він отримує власну картку в `_itemsView`, як `_TrainingCard`.
 class _TitleCard extends StatelessWidget {
-  const _TitleCard({required this.icon, required this.title});
+  const _TitleCard({required this.icon, required this.title, this.onTap});
 
   final IconData icon;
 
   /// Уже розшифрована назва; порожня — покажемо заглушку «без назви».
   final String title;
 
+  /// Перехід на екран обʼєкта. `null` — клікати нікуди (екрана немає).
+  final VoidCallback? onTap;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Container(
+    final row = Padding(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(cardRadius),
-      ),
       child: Row(
         children: [
           Icon(icon, color: theme.colorScheme.primary),
@@ -414,7 +429,29 @@ class _TitleCard extends StatelessWidget {
               style: theme.textTheme.bodyMedium,
             ),
           ),
+          if (onTap != null)
+            Icon(Icons.chevron_right, color: theme.colorScheme.outline),
         ],
+      ),
+    );
+
+    if (onTap == null) {
+      return Container(
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surface,
+          borderRadius: BorderRadius.circular(cardRadius),
+        ),
+        child: row,
+      );
+    }
+
+    return Material(
+      color: theme.colorScheme.surface,
+      borderRadius: BorderRadius.circular(cardRadius),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(cardRadius),
+        onTap: onTap,
+        child: row,
       ),
     );
   }
