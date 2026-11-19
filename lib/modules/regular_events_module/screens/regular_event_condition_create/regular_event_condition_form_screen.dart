@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
 import '../../../../data/repositories/regular_event_repository.dart';
@@ -18,6 +19,9 @@ import '../../../../widgets/app_core/submit_button.dart';
 /// - `CASE_NOT_STARTED` → час (`extra_data.to`);
 /// - `CASE_REGULAR_EVENT_POST_FINISHED` → час (`extra_data.duration`,
 ///   секунди від початку доби);
+/// - `CASE_ONGOING_DURATION_GREATER` → тривалість у хвилинах
+///   (`extra_data.duration`, **ціле число секунд** — сервер приймає тільки
+///   `int`);
 /// - `ACTION_SEND_NOTIFY` → текст (`extra_data.message`);
 /// - `ACTION_RUN_SCRIPT` → вибір скрипта (`extra_data.script`).
 ///
@@ -73,6 +77,13 @@ class _RegularEventConditionFormScreenState
   /// спрацювання.
   TimeOfDay? _duration;
 
+  /// Тривалість для `CASE_ONGOING_DURATION_GREATER` у **хвилинах**.
+  ///
+  /// Іде в `extra_data.duration` цілими секундами (`хвилини * 60`): сервер
+  /// приймає тільки `int`, а «тривалість більше ніж 15 хвилин» — це те, що
+  /// людина реально вводить, а не секунди від початку доби.
+  final TextEditingController _ongoingDuration = TextEditingController();
+
   bool _saving = false;
 
   @override
@@ -110,6 +121,7 @@ class _RegularEventConditionFormScreenState
   @override
   void dispose() {
     _message.dispose();
+    _ongoingDuration.dispose();
     super.dispose();
   }
 
@@ -132,6 +144,10 @@ class _RegularEventConditionFormScreenState
   /// часу `duration`.
   bool get _needsDuration =>
       _case?.value == ConditionCase.regularEventPostFinished;
+
+  /// Чи обрано подію «тривалість більша за» — тоді показуємо поле хвилин.
+  bool get _needsOngoingDuration =>
+      _case?.value == ConditionCase.ongoingDurationGreater;
 
   /// Відкриває вибір часу. Початкове значення — вже обране або поточна година.
   Future<void> _pickTill() async {
@@ -190,6 +206,16 @@ class _RegularEventConditionFormScreenState
       }
       extraData[ConditionField.duration] = _secondsOfDay(duration);
     }
+    if (caseOption.value == ConditionCase.ongoingDurationGreater) {
+      // Хвилини з поля → цілі секунди: `extra_data` приймає тільки скаляр, а
+      // сервер — тільки `int`.
+      final minutes = int.tryParse(_ongoingDuration.text.trim());
+      if (minutes == null || minutes <= 0) {
+        AppNotice.error('Введіть тривалість у хвилинах');
+        return;
+      }
+      extraData[ConditionField.duration] = minutes * 60;
+    }
     if (actionOption.value == ConditionAction.sendNotify) {
       final message = _message.text.trim();
       if (message.isEmpty) return;
@@ -247,6 +273,22 @@ class _RegularEventConditionFormScreenState
                         label: 'До часу',
                         value: _till,
                         onTap: _pickTill,
+                      ),
+                    ],
+                    // Тривалість у хвилинах — лише для події «тривалість
+                    // більша за».
+                    if (_needsOngoingDuration) ...[
+                      const SizedBox(height: 16),
+                      TextField(
+                        controller: _ongoingDuration,
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                        ],
+                        decoration: const InputDecoration(
+                          labelText: 'Тривалість, хвилин',
+                          suffixText: 'хв',
+                        ),
                       ),
                     ],
                     // Поле часу — лише для події «завершено, але не
