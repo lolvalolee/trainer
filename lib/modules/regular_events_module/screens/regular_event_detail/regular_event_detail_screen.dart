@@ -12,6 +12,7 @@ import '../../../../widgets/app_core/app_message.dart';
 import '../../../../widgets/app_core/app_page.dart';
 import '../../cubits/regular_event_detail/regular_event_detail_cubit.dart';
 import '../../cubits/regular_events/regular_events_cubit.dart';
+import '../../cubits/sub_tasks/sub_tasks_cubit.dart';
 import '../../regular_events_routes_config.dart';
 import 'sub_tasks_tab.dart';
 
@@ -38,6 +39,7 @@ class _RegularEventDetailScreenState extends State<RegularEventDetailScreen> {
   final RegularEventsCubit _listCubit = Modular.get<RegularEventsCubit>();
   final RegularEventDetailCubit _detailCubit =
       Modular.get<RegularEventDetailCubit>();
+  final SubTasksCubit _subTasksCubit = Modular.get<SubTasksCubit>();
   final KeyVaultRepository _keyVault = Modular.get<KeyVaultRepository>();
 
   @override
@@ -115,6 +117,7 @@ class _RegularEventDetailScreenState extends State<RegularEventDetailScreen> {
                               SubTasksTab(
                                 regularEventId: widget.eventId,
                                 passwordFor: passwordFor,
+                                cubit: _subTasksCubit,
                               ),
                             ],
                           ),

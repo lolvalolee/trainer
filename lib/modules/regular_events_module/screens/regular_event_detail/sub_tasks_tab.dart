@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_modular/flutter_modular.dart';
 
 import '../../../../resources/constants.dart';
 import '../../../../widgets/app_core/actions_dialog.dart';
@@ -26,10 +27,17 @@ class SubTasksTab extends StatefulWidget {
     super.key,
     required this.regularEventId,
     required this.passwordFor,
+    this.cubit,
   });
 
   /// Id регулярної події — уходит в фильтр и в `create`.
   final int regularEventId;
+
+  /// Кубіт таба. Если не передан — берётся из інжектора модуля
+  /// (`Modular.get`). Экраны проекта не строят `Provider`-дерево, тож
+  /// `context.read` здесь не работает: кубит приходит либо снаружи, либо
+  /// напрямую из інжектора.
+  final SubTasksCubit? cubit;
 
   /// Пароль ключа за назвою — щоб розшифрувати заголовок і опис.
   final String? Function(String name) passwordFor;
@@ -39,18 +47,23 @@ class SubTasksTab extends StatefulWidget {
 }
 
 class _SubTasksTabState extends State<SubTasksTab> {
-  /// Кубіт створює сторінка деталей — таб лише читає його стан.
-  SubTasksCubit? _cubit;
+  /// Кубіт живёт в [RegularEventsModule]; таб только читает его состояние.
+  late final SubTasksCubit _cubit = widget.cubit ?? Modular.get<SubTasksCubit>();
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    // Кубит живёт в RegularEventsModule; берём его из контекста, чтобы
-    // таб можно было использовать в любом экране модуля.
-    final cubit = context.read<SubTasksCubit>();
-    if (!identical(cubit, _cubit)) {
-      _cubit = cubit;
-      if (cubit.state is! SubTasksReady) cubit.load(widget.regularEventId);
+  void initState() {
+    super.initState();
+    // `load` не сбрасывает готовый список в `Loading`, тож повторное
+    // открытие таба показывает старое, пока не придёт свежее.
+    _cubit.load(widget.regularEventId);
+  }
+
+  @override
+  void didUpdateWidget(SubTasksTab oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Переехали на другую регулярную подію — другой список.
+    if (oldWidget.regularEventId != widget.regularEventId) {
+      _cubit.load(widget.regularEventId);
     }
   }
 
@@ -58,7 +71,7 @@ class _SubTasksTabState extends State<SubTasksTab> {
   Future<void> _create() async {
     final draft = await SubTaskFormDialog.show(context);
     if (draft == null || !mounted) return;
-    final ok = await _cubit!.create(
+    final ok = await _cubit.create(
       title: draft.title,
       description: draft.description,
       status: draft.status,
@@ -71,7 +84,7 @@ class _SubTasksTabState extends State<SubTasksTab> {
   Future<void> _edit(SubTask item) async {
     final draft = await SubTaskFormDialog.show(context, initial: item);
     if (draft == null || !mounted) return;
-    final ok = await _cubit!.update(
+    final ok = await _cubit.update(
       item.id,
       title: draft.title,
       description: draft.description,
@@ -83,7 +96,7 @@ class _SubTasksTabState extends State<SubTasksTab> {
 
   /// Удаляет подзадачу.
   Future<void> _delete(SubTask item) async {
-    final ok = await _cubit!.delete(item.id);
+    final ok = await _cubit.delete(item.id);
     if (!mounted) return;
     _report(ok, 'regularEvents.subTasks.deleted', 'regularEvents.subTasks.deleteError');
   }
@@ -123,7 +136,7 @@ class _SubTasksTabState extends State<SubTasksTab> {
       AppNotice.success(successKey.tr());
       return;
     }
-    final error = _cubit!.takeError();
+    final error = _cubit.takeError();
     AppNotice.error(error == null || error.isEmpty ? errorKey.tr() : error);
   }
 
@@ -156,7 +169,7 @@ class _SubTasksTabState extends State<SubTasksTab> {
             title: 'common.unknownError'.tr(),
             subtitle: message.isEmpty ? null : message,
             actionLabel: 'common.retry'.tr(),
-            onAction: () => _cubit!.load(widget.regularEventId),
+            onAction: () => _cubit.load(widget.regularEventId),
           ),
         SubTasksReady(:final items) => items.isEmpty
             ? AppMessage(
