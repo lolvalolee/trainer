@@ -47,7 +47,7 @@ class SubTasksTab extends StatefulWidget {
 }
 
 class _SubTasksTabState extends State<SubTasksTab> {
-  /// Кубіт живёт в [RegularEventsModule]; таб только читает его состояние.
+  /// Кубіт живе в модулі регулярних подій; таб лише читає його стан.
   late final SubTasksCubit _cubit = widget.cubit ?? Modular.get<SubTasksCubit>();
 
   @override
