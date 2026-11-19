@@ -7,20 +7,32 @@ import 'api_error.dart';
 import 'auth_api.dart';
 import 'base_api.dart';
 
-/// Обгортка над `/api/subtask/`.
+/// Обгортка над подзадачами: `/api/subtask/` і вкладений шлях регулярної події.
 ///
-/// Сервер віддає пагінований список, беремо `results`. Список фільтрується
-/// за регулярною подією: `?regular_event=<id>`.
+/// Подзадача — самостійна сущность, а приналежність до події — **звʼязок**
+/// m2m, тож шляхи розділені:
+/// - **створити й привʼязати** — `POST /api/regular-event/<pk>/sub-task/`
+///   (власник у шляху, а не в тілі: його не можна розсогласувати з правами);
+/// - **читати** — `GET /api/subtask/?regular_event=<id>`;
+/// - **змінити** — `PUT /api/subtask/<pk>/`;
+/// - **видалити** — `DELETE /api/subtask/<pk>/`.
 ///
-/// Особливості ендпоінта, перевірені на живому сервері:
-/// - **`PATCH` не поддерживается** (404) — редагування йде через `PUT`,
+/// Особливості ендпоінтів, перевірені на живому сервері:
+/// - `POST` у вкладений шлях відповідає **200** і повертає створений обʼєкт;
+/// - **`PATCH` не підтримується** (404) — редагування йде через `PUT`,
 ///   повною заміною полів;
-/// - `title` обовʼязковий, `description` необовʼязковий;
+/// - `title` обовʼязковий, `description` необовʼязковий; обидва —
+///   шифровані (`{value, keys}`);
 /// - `status` — одне з `new`, `planned`, `in_progress`, `done`, `complete`.
 class SubTaskApi extends BaseApi {
   SubTaskApi({super.dio, super.baseUrl});
 
+  /// Колекція подзадач — `GET` / `PUT` / `DELETE` за `id`.
   static const String _path = '/api/subtask/';
+
+  /// Вкладений шлях регулярної події — створення з привʼязкою.
+  static String _byRegularEventPath(int regularEventId) =>
+      '/api/regular-event/$regularEventId/sub-task/';
 
   /// Завантажує подзадачи регулярної події [regularEventId].
   Future<List<SubTask>> fetchByRegularEvent({
@@ -44,7 +56,10 @@ class SubTaskApi extends BaseApi {
     }
   }
 
-  /// Створює подзадачу для регулярної події [regularEventId].
+  /// Створює подзадачу й привʼязує її до регулярної події [regularEventId].
+  ///
+  /// Власник іде **у шлях** (`POST /api/regular-event/<pk>/sub-task/`), а не
+  /// полем тіла — так його не можна розсогласувати з правами.
   ///
   /// [title] і [description] — готові `{value, keys}` (зашифровані, якщо
   /// вибрані ключі); [description] `null` — поле не надсилаємо.
@@ -57,9 +72,8 @@ class SubTaskApi extends BaseApi {
   }) async {
     try {
       final response = await dio.post<Map<String, dynamic>>(
-        url(_path),
+        url(_byRegularEventPath(regularEventId)),
         data: {
-          'regular_event': regularEventId,
           'title': title.toJson(),
           if (description != null) 'description': description.toJson(),
           'status': status,
