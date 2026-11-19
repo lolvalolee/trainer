@@ -13,6 +13,7 @@ import '../../../../widgets/app_core/app_page.dart';
 import '../../cubits/regular_event_detail/regular_event_detail_cubit.dart';
 import '../../cubits/regular_events/regular_events_cubit.dart';
 import '../../regular_events_routes_config.dart';
+import 'sub_tasks_tab.dart';
 
 /// Екран перегляду однієї регулярної події.
 ///
@@ -49,7 +50,7 @@ class _RegularEventDetailScreenState extends State<RegularEventDetailScreen> {
 
   @override
   Widget build(BuildContext context) => DefaultTabController(
-        length: 2,
+        length: 3,
         child: AppPage(
           title: 'regularEvents.title'.tr(),
           child: BlocBuilder<RegularEventsCubit, RegularEventsState>(
@@ -72,6 +73,7 @@ class _RegularEventDetailScreenState extends State<RegularEventDetailScreen> {
                     tabs: [
                       Tab(text: 'События'),
                       Tab(text: 'Условия'),
+                      Tab(text: 'Подзадачи'),
                     ],
                   ),
                   Expanded(
@@ -109,6 +111,10 @@ class _RegularEventDetailScreenState extends State<RegularEventDetailScreen> {
                                 onRetry: () =>
                                     _detailCubit.loadConditions(widget.eventId),
                                 onAdd: _openCreateCondition,
+                              ),
+                              SubTasksTab(
+                                regularEventId: widget.eventId,
+                                passwordFor: passwordFor,
                               ),
                             ],
                           ),
