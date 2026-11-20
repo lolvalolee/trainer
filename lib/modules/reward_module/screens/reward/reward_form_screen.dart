@@ -7,7 +7,6 @@ import '../../../../domain/models/reward.dart';
 import '../../../../widgets/app_core/app_notice.dart';
 import '../../../../widgets/app_core/app_page.dart';
 import '../../../../widgets/app_core/encrypted_text_field.dart';
-import '../../../encryption_keys_module/cubits/encryption_keys_cubit.dart';
 import '../../cubits/reward_cubit.dart';
 import '../../../../widgets/app_core/submit_button.dart';
 
@@ -27,7 +26,6 @@ class RewardFormScreen extends StatefulWidget {
 
 class _RewardFormScreenState extends State<RewardFormScreen> {
   final RewardCubit _cubit = Modular.get<RewardCubit>();
-  final EncryptionKeysCubit _keysCubit = Modular.get<EncryptionKeysCubit>();
 
   /// Готове до відправки значення (або `null`, якщо поле не заповнили).
   LocalizedValue? _name;
@@ -43,10 +41,8 @@ class _RewardFormScreenState extends State<RewardFormScreen> {
   void initState() {
     super.initState();
     _initialName = _findReward()?.name;
-    // `EncryptedTextField` сам вантажить список ключів, але після першого
-    // введення — тож перше натискання клавіші припадало б на порожній список
-    // і `onChanged` не викликався б. Тягнемо ключі заздалегідь.
-    _keysCubit.load();
+    // Ключі завантажені на старті застосунку (`App._initialise`) — список
+    // уже є, поки користувач почне вводити назву.
   }
 
   /// Дістає нагороду зі стану кубіта за id (список уже завантажено).

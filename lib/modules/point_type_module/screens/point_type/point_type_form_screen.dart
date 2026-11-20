@@ -12,7 +12,6 @@ import '../../../../widgets/app_core/app_notice.dart';
 import '../../../../widgets/app_core/app_page.dart';
 import '../../../../widgets/app_core/encrypted_text_field.dart';
 import '../../../../widgets/app_core/extra_field_row.dart';
-import '../../../encryption_keys_module/cubits/encryption_keys_cubit.dart';
 import '../../../custom_form_module/cubits/custom_forms/custom_forms_cubit.dart';
 import '../../cubits/point_type_cubit.dart';
 import '../../../../widgets/app_core/submit_button.dart';
@@ -42,7 +41,6 @@ class _PointTypeFormScreenState extends State<PointTypeFormScreen> {
   final PointTypeCubit _cubit = Modular.get<PointTypeCubit>();
   final CustomFormsCubit _formsCubit = Modular.get<CustomFormsCubit>();
   final KeyVaultRepository _keyVault = Modular.get<KeyVaultRepository>();
-  final EncryptionKeysCubit _keysCubit = Modular.get<EncryptionKeysCubit>();
 
   /// Готове до відправки значення (або `null`, якщо поле не заповнили).
   LocalizedValue? _name;
@@ -85,9 +83,8 @@ class _PointTypeFormScreenState extends State<PointTypeFormScreen> {
     // Форми потрібні для вибору на табі extra_data. Вантажимо самі, якщо
     // даних ще немає — не сподіваємось на попередні екрани.
     if (_formsCubit.state is! CustomFormsReady) _formsCubit.load();
-    // Ключі — заздалегідь: інакше перше введення в `EncryptedTextField`
-    // відбувається, поки їхній список ще порожній, і `onChanged` не спрацьовує.
-    _keysCubit.load();
+    // Ключі вже завантажені на старті застосунку (`App._initialise`), тож
+    // тут їх не тягнемо повторно.
   }
 
   /// Дістає тип нагороди зі стану кубіта за id (список уже завантажено).

@@ -10,6 +10,7 @@ import 'modules/app_module/cubits/splash/splash_cubit.dart';
 import 'modules/core/auth_cubit.dart';
 import 'modules/core/settings_cubit.dart';
 import 'modules/core/user_socket_cubit.dart';
+import 'modules/encryption_keys_module/cubits/encryption_keys_cubit.dart';
 import 'modules/login_module/login_routes_config.dart';
 import 'resources/constants.dart';
 import 'resources/theme/app_text_styles.dart';
@@ -79,6 +80,12 @@ class _AppState extends State<App> {
       // показуємо застосунок: екран входу зможе відпрацювати далі.
     }
 
+    // Список ключів шифрування — один раз на старті: його читають
+    // `EncryptedTextField`, форма ключа й іконка замка в панелі. Помилку
+    // ковтаємо: без ключів працює все, крім шифрованих полів, а вони
+    // перезапитають список самі при відкритті.
+    await _loadEncryptionKeys();
+
     // Версія бекенду — паралельно з каналом: вона не потрібна для входу, і
     // роутер не повинен чекати на неї.
     _checkVersions();
@@ -88,6 +95,22 @@ class _AppState extends State<App> {
     _startUserSocket();
 
     if (mounted) setState(() => _ready = true);
+  }
+
+  /// Вантажить список ключів шифрування (id, назва, контрольна фраза).
+  ///
+  /// Тільки для залогінених: без сесії запит гарантовано дасть 401 і
+  /// викине зайвий сигнал «сесія істекла» на екрані входу.
+  Future<void> _loadEncryptionKeys() async {
+    try {
+      final auth = Modular.tryGet<AuthCubit>();
+      final keys = Modular.tryGet<EncryptionKeysCubit>();
+      if (auth == null || keys == null) return;
+      if (!auth.state.isLoggedIn) return;
+      await keys.load();
+    } catch (_) {
+      // Ключі — не привід ламати старт. Поле шифрування довантажить їх саме.
+    }
   }
 
   /// Тягне версію бекенду й вирішує, чи показувати попередження.

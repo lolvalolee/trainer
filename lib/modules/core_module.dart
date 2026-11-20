@@ -2,6 +2,7 @@ import 'package:flutter_modular/flutter_modular.dart';
 
 import '../data/repositories/auth_repository.dart';
 import '../data/repositories/content_type_repository.dart';
+import '../data/repositories/encryption_key_repository.dart';
 import '../data/repositories/key_vault_repository.dart';
 import '../data/repositories/main_page_display_repository.dart';
 import '../resources/app_version.dart';
@@ -9,11 +10,13 @@ import '../data/repositories/settings_repository.dart';
 import '../data/repositories/version_repository.dart';
 import '../data/services/auth_api.dart';
 import '../data/services/content_type_api.dart';
+import '../data/services/encryption_key_api.dart';
 import '../data/services/main_page_display_api.dart';
 import '../data/services/version_api.dart';
 import 'core/auth_cubit.dart';
 import 'core/settings_cubit.dart';
 import 'core/user_socket_cubit.dart';
+import 'encryption_keys_module/cubits/encryption_keys_cubit.dart';
 
 /// Єдине джерело правди для репозиторіїв і сервісів.
 ///
@@ -62,6 +65,21 @@ class CoreModule extends Module {
         api: i<VersionApi>(),
         appVersion: AppVersion.current,
       ),
+    );
+
+    // Ключі шифрування: список потрібен і формі ключа, і кожному
+    // `EncryptedTextField`, і іконці замка в панелі. Тримаємо його в ядрі й
+    // вантажимо один раз на старті (`App._initialise`), щоб не тягнути
+    // список у кожній формі окремо.
+    i.addLazySingleton(EncryptionKeyApi.new);
+    i.addLazySingleton(
+      () => EncryptionKeyRepository(
+        api: i<EncryptionKeyApi>(),
+        auth: i<AuthRepository>(),
+      ),
+    );
+    i.addLazySingleton(
+      () => EncryptionKeysCubit(repository: i<EncryptionKeyRepository>()),
     );
 
     // Загальний для застосунку кубіт. Lazy, а не eager: eager-binds будуються
