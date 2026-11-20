@@ -1,8 +1,12 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
 import '../../data/repositories/key_vault_repository.dart';
+import '../../domain/models/encryption_key.dart';
 import '../../domain/models/localized_value.dart';
+import '../../modules/encryption_keys_module/cubits/encryption_keys_cubit.dart';
+import 'decrypt_key_dialog.dart';
 
 /// Текст зашифрованого поля, який сам оновлюється після введення пароля.
 ///
@@ -14,6 +18,10 @@ import '../../domain/models/localized_value.dart';
 /// Чому не через `EncryptionKeysCubit`: кубіт знає тільки список ключів
 /// (`id`, назва, контрольна фраза) і на введення пароля не емітить нічого.
 /// Паролі живуть у [KeyVaultRepository] — він і є джерелом подій.
+///
+/// Заглушка клікабельна: тап по ній просить пароль ключа, якого бракує
+/// ([DecryptKeyDialog]), і після успіху текст перебудовується на місці —
+/// із екрана йти не треба.
 ///
 /// ```dart
 /// DecipheredText(value: reward.name, style: theme.textTheme.bodyMedium)
@@ -54,6 +62,9 @@ class DecipheredText extends StatefulWidget {
 }
 
 class _DecipheredTextState extends State<DecipheredText> {
+  /// Заглушка для значення без пароля — те саме, що дає `deciphered`.
+  static const String _placeholder = 'not decrypted';
+
   late final KeyVaultRepository _vault = Modular.get<KeyVaultRepository>();
 
   @override
@@ -76,19 +87,72 @@ class _DecipheredTextState extends State<DecipheredText> {
     if (mounted) setState(() {});
   }
 
+  /// Перший ключ, пароля для якого немає. `null` — паролі є для всіх.
+  String? get _missingPasswordKey {
+    for (final name in widget.value.keys ?? const <String>[]) {
+      final password = _vault.passwordFor(name);
+      if (password == null || password.isEmpty) return name;
+    }
+    return null;
+  }
+
+  /// Просить пароль для ключа, якого бракує.
+  ///
+  /// Контрольна фраза береться зі списку ключів ([EncryptionKeysCubit]);
+  /// без неї перевірити пароль неможливо — тоді нічого не робимо.
+  Future<void> _askPassword(String keyName) async {
+    final keysCubit = Modular.tryGet<EncryptionKeysCubit>();
+    final state = keysCubit?.state;
+    if (state is! EncryptionKeysReady) return;
+
+    EncryptionKey? key;
+    for (final candidate in state.keys) {
+      if (candidate.name == keyName) {
+        key = candidate;
+        break;
+      }
+    }
+    final phrase = key?.checkPhrase;
+    if (key == null || phrase == null || phrase.isEmpty || !mounted) return;
+
+    final password = await showDialog<String>(
+      context: context,
+      builder: (context) => DecryptKeyDialog(
+        cipherText: phrase,
+        initialKey: _vault.passwordFor(key!.name),
+      ),
+    );
+    if (password == null) return;
+    // Сховище повідомить слухачів — текст перебудується сам.
+    await _vault.save(key.name, password);
+  }
+
   @override
   Widget build(BuildContext context) {
     final text = widget.value.deciphered(_vault.passwordFor);
     final empty = widget.emptyText;
     final shown = text.trim().isEmpty && empty != null ? empty : text;
 
-    return Text(
+    final content = Text(
       shown,
       key: widget.textKey,
       style: widget.style,
       maxLines: widget.maxLines,
       overflow: widget.overflow,
       textAlign: widget.textAlign,
+    );
+
+    // Заглушка — це і є «потрібен пароль»: робимо її клікабельною.
+    final missingKey = text == _placeholder ? _missingPasswordKey : null;
+    if (missingKey == null) return content;
+
+    return InkWell(
+      onTap: () => _askPassword(missingKey),
+      borderRadius: BorderRadius.circular(4),
+      child: Tooltip(
+        message: 'encryptionKeys.decryptTitle'.tr(),
+        child: content,
+      ),
     );
   }
 }
