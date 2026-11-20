@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 /// Локальне сховище введених користувачем ключів-паролів.
 ///
 /// Пароль, яким користувач шифрує/розшифровує текст, тримаємо в **памʼяті**,
@@ -11,7 +13,12 @@
 ///
 /// [clear] викликається при виході з акаунта: чужому користувачу ці паролі
 /// бачити не можна.
-class KeyVaultRepository {
+///
+/// Це [ChangeNotifier]: `EncryptionKeysCubit` знає лише **список** ключів і про
+/// введений пароль не повідомляє нічого. Тож саме тут повідомляємо слухачів —
+/// на це перебудовуються [DecipheredText] і `EncryptedTextField`, і заглушка
+/// «not decrypted» замінюється розшифрованим текстом без перебудови екрана.
+class KeyVaultRepository extends ChangeNotifier {
   /// назва ключа → пароль. Тримаємо в пам'яті, щоб читати без await із UI.
   Map<String, String> _passwords = {};
 
@@ -25,18 +32,24 @@ class KeyVaultRepository {
   String? passwordFor(String name) => _passwords[name];
 
   /// Зберігає пароль для ключа з назвою [name].
+  ///
+  /// Повідомляє слухачів: на введений пароль перебудовуються всі екрани, які
+  /// показували «not decrypted» ([DecipheredText], `EncryptedTextField`).
   Future<void> save(String name, String password) async {
     _passwords = {..._passwords, name: password};
+    notifyListeners();
   }
 
   /// Забуває пароль для ключа з назвою [name].
   Future<void> remove(String name) async {
     _passwords = Map<String, String>.from(_passwords)..remove(name);
+    notifyListeners();
   }
 
   /// Стирає всі паролі. Викликається при виході з акаунта.
   Future<void> clear() async {
     _passwords = {};
+    notifyListeners();
   }
 }
 

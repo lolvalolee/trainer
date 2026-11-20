@@ -1,0 +1,94 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_modular/flutter_modular.dart';
+
+import '../../data/repositories/key_vault_repository.dart';
+import '../../domain/models/localized_value.dart';
+
+/// Текст зашифрованого поля, який сам оновлюється після введення пароля.
+///
+/// Показує `value.deciphered(...)`: розшифрований текст, а якщо пароля немає —
+/// заглушку `"not decrypted"`. Коли користувач уводить пароль,
+/// [KeyVaultRepository] повідомляє слухачів, і **лише цей** текст
+/// перебудовується: екран цілком перемальовувати не треба.
+///
+/// Чому не через `EncryptionKeysCubit`: кубіт знає тільки список ключів
+/// (`id`, назва, контрольна фраза) і на введення пароля не емітить нічого.
+/// Паролі живуть у [KeyVaultRepository] — він і є джерелом подій.
+///
+/// ```dart
+/// DecipheredText(value: reward.name, style: theme.textTheme.bodyMedium)
+/// ```
+class DecipheredText extends StatefulWidget {
+  const DecipheredText({
+    super.key,
+    required this.value,
+    this.style,
+    this.maxLines,
+    this.overflow,
+    this.textAlign,
+    this.emptyText,
+    this.textKey,
+  });
+
+  /// Значення з моделі: `name`, `title`, `description` — усе, що
+  /// [LocalizedValue].
+  final LocalizedValue value;
+
+  /// Стиль тексту. `null` — бере [`DefaultTextStyle`] батька.
+  final TextStyle? style;
+
+  /// Скільки рядків показувати; `null` — скільки влізе.
+  final int? maxLines;
+  final TextOverflow? overflow;
+  final TextAlign? textAlign;
+
+  /// Що показати, якщо розшифрований текст порожній (наприклад `common.noName`).
+  /// `null` — показати порожній рядок як є.
+  final String? emptyText;
+
+  /// Ключ для самого `Text` (пошук у тестах і `find.text`).
+  final Key? textKey;
+
+  @override
+  State<DecipheredText> createState() => _DecipheredTextState();
+}
+
+class _DecipheredTextState extends State<DecipheredText> {
+  late final KeyVaultRepository _vault = Modular.get<KeyVaultRepository>();
+
+  @override
+  void initState() {
+    super.initState();
+    _vault.addListener(_onPasswordsChanged);
+  }
+
+  @override
+  void dispose() {
+    _vault.removeListener(_onPasswordsChanged);
+    super.dispose();
+  }
+
+  /// Пароль ввели або стерли — перерахувати цей текст.
+  ///
+  /// Порожній `setState` перебудовує лише цей елемент; `deciphered` віддасть
+  /// готове з кеша, тож зайвого AES не буде.
+  void _onPasswordsChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final text = widget.value.deciphered(_vault.passwordFor);
+    final empty = widget.emptyText;
+    final shown = text.trim().isEmpty && empty != null ? empty : text;
+
+    return Text(
+      shown,
+      key: widget.textKey,
+      style: widget.style,
+      maxLines: widget.maxLines,
+      overflow: widget.overflow,
+      textAlign: widget.textAlign,
+    );
+  }
+}

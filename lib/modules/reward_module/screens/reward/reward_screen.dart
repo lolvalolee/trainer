@@ -3,12 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
-import '../../../../data/repositories/key_vault_repository.dart';
 import '../../../../domain/models/reward.dart';
 import '../../../../widgets/app_core/actions_dialog.dart';
 import '../../../../widgets/app_core/app_message.dart';
 import '../../../../widgets/app_core/app_notice.dart';
 import '../../../../widgets/app_core/app_page.dart';
+import '../../../../widgets/app_core/deciphered_text.dart';
 import '../../cubits/reward_cubit.dart';
 import '../../reward_routes_config.dart';
 
@@ -26,7 +26,6 @@ class RewardScreen extends StatefulWidget {
 
 class _RewardScreenState extends State<RewardScreen> {
   final RewardCubit _cubit = Modular.get<RewardCubit>();
-  final KeyVaultRepository _keyVault = Modular.get<KeyVaultRepository>();
 
   @override
   void initState() {
@@ -122,7 +121,6 @@ class _RewardScreenState extends State<RewardScreen> {
                       separatorBuilder: (_, __) => const SizedBox(height: 8),
                       itemBuilder: (context, index) => _RewardCard(
                         reward: rewards[index],
-                        passwordFor: _keyVault.passwordFor,
                         onOpen: () => _openView(rewards[index]),
                         onActions: () => _openActions(rewards[index]),
                       ),
@@ -140,15 +138,11 @@ enum _RewardAction { edit, delete }
 class _RewardCard extends StatelessWidget {
   const _RewardCard({
     required this.reward,
-    required this.passwordFor,
     required this.onOpen,
     required this.onActions,
   });
 
   final Reward reward;
-
-  /// Пароль ключа за назвою — для розшифровки [Reward.name].
-  final String? Function(String name) passwordFor;
 
   /// Клік по назві — екран перегляду.
   final VoidCallback onOpen;
@@ -159,7 +153,6 @@ class _RewardCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final title = reward.name.deciphered(passwordFor).trim();
 
     return Card(
       margin: EdgeInsets.zero,
@@ -175,9 +168,11 @@ class _RewardCard extends StatelessWidget {
                 onTap: onOpen,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 12),
-                  child: Text(
-                    title.isEmpty ? 'Нагорода #${reward.id}' : title,
+                  // Перебудовується сама, коли вводять пароль ключа.
+                  child: DecipheredText(
+                    value: reward.name,
                     style: theme.textTheme.titleSmall,
+                    emptyText: 'Нагорода #${reward.id}',
                   ),
                 ),
               ),

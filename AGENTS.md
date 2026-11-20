@@ -136,6 +136,24 @@ do not interpret it and do not reserve key names.
 **To prefill a value programmatically** (a training copying a regular event's
 title, for example) use `EncryptedFieldPrefill`.
 
+**Showing a decrypted value outside a form.** In a list or on a details screen
+use `DecipheredText` (`lib/widgets/app_core/deciphered_text.dart`), not
+`value.deciphered(passwordFor)` written by hand:
+
+```dart
+DecipheredText(value: reward.name, style: theme.textTheme.titleSmall, emptyText: '…')
+```
+
+It rebuilds **itself** when a password is entered, so the whole screen does not
+have to be rebuilt and a `"not decrypted"` placeholder is never left behind.
+
+**Where the password event comes from.** Not from `EncryptionKeysCubit`: it
+holds only the **list** of keys (`id`, name, check phrase) and emits nothing
+when a password is typed. Passwords live in `KeyVaultRepository`, which is a
+`ChangeNotifier` — `save`, `remove` and `clear` notify. Anything that shows
+decrypted text listens to the repository, not to the cubit. `EncryptedTextField`
+does the same internally, which is why it refreshes on its own.
+
 The current route is read in `lib/utils/navigate_mixin.dart`; the pieces
 themselves are described below: **Code skeleton**, **Encrypted fields**,
 **Errors**.
