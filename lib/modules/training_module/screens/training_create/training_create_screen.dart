@@ -11,6 +11,7 @@ import '../../../../widgets/app_core/app_notice.dart';
 import '../../../../widgets/app_core/assign_to_main_page_tab.dart';
 import '../../../../widgets/app_core/app_page.dart';
 import '../../../../widgets/app_core/datetime_field.dart';
+import '../../../../widgets/app_core/deciphered_text.dart';
 import '../../../../widgets/app_core/encrypted_text_field.dart';
 import '../../../core/auth_cubit.dart';
 import '../../../exercises_module/cubits/exercises/exercises_cubit.dart';
@@ -98,6 +99,7 @@ class _TrainingCreateScreenState extends State<TrainingCreateScreen> {
   /// заглушку «not decrypted» у полі безглуздо. Ключі передаємо завжди, щоб
   /// заголовок шифрувався так само, як було зашифровано джерело.
   void _applyRegularEvent(RegularEvent event) {
+    // Тут потрібен саме текст, а не віджет: він іде в поле вводу.
     final deciphered = event.name.deciphered(_keyVault.passwordFor);
     final usable = deciphered.isNotEmpty && deciphered != 'not decrypted';
 
@@ -265,7 +267,6 @@ class _TrainingCreateScreenState extends State<TrainingCreateScreen> {
                     key: ValueKey(_entries[i].uid),
                     entry: _entries[i],
                     exercises: exercises,
-                    passwordFor: _keyVault.passwordFor,
                     onChanged: (entry) =>
                         setState(() => _entries[i] = entry),
                     onRemove: () => setState(() => _entries.removeAt(i)),
@@ -291,7 +292,6 @@ class _TrainingCreateScreenState extends State<TrainingCreateScreen> {
                 return _RegularEventPicker(
                   events: events,
                   selectedId: _regularEventId,
-                  passwordFor: _keyVault.passwordFor,
                   onSelected: _applyRegularEvent,
                 );
               },
@@ -342,14 +342,12 @@ class _ExerciseRow extends StatelessWidget {
     super.key,
     required this.entry,
     required this.exercises,
-    required this.passwordFor,
     required this.onChanged,
     required this.onRemove,
   });
 
   final _TrainEntry entry;
   final List<UserExercise> exercises;
-  final String? Function(String name) passwordFor;
   final ValueChanged<_TrainEntry> onChanged;
   final VoidCallback onRemove;
 
@@ -373,10 +371,9 @@ class _ExerciseRow extends StatelessWidget {
                 for (final exercise in exercises)
                   DropdownMenuItem(
                     value: exercise.id,
-                    child: Text(
-                      exercise.name.deciphered(passwordFor).isEmpty
-                          ? 'common.noName'.tr()
-                          : exercise.name.deciphered(passwordFor),
+                    child: DecipheredText(
+                      value: exercise.name,
+                      emptyText: 'common.noName'.tr(),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
@@ -416,13 +413,11 @@ class _RegularEventPicker extends StatelessWidget {
   const _RegularEventPicker({
     required this.events,
     required this.selectedId,
-    required this.passwordFor,
     required this.onSelected,
   });
 
   final List<RegularEvent> events;
   final int? selectedId;
-  final String? Function(String name) passwordFor;
   final ValueChanged<RegularEvent> onSelected;
 
   @override
@@ -443,10 +438,9 @@ class _RegularEventPicker extends StatelessWidget {
         for (final event in events)
           DropdownMenuItem(
             value: event.id,
-            child: Text(
-              event.name.deciphered(passwordFor).isEmpty
-                  ? 'common.noName'.tr()
-                  : event.name.deciphered(passwordFor),
+            child: DecipheredText(
+              value: event.name,
+              emptyText: 'common.noName'.tr(),
               overflow: TextOverflow.ellipsis,
             ),
           ),

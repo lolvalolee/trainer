@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
-import '../../../../data/repositories/key_vault_repository.dart';
 import '../../../../domain/models/custom_form.dart';
 import '../../../../resources/constants.dart';
 import '../../../../widgets/app_core/app_message.dart';
 import '../../../../widgets/app_core/app_page.dart';
+import '../../../../widgets/app_core/deciphered_text.dart';
 import '../../custom_form_routes_config.dart';
 import '../../cubits/custom_forms/custom_forms_cubit.dart';
 
@@ -23,7 +23,6 @@ class CustomFormsScreen extends StatefulWidget {
 
 class _CustomFormsScreenState extends State<CustomFormsScreen> {
   final CustomFormsCubit _cubit = Modular.get<CustomFormsCubit>();
-  final KeyVaultRepository _keyVault = Modular.get<KeyVaultRepository>();
 
   @override
   void initState() {
@@ -102,7 +101,6 @@ class _CustomFormsScreenState extends State<CustomFormsScreen> {
                   )
                 : _FormsList(
                     forms: forms,
-                    passwordFor: _keyVault.passwordFor,
                     onDelete: _confirmDelete,
                   ),
           },
@@ -114,14 +112,12 @@ class _CustomFormsScreenState extends State<CustomFormsScreen> {
 class _FormsList extends StatelessWidget {
   const _FormsList({
     required this.forms,
-    required this.passwordFor,
     required this.onDelete,
   });
 
   final List<CustomForm> forms;
 
   /// Пароль ключа за його назвою — щоб розшифрувати назву форми.
-  final String? Function(String name) passwordFor;
   final ValueChanged<CustomForm> onDelete;
 
   @override
@@ -134,7 +130,6 @@ class _FormsList extends StatelessWidget {
       separatorBuilder: (_, __) => const SizedBox(height: 10),
       itemBuilder: (context, index) {
         final form = forms[index];
-        final title = form.name.deciphered(passwordFor);
         return Container(
           key: ValueKey(form.id),
           padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
@@ -148,9 +143,10 @@ class _FormsList extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      title.isEmpty ? 'common.noName'.tr() : title,
+                    DecipheredText(
+                      value: form.name,
                       style: theme.textTheme.bodyMedium,
+                      emptyText: 'common.noName'.tr(),
                     ),
                     if (form.items.isNotEmpty)
                       Padding(

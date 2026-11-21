@@ -4,10 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
-import '../../../../data/repositories/key_vault_repository.dart';
 import '../../../../domain/models/event.dart';
+import '../../../../domain/models/localized_value.dart';
 import '../../../../widgets/app_core/app_message.dart';
 import '../../../../widgets/app_core/app_page.dart';
+import '../../../../widgets/app_core/deciphered_text.dart';
 import '../../../core/auth_cubit.dart';
 import '../../cubits/calendar/calendar_cubit.dart';
 import '../../calendar_routes_config.dart';
@@ -29,7 +30,6 @@ class CalendarScreen extends StatefulWidget {
 
 class _CalendarScreenState extends State<CalendarScreen> {
   final CalendarCubit _cubit = Modular.get<CalendarCubit>();
-  final KeyVaultRepository _keyVault = Modular.get<KeyVaultRepository>();
   final AuthCubit _auth = Modular.get<AuthCubit>();
 
   /// Контролер подій пакета: сам розкладає їх по днях і годинах.
@@ -153,7 +153,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
     return CalendarEventData<Event>(
       event: event,
       date: day,
-      title: event.title.deciphered(_keyVault.passwordFor),
+      // Назву в сітці малює `_eventTileBuilder` з `DecipheredText` за
+      // `event.event`; поле пакета обовʼязкове, але не використовується.
+      title: '',
       // Гранична подія без часу старту — «весь день», щоб не зникла з сітки.
       startTime: start,
       endTime: end ?? start?.add(const Duration(hours: 1)),
@@ -298,6 +300,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
   ) {
     if (events.isEmpty) return const SizedBox.shrink();
     final event = events.first;
+    final domain = event.event;
     final hasRoom = boundary.height > 34;
 
     return Container(
@@ -311,8 +314,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            event.title.isEmpty ? 'common.noName'.tr() : event.title,
+          // Джерело назви — `event` самого пакета (`CalendarEventData.event`),
+          // а не рядок `title`: текст має показувати себе сам, щоб
+          // перебудуватися на введений пароль.
+          DecipheredText(
+            value: domain?.title ?? const LocalizedValue(value: ''),
+            emptyText: 'common.noName'.tr(),
             maxLines: hasRoom ? 2 : 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(

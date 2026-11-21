@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
-import '../../../../data/repositories/key_vault_repository.dart';
 import '../../../../data/repositories/main_page_display_repository.dart';
 import '../../../../domain/models/regular_event.dart';
 import '../../../../resources/constants.dart';
@@ -11,6 +10,7 @@ import '../../../../widgets/app_core/actions_dialog.dart';
 import '../../../../widgets/app_core/app_message.dart';
 import '../../../../widgets/app_core/app_notice.dart';
 import '../../../../widgets/app_core/app_page.dart';
+import '../../../../widgets/app_core/deciphered_text.dart';
 import '../../../core/auth_cubit.dart';
 import '../../cubits/regular_events/regular_events_cubit.dart';
 import '../../regular_events_routes_config.dart';
@@ -26,7 +26,6 @@ class RegularEventsScreen extends StatefulWidget {
 
 class _RegularEventsScreenState extends State<RegularEventsScreen> {
   final RegularEventsCubit _cubit = Modular.get<RegularEventsCubit>();
-  final KeyVaultRepository _keyVault = Modular.get<KeyVaultRepository>();
   final AuthCubit _auth = Modular.get<AuthCubit>();
   final MainPageDisplayRepository _mainPageDisplay =
       Modular.get<MainPageDisplayRepository>();
@@ -204,7 +203,6 @@ class _RegularEventsScreenState extends State<RegularEventsScreen> {
                   )
                 : _EventsList(
                     events: events,
-                    passwordFor: _keyVault.passwordFor,
                     onActions: _openActions,
                     onOpen: _openDetail,
                   ),
@@ -222,7 +220,6 @@ class _RegularEventsScreenState extends State<RegularEventsScreen> {
 class _EventsList extends StatelessWidget {
   const _EventsList({
     required this.events,
-    required this.passwordFor,
     required this.onActions,
     required this.onOpen,
   });
@@ -230,7 +227,6 @@ class _EventsList extends StatelessWidget {
   final List<RegularEvent> events;
 
   /// Пароль ключа за назвою — щоб розшифрувати назву події.
-  final String? Function(String name) passwordFor;
 
   /// Відкрити модальне вікно дій над подією (шестерёнка).
   final ValueChanged<RegularEvent> onActions;
@@ -248,7 +244,6 @@ class _EventsList extends StatelessWidget {
       separatorBuilder: (_, __) => const SizedBox(height: 10),
       itemBuilder: (context, index) {
         final event = events[index];
-        final name = event.name.deciphered(passwordFor);
         final weekdays = [
           for (final day in event.weekdays)
             _weekdayLabel(day),
@@ -273,9 +268,10 @@ class _EventsList extends StatelessWidget {
                         onTap: () => onOpen(event),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(vertical: 4),
-                          child: Text(
-                            name.isEmpty ? 'common.noName'.tr() : name,
+                          child: DecipheredText(
+                            value: event.name,
                             style: theme.textTheme.bodyMedium,
+                            emptyText: 'common.noName'.tr(),
                           ),
                         ),
                       ),

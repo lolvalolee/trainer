@@ -10,6 +10,7 @@ import '../../../../domain/models/regular_event.dart';
 import '../../../../resources/constants.dart';
 import '../../../../widgets/app_core/app_message.dart';
 import '../../../../widgets/app_core/app_page.dart';
+import '../../../../widgets/app_core/deciphered_text.dart';
 import '../../cubits/regular_event_detail/regular_event_detail_cubit.dart';
 import '../../cubits/regular_events/regular_events_cubit.dart';
 import '../../cubits/sub_tasks/sub_tasks_cubit.dart';
@@ -66,9 +67,10 @@ class _RegularEventDetailScreenState extends State<RegularEventDetailScreen> {
                   if (event != null)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 16),
-                      child: Text(
-                        _title(event, passwordFor),
+                      child: DecipheredText(
+                        value: event.name,
                         style: Theme.of(context).textTheme.titleLarge,
+                        emptyText: 'common.noName'.tr(),
                       ),
                     ),
                   const TabBar(
@@ -147,15 +149,6 @@ class _RegularEventDetailScreenState extends State<RegularEventDetailScreen> {
     }
     return null;
   }
-
-  /// Назва події (розшифрована, з фолбеком).
-  String _title(
-    RegularEvent event,
-    String? Function(String name) passwordFor,
-  ) {
-    final name = event.name.deciphered(passwordFor);
-    return name.isEmpty ? 'common.noName'.tr() : name;
-  }
 }
 
 /// Таб «События»: список екземплярів регулярної події.
@@ -217,7 +210,6 @@ class _EventCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final title = event.title.deciphered(passwordFor);
 
     return Container(
       key: ValueKey(event.id),
@@ -232,9 +224,10 @@ class _EventCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(
-                  title.isEmpty ? 'common.noName'.tr() : title,
+                child: DecipheredText(
+                  value: event.title,
                   style: theme.textTheme.bodyMedium,
+                  emptyText: 'common.noName'.tr(),
                 ),
               ),
               if (event.isRunning)

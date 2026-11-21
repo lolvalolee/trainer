@@ -7,6 +7,7 @@ import '../../../../resources/constants.dart';
 import '../../../../widgets/app_core/actions_dialog.dart';
 import '../../../../widgets/app_core/app_message.dart';
 import '../../../../widgets/app_core/app_notice.dart';
+import '../../../../widgets/app_core/deciphered_text.dart';
 import '../../../../domain/models/sub_task.dart';
 import '../../cubits/sub_tasks/sub_tasks_cubit.dart';
 import 'sub_task_form_dialog.dart';
@@ -208,8 +209,6 @@ class _SubTaskCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final model = subTask;
-    final title = model.title.deciphered(passwordFor);
-    final description = model.description?.deciphered(passwordFor) ?? '';
 
     return Container(
       key: ValueKey(model.id),
@@ -227,9 +226,10 @@ class _SubTaskCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    title.trim().isEmpty ? 'common.noName'.tr() : title,
+                  DecipheredText(
+                    value: model.title,
                     style: theme.textTheme.bodyMedium,
+                    emptyText: 'common.noName'.tr(),
                   ),
                   const SizedBox(height: 4),
                   Text(
@@ -238,11 +238,14 @@ class _SubTaskCard extends StatelessWidget {
                       color: theme.colorScheme.outline,
                     ),
                   ),
-                  if (description.trim().isNotEmpty) ...[
+                  if (model.description != null) ...[
                     const SizedBox(height: 4),
-                    Text(
-                      description,
+                    // Заглушка замість опису не показується: якщо пароля немає,
+                    // `emptyText` дає порожній рядок і блок лишається пустим.
+                    DecipheredText(
+                      value: model.description!,
                       style: theme.textTheme.bodySmall,
+                      emptyText: '',
                     ),
                   ],
                 ],
