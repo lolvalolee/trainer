@@ -19,9 +19,13 @@ import 'decrypt_key_dialog.dart';
 /// (`id`, назва, контрольна фраза) і на введення пароля не емітить нічого.
 /// Паролі живуть у [KeyVaultRepository] — він і є джерелом подій.
 ///
-/// Заглушка клікабельна: тап по ній просить пароль ключа, якого бракує
-/// ([DecryptKeyDialog]), і після успіху текст перебудовується на місці —
-/// із екрана йти не треба.
+/// Коли пароля немає, поруч із заглушкою показується іконка замка — **окрема**
+/// кнопка вводу пароля ([DecryptKeyDialog]). Після успіху текст перебудовується
+/// на місці, із екрана йти не треба.
+///
+/// Сам текст лишається некликабельним: якщо батько обгорнув його в посилання
+/// (рядок списку, що веде на екран перегляду), тап по тексту має робити те, що
+/// робить посилання, а не відкривати модалку.
 ///
 /// ```dart
 /// DecipheredText(value: reward.name, style: theme.textTheme.bodyMedium)
@@ -142,17 +146,26 @@ class _DecipheredTextState extends State<DecipheredText> {
       textAlign: widget.textAlign,
     );
 
-    // Заглушка — це і є «потрібен пароль»: робимо її клікабельною.
+    // Текст лишається некликабельним: тап по ньому робить те, що зробив
+    // батько (рядок списку веде на екран перегляду).
     final missingKey = text == _placeholder ? _missingPasswordKey : null;
     if (missingKey == null) return content;
 
-    return InkWell(
-      onTap: () => _askPassword(missingKey),
-      borderRadius: BorderRadius.circular(4),
-      child: Tooltip(
-        message: 'encryptionKeys.decryptTitle'.tr(),
-        child: content,
-      ),
+    // Замок — окрема кнопка вводу пароля, поруч із заглушкою.
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(child: content),
+        const SizedBox(width: 4),
+        IconButton(
+          icon: const Icon(Icons.lock_outline, size: 18),
+          padding: EdgeInsets.zero,
+          constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+          visualDensity: VisualDensity.compact,
+          tooltip: 'encryptionKeys.decryptTitle'.tr(),
+          onPressed: () => _askPassword(missingKey),
+        ),
+      ],
     );
   }
 }
