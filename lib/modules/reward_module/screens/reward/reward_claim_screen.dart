@@ -2,10 +2,11 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
-import '../../../../data/repositories/key_vault_repository.dart';
+import '../../../../domain/models/localized_value.dart';
 import '../../../../domain/models/reward_point_price.dart';
 import '../../../../widgets/app_core/app_notice.dart';
 import '../../../../widgets/app_core/app_page.dart';
+import '../../../../widgets/app_core/deciphered_text.dart';
 import '../../../point_type_module/cubits/point_type_cubit.dart';
 import '../../cubits/reward_point_price_cubit.dart';
 import '../../../../widgets/app_core/submit_button.dart';
@@ -32,7 +33,6 @@ class RewardClaimScreen extends StatefulWidget {
 
 class _RewardClaimScreenState extends State<RewardClaimScreen> {
   final TextEditingController _record = TextEditingController();
-  final KeyVaultRepository _keyVault = Modular.get<KeyVaultRepository>();
 
   bool _saving = false;
 
@@ -103,8 +103,8 @@ class _RewardClaimScreenState extends State<RewardClaimScreen> {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    Text(
-                      _typeLabel(),
+                    _LabelText(
+                      label: _typeLabel(),
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ],
@@ -123,7 +123,9 @@ class _RewardClaimScreenState extends State<RewardClaimScreen> {
       );
 
   /// Підпис типу нагороди під полем (назва — зі списку Point type).
-  String _typeLabel() {
+  ///
+  /// `LocalizedValue` (назва типу, покаже себе сама) або готовий рядок.
+  Object _typeLabel() {
     final id = widget.price.pointTypeId;
     if (id == null) return 'Тип не вказано';
 
@@ -132,11 +134,23 @@ class _RewardClaimScreenState extends State<RewardClaimScreen> {
     if (state is! PointTypeReady) return 'Тип #$id';
 
     for (final type in state.pointTypes) {
-      if (type.id != id) continue;
-      final name = type.name.deciphered(_keyVault.passwordFor).trim();
-      if (name.isEmpty || name == 'not decrypted') return 'Тип #$id';
-      return name;
+      if (type.id == id) return type.name;
     }
     return 'Тип #$id';
   }
+}
+
+/// Підпис, який може бути як шифрованим значенням, так і готовим рядком.
+class _LabelText extends StatelessWidget {
+  const _LabelText({required this.label, this.style});
+
+  final Object label;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) => switch (label) {
+        final LocalizedValue value => DecipheredText(value: value, style: style),
+        final String text => Text(text, style: style),
+        _ => const SizedBox.shrink(),
+      };
 }

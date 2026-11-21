@@ -3,11 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
-import '../../../../data/repositories/key_vault_repository.dart';
+import '../../../../domain/models/localized_value.dart';
 import '../../../../domain/models/point_type.dart';
 import '../../../../domain/models/reward_point_price.dart';
 import '../../../../widgets/app_core/app_notice.dart';
 import '../../../../widgets/app_core/app_page.dart';
+import '../../../../widgets/app_core/deciphered_text.dart';
 import '../../../point_type_module/cubits/point_type_cubit.dart';
 import '../../cubits/reward_point_price_cubit.dart';
 import '../../../../widgets/app_core/submit_button.dart';
@@ -53,7 +54,6 @@ class RewardPriceFormScreen extends StatefulWidget {
 
 class _RewardPriceFormScreenState extends State<RewardPriceFormScreen> {
   final PointTypeCubit _pointTypes = Modular.get<PointTypeCubit>();
-  final KeyVaultRepository _keyVault = Modular.get<KeyVaultRepository>();
   final TextEditingController _price = TextEditingController();
 
   int? _pointTypeId;
@@ -173,7 +173,7 @@ class _RewardPriceFormScreenState extends State<RewardPriceFormScreen> {
               for (final type in types)
                 DropdownMenuItem(
                   value: type.id,
-                  child: Text(_typeLabel(type)),
+                  child: _LabelText(label: _typeLabel(type)),
                 ),
             ],
             onChanged: _saving
@@ -183,10 +183,24 @@ class _RewardPriceFormScreenState extends State<RewardPriceFormScreen> {
         },
       );
 
-  /// Підпис типу в списку: розшифрована назва або `Тип #<id>`.
-  String _typeLabel(PointType type) {
-    final name = type.name.deciphered(_keyVault.passwordFor).trim();
-    if (name.isEmpty || name == 'not decrypted') return 'Тип #${type.id}';
-    return name;
-  }
+  /// Підпис типу в списку: назва (`LocalizedValue`, покаже себе сама) або
+  /// готовий рядок `Тип #<id>`.
+  Object _typeLabel(PointType type) => type.name;
+}
+
+/// Підпис у списку: або шифроване значення, або готовий рядок.
+class _LabelText extends StatelessWidget {
+  const _LabelText({required this.label});
+
+  final Object label;
+
+  @override
+  Widget build(BuildContext context) => switch (label) {
+        final LocalizedValue value => DecipheredText(
+            value: value,
+            emptyText: 'Тип #?',
+          ),
+        final String text => Text(text),
+        _ => const SizedBox.shrink(),
+      };
 }

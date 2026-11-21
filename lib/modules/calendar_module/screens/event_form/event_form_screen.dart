@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
-import '../../../../data/repositories/key_vault_repository.dart';
 import '../../../../data/repositories/regular_event_repository.dart';
 import '../../../../domain/models/event.dart';
 import '../../../../domain/models/extra_field.dart';
@@ -15,6 +14,7 @@ import '../../../../domain/models/localized_value.dart';
 import '../../../../widgets/app_core/app_page.dart';
 import '../../../../widgets/app_core/datetime_field.dart';
 import '../../../../widgets/app_core/encrypted_text_field.dart';
+import '../../../../widgets/app_core/deciphered_text.dart';
 import '../../../../widgets/app_core/extra_field_row.dart';
 import '../../../core/auth_cubit.dart';
 import '../../cubits/event_form/event_form_cubit.dart';
@@ -41,7 +41,6 @@ class EventFormScreen extends StatefulWidget {
 
 class _EventFormScreenState extends State<EventFormScreen> {
   final EventFormCubit _cubit = Modular.get<EventFormCubit>();
-  final KeyVaultRepository _keyVault = Modular.get<KeyVaultRepository>();
   final AuthCubit _auth = Modular.get<AuthCubit>();
 
   /// Репозиторій регулярних подій — лише заради списку для поля
@@ -276,7 +275,6 @@ class _EventFormScreenState extends State<EventFormScreen> {
                   _RegularEventPicker(
                     events: _regularEventOptions,
                     selectedId: _regularEventId,
-                    passwordFor: _keyVault.passwordFor,
                     onSelected: (id) =>
                         setState(() => _regularEventId = id),
                   ),
@@ -318,7 +316,6 @@ class _RegularEventPicker extends StatelessWidget {
     required this.events,
     required this.selectedId,
     required this.onSelected,
-    required this.passwordFor,
   });
 
   final List<RegularEvent> events;
@@ -326,7 +323,6 @@ class _RegularEventPicker extends StatelessWidget {
   /// Вибраний id; `null` — не привʼязане ні до чого.
   final int? selectedId;
   final ValueChanged<int?> onSelected;
-  final String? Function(String name) passwordFor;
 
   @override
   Widget build(BuildContext context) => DropdownButtonFormField<int?>(
@@ -344,19 +340,15 @@ class _RegularEventPicker extends StatelessWidget {
           for (final event in events)
             DropdownMenuItem<int?>(
               value: event.id,
-              child: Text(
-                _label(event),
+              child: DecipheredText(
+                value: event.name,
+                emptyText: 'common.noName'.tr(),
                 overflow: TextOverflow.ellipsis,
               ),
             ),
         ],
         onChanged: onSelected,
       );
-
-  String _label(RegularEvent event) {
-    final name = event.name.deciphered(passwordFor);
-    return name.isEmpty ? 'common.noName'.tr() : name;
-  }
 }
 
 /// Рядок `extra_data` з унікальним id для стабільного ключа у списку.

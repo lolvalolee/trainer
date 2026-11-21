@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
-import '../../../../data/repositories/key_vault_repository.dart';
 import '../../../../domain/models/event.dart';
 import '../../../../domain/models/habit.dart';
 import '../../../../domain/models/main_page_display_item.dart';
+import '../../../../domain/models/localized_value.dart';
 import '../../../../domain/models/message.dart';
 import '../../../../domain/models/note.dart';
 import '../../../../domain/models/point_type.dart';
@@ -17,6 +17,7 @@ import '../../../../domain/models/user_status.dart';
 import '../../../../resources/constants.dart';
 import '../../../../widgets/app_core/actions_dialog.dart';
 import '../../../../widgets/app_core/app_page.dart';
+import '../../../../widgets/app_core/deciphered_text.dart';
 import '../../../core/auth_cubit.dart';
 import '../../../encryption_keys_module/cubits/encryption_keys_cubit.dart';
 import '../../../messages_module/cubits/messages/messages_cubit.dart';
@@ -47,7 +48,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
   final MainPageDisplayCubit _mainPageDisplay =
       Modular.get<MainPageDisplayCubit>();
   final CurrentEventsCubit _currentEvents = Modular.get<CurrentEventsCubit>();
-  final KeyVaultRepository _keyVault = Modular.get<KeyVaultRepository>();
 
   @override
   void initState() {
@@ -114,7 +114,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: _EventCard(
-                  title: event.title.deciphered(_keyVault.passwordFor),
+                  title: event.title,
                   isRunning: event.isRunning,
                   canceled: event.canceled,
                   onSettings: () => _openEventActions(event),
@@ -226,7 +226,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
   /// тому порядку, у якому обʼєкти закріпили. Тип визначає `to<Model>()`
   /// моделі запису, а картка у кожного типу своя.
   Widget _itemsView(List<MainPageDisplayItem> items) {
-    final passwordFor = _keyVault.passwordFor;
     final cards = <Widget>[];
     for (final item in items) {
       if (item.toTraining() case final Training training?) {
@@ -235,16 +234,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
         );
       } else if (item.toPointType() case final PointType pointType?) {
         cards.add(
-          _PointTypeCard(
-            pointType: pointType,
-            passwordFor: passwordFor,
-          ),
+          _PointTypeCard(pointType: pointType),
         );
       } else if (item.toEvent() case final Event event?) {
         cards.add(
           _TitleCard(
             icon: Icons.event_outlined,
-            title: event.title.deciphered(passwordFor),
+            title: event.title,
             onTap: () => Modular.to.pushNamed(EventEditRoute(event.id).path()),
           ),
         );
@@ -252,7 +248,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         cards.add(
           _TitleCard(
             icon: Icons.repeat,
-            title: regularEvent.name.deciphered(passwordFor),
+            title: regularEvent.name,
             onTap: () => Modular.to.pushNamed(
               RegularEventDetailRoute(regularEvent.id).path(),
             ),
@@ -262,7 +258,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         cards.add(
           _TitleCard(
             icon: Icons.check_circle_outline,
-            title: habit.name.deciphered(passwordFor),
+            title: habit.name,
             onTap: () =>
                 Modular.to.pushNamed(HabitDetailRoute(habit.id).path()),
           ),
@@ -271,7 +267,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         cards.add(
           _TitleCard(
             icon: Icons.emoji_events_outlined,
-            title: reward.name.deciphered(passwordFor),
+            title: reward.name,
             onTap: () => Modular.to.pushNamed(
               RewardViewRoute(rewardId: reward.id).path(),
             ),
@@ -282,7 +278,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         cards.add(
           _TitleCard(
             icon: Icons.badge_outlined,
-            title: userStatus.name.deciphered(passwordFor),
+            title: userStatus.name,
           ),
         );
       } else if (item.toNote() case final Note note?) {
@@ -290,7 +286,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         cards.add(
           _TitleCard(
             icon: Icons.sticky_note_2_outlined,
-            title: note.text.deciphered(passwordFor),
+            title: note.text,
           ),
         );
       } else if (item.toMessage() case final Message message?) {
@@ -324,7 +320,8 @@ class _EventCard extends StatelessWidget {
     required this.onSettings,
   });
 
-  final String title;
+  /// Зашифрована назва події; показує себе сама (`DecipheredText`).
+  final LocalizedValue title;
   final bool isRunning;
   final bool canceled;
   final VoidCallback onSettings;
@@ -346,8 +343,9 @@ class _EventCard extends StatelessWidget {
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(
-              title.isEmpty ? 'common.noName'.tr() : title,
+            child: DecipheredText(
+              value: title,
+              emptyText: 'common.noName'.tr(),
               style: theme.textTheme.bodyMedium?.copyWith(
                 // Отменённое событие — приглушённым и зачёркнутым.
                 decoration: canceled ? TextDecoration.lineThrough : null,
@@ -408,8 +406,9 @@ class _TitleCard extends StatelessWidget {
 
   final IconData icon;
 
-  /// Уже розшифрована назва; порожня — покажемо заглушку «без назви».
-  final String title;
+  /// Назва: зашифрована з моделі (`LocalizedValue`, показує себе сама) або
+  /// вже готовий рядок — у `Message` він незашифрований. Порожня — «без назви».
+  final Object title;
 
   /// Перехід на екран обʼєкта. `null` — клікати нікуди (екрана немає).
   final VoidCallback? onTap;
@@ -424,10 +423,18 @@ class _TitleCard extends StatelessWidget {
           Icon(icon, color: theme.colorScheme.primary),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(
-              title.trim().isEmpty ? 'common.noName'.tr() : title,
-              style: theme.textTheme.bodyMedium,
-            ),
+            child: switch (title) {
+              final LocalizedValue value => DecipheredText(
+                  value: value,
+                  style: theme.textTheme.bodyMedium,
+                  emptyText: 'common.noName'.tr(),
+                ),
+              final String text => Text(
+                  text.trim().isEmpty ? 'common.noName'.tr() : text,
+                  style: theme.textTheme.bodyMedium,
+                ),
+              _ => const SizedBox.shrink(),
+            },
           ),
           if (onTap != null)
             Icon(Icons.chevron_right, color: theme.colorScheme.outline),
@@ -462,17 +469,15 @@ class _TitleCard extends StatelessWidget {
 /// Натиск не веде нікуди — окремого екрана для типу нагороди немає;
 /// змінюється він шестерінкою у списку «Награды → Point type».
 class _PointTypeCard extends StatelessWidget {
-  const _PointTypeCard({required this.pointType, required this.passwordFor});
+  const _PointTypeCard({required this.pointType});
 
   final PointType pointType;
 
   /// Пароль ключа за назвою — для розшифровки [PointType.name].
-  final String? Function(String name) passwordFor;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final title = pointType.name.deciphered(passwordFor).trim();
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -489,9 +494,10 @@ class _PointTypeCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  title.isEmpty ? 'Тип #${pointType.id}' : title,
+                DecipheredText(
+                  value: pointType.name,
                   style: theme.textTheme.bodyMedium,
+                  emptyText: 'Тип #${pointType.id}',
                 ),
                 // `total_amount` рахує сервер; поки не порахував — прочерк.
                 Text(

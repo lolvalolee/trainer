@@ -3,12 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
-import '../../../../data/repositories/key_vault_repository.dart';
 import '../../../../domain/models/custom_form.dart';
 import '../../../../domain/models/extra_field.dart';
 import '../../../../domain/models/localized_value.dart';
 import '../../../../domain/models/user_exercise.dart';
 import '../../../../widgets/app_core/app_page.dart';
+import '../../../../widgets/app_core/deciphered_text.dart';
 import '../../../../widgets/app_core/encrypted_text_field.dart';
 import '../../../../widgets/app_core/extra_field_row.dart';
 import '../../../custom_form_module/cubits/custom_forms/custom_forms_cubit.dart';
@@ -31,7 +31,6 @@ class ExerciseFormScreen extends StatefulWidget {
 
 class _ExerciseFormScreenState extends State<ExerciseFormScreen> {
   final ExercisesCubit _cubit = Modular.get<ExercisesCubit>();
-  final KeyVaultRepository _keyVault = Modular.get<KeyVaultRepository>();
   final CustomFormsCubit _formsCubit = Modular.get<CustomFormsCubit>();
 
   /// Что поле отправит в `name`: не трогали / очистили / поменяли.
@@ -245,7 +244,6 @@ class _ExerciseFormScreenState extends State<ExerciseFormScreen> {
                   forms: forms,
                   selectedId: _selectedFormId,
                   onSelected: _applyForm,
-                  passwordFor: _keyVault.passwordFor,
                 );
               },
             ),
@@ -278,13 +276,11 @@ class _FormPicker extends StatelessWidget {
     required this.forms,
     required this.selectedId,
     required this.onSelected,
-    required this.passwordFor,
   });
 
   final List<CustomForm> forms;
   final int? selectedId;
   final ValueChanged<CustomForm> onSelected;
-  final String? Function(String name) passwordFor;
 
   @override
   Widget build(BuildContext context) {
@@ -305,10 +301,9 @@ class _FormPicker extends StatelessWidget {
         for (final form in forms)
           DropdownMenuItem(
             value: form.id,
-            child: Text(
-              form.name.deciphered(passwordFor).isEmpty
-                  ? 'common.noName'.tr()
-                  : form.name.deciphered(passwordFor),
+            child: DecipheredText(
+              value: form.name,
+              emptyText: 'common.noName'.tr(),
               overflow: TextOverflow.ellipsis,
             ),
           ),
