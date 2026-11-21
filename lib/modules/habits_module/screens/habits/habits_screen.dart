@@ -3,12 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
-import '../../../../data/repositories/key_vault_repository.dart';
 import '../../../../domain/models/habit.dart';
 import '../../../../resources/constants.dart';
 import '../../../../widgets/app_core/app_message.dart';
 import '../../../../widgets/app_core/app_notice.dart';
 import '../../../../widgets/app_core/app_page.dart';
+import '../../../../widgets/app_core/deciphered_text.dart';
 import '../../../core/auth_cubit.dart';
 import '../../cubits/habits/habits_cubit.dart';
 import '../../habits_routes_config.dart';
@@ -24,7 +24,6 @@ class HabitsScreen extends StatefulWidget {
 
 class _HabitsScreenState extends State<HabitsScreen> {
   final HabitsCubit _cubit = Modular.get<HabitsCubit>();
-  final KeyVaultRepository _keyVault = Modular.get<KeyVaultRepository>();
 
   @override
   void initState() {
@@ -71,7 +70,6 @@ class _HabitsScreenState extends State<HabitsScreen> {
                   )
                 : _HabitsList(
                     habits: habits,
-                    passwordFor: _keyVault.passwordFor,
                     onReport: _report,
                   ),
           },
@@ -107,14 +105,10 @@ class _HabitsScreenState extends State<HabitsScreen> {
 class _HabitsList extends StatelessWidget {
   const _HabitsList({
     required this.habits,
-    required this.passwordFor,
     required this.onReport,
   });
 
   final List<Habit> habits;
-
-  /// Пароль ключа за його назвою — щоб розшифрувати назву привычки.
-  final String? Function(String name) passwordFor;
 
   /// Відкрити вікно звіту для цієї привычки.
   final ValueChanged<Habit> onReport;
@@ -129,7 +123,6 @@ class _HabitsList extends StatelessWidget {
       separatorBuilder: (_, __) => const SizedBox(height: 10),
       itemBuilder: (context, index) {
         final habit = habits[index];
-        final name = habit.name.deciphered(passwordFor);
         return Material(
           key: ValueKey(habit.id),
             color: theme.colorScheme.surface,
@@ -143,9 +136,10 @@ class _HabitsList extends StatelessWidget {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      name.isEmpty ? 'common.noName'.tr() : name,
+                    child: DecipheredText(
+                      value: habit.name,
                       style: theme.textTheme.bodyMedium,
+                      emptyText: 'common.noName'.tr(),
                     ),
                   ),
                   IconButton(

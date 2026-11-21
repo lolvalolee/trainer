@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
-import '../../../../data/repositories/key_vault_repository.dart';
 import '../../../../domain/models/note.dart';
 import '../../../../resources/constants.dart';
 import '../../../../widgets/app_core/app_message.dart';
 import '../../../../widgets/app_core/app_page.dart';
+import '../../../../widgets/app_core/deciphered_text.dart';
 import '../../cubits/notes/notes_cubit.dart';
 import '../../notes_routes_config.dart';
 
@@ -21,7 +21,6 @@ class NotesScreen extends StatefulWidget {
 
 class _NotesScreenState extends State<NotesScreen> {
   final NotesCubit _cubit = Modular.get<NotesCubit>();
-  final KeyVaultRepository _keyVault = Modular.get<KeyVaultRepository>();
 
   @override
   void initState() {
@@ -63,7 +62,6 @@ class _NotesScreenState extends State<NotesScreen> {
                   )
                 : _NotesList(
                     notes: notes,
-                    passwordFor: _keyVault.passwordFor,
                   ),
           },
         ),
@@ -72,12 +70,11 @@ class _NotesScreenState extends State<NotesScreen> {
 
 /// Список записок: текст зверху, рядок тегів знизу.
 class _NotesList extends StatelessWidget {
-  const _NotesList({required this.notes, required this.passwordFor});
+  const _NotesList({required this.notes});
 
   final List<Note> notes;
 
   /// Пароль ключа за його назвою — щоб розшифрувати текст записки.
-  final String? Function(String name) passwordFor;
 
   @override
   Widget build(BuildContext context) {
@@ -89,7 +86,6 @@ class _NotesList extends StatelessWidget {
       separatorBuilder: (_, __) => const SizedBox(height: 10),
       itemBuilder: (context, index) {
         final note = notes[index];
-        final text = note.text.deciphered(passwordFor);
         return Container(
           key: ValueKey(note.id),
           padding: const EdgeInsets.all(16),
@@ -100,8 +96,8 @@ class _NotesList extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                text,
+              DecipheredText(
+                value: note.text,
                 style: theme.textTheme.bodyMedium,
               ),
               if (note.tags.isNotEmpty)

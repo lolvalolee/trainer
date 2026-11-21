@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
-import '../../../../data/repositories/key_vault_repository.dart';
 import '../../../../domain/models/user_exercise.dart';
 import '../../../../resources/constants.dart';
 import '../../../../widgets/app_core/app_page.dart';
+import '../../../../widgets/app_core/deciphered_text.dart';
 import '../../cubits/exercises/exercises_cubit.dart';
 import '../../exercises_routes_config.dart';
 
@@ -23,7 +23,6 @@ class ExercisesScreen extends StatefulWidget {
 
 class _ExercisesScreenState extends State<ExercisesScreen> {
   final ExercisesCubit _cubit = Modular.get<ExercisesCubit>();
-  final KeyVaultRepository _keyVault = Modular.get<KeyVaultRepository>();
 
   @override
   void initState() {
@@ -90,7 +89,6 @@ class _ExercisesScreenState extends State<ExercisesScreen> {
             ExercisesFailed(:final message) => Center(child: Text(message)),
             ExercisesReady(:final exercises) => _ExercisesList(
                 exercises: exercises,
-                passwordFor: _keyVault.passwordFor,
                 onEdit: _openForm,
                 onDelete: _confirmDelete,
               ),
@@ -103,15 +101,12 @@ class _ExercisesScreenState extends State<ExercisesScreen> {
 class _ExercisesList extends StatelessWidget {
   const _ExercisesList({
     required this.exercises,
-    required this.passwordFor,
     required this.onEdit,
     required this.onDelete,
   });
 
   final List<UserExercise> exercises;
 
-  /// Пароль ключа за його назвою — щоб розшифрувати назву вправи.
-  final String? Function(String name) passwordFor;
   final ValueChanged<UserExercise> onEdit;
   final ValueChanged<UserExercise> onDelete;
 
@@ -129,9 +124,6 @@ class _ExercisesList extends StatelessWidget {
       separatorBuilder: (_, __) => const SizedBox(height: 10),
       itemBuilder: (context, index) {
         final exercise = exercises[index];
-        // Зашифровану назву розшифровуємо, якщо всі ключі відомі; інакше
-        // лишається заглушка «not decrypted».
-        final title = exercise.name.deciphered(passwordFor);
         return Container(
           key: ValueKey(exercise.id),
           padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
@@ -142,9 +134,10 @@ class _ExercisesList extends StatelessWidget {
           child: Row(
             children: [
               Expanded(
-                child: Text(
-                  title.isEmpty ? 'common.noName'.tr() : title,
+                child: DecipheredText(
+                  value: exercise.name,
                   style: theme.textTheme.bodyMedium,
+                  emptyText: 'common.noName'.tr(),
                 ),
               ),
               IconButton(

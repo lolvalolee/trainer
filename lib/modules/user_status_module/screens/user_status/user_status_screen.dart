@@ -3,12 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
-import '../../../../data/repositories/key_vault_repository.dart';
 import '../../../../domain/models/user_status.dart';
 import '../../../../widgets/app_core/actions_dialog.dart';
 import '../../../../widgets/app_core/app_message.dart';
 import '../../../../widgets/app_core/app_notice.dart';
 import '../../../../widgets/app_core/app_page.dart';
+import '../../../../widgets/app_core/deciphered_text.dart';
 import '../../cubits/user_status_cubit.dart';
 import '../../user_status_routes_config.dart';
 
@@ -26,7 +26,6 @@ class UserStatusScreen extends StatefulWidget {
 
 class _UserStatusScreenState extends State<UserStatusScreen> {
   final UserStatusCubit _cubit = Modular.get<UserStatusCubit>();
-  final KeyVaultRepository _keyVault = Modular.get<KeyVaultRepository>();
 
   @override
   void initState() {
@@ -125,7 +124,6 @@ class _UserStatusScreenState extends State<UserStatusScreen> {
                       separatorBuilder: (_, __) => const SizedBox(height: 8),
                       itemBuilder: (context, index) => _StatusCard(
                         status: statuses[index],
-                        passwordFor: _keyVault.passwordFor,
                         onActions: () => _openActions(statuses[index]),
                       ),
                     ),
@@ -142,22 +140,18 @@ enum _StatusAction { toggle, delete }
 class _StatusCard extends StatelessWidget {
   const _StatusCard({
     required this.status,
-    required this.passwordFor,
     required this.onActions,
   });
 
   final UserStatus status;
 
   /// Пароль ключа за назвою — для розшифровки [UserStatus.name].
-  final String? Function(String name) passwordFor;
-
   /// Відкриває модальне вікно дій (перемикач і видалення).
   final VoidCallback onActions;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final title = status.name.deciphered(passwordFor).trim();
 
     return Card(
       margin: EdgeInsets.zero,
@@ -175,9 +169,10 @@ class _StatusCard extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(
-                title.isEmpty ? 'Статус #${status.id}' : title,
+              child: DecipheredText(
+                value: status.name,
                 style: theme.textTheme.titleSmall,
+                emptyText: 'Статус #${status.id}',
               ),
             ),
             IconButton(

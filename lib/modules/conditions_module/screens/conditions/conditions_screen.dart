@@ -8,6 +8,7 @@ import '../../../../widgets/app_core/actions_dialog.dart';
 import '../../../../widgets/app_core/app_message.dart';
 import '../../../../widgets/app_core/app_notice.dart';
 import '../../../../widgets/app_core/app_page.dart';
+import '../../../../widgets/app_core/deciphered_text.dart';
 import '../../cubits/conditions_cubit.dart';
 
 /// Огляд усіх умов (`GET /api/condition/`).
@@ -115,7 +116,6 @@ class _ConditionCard extends StatelessWidget {
     final theme = Theme.of(context);
     final description =
         condition.description(passwordFor).trim();
-    final title = condition.objectName.deciphered(passwordFor);
 
     return Card(
       margin: EdgeInsets.zero,
@@ -129,9 +129,10 @@ class _ConditionCard extends StatelessWidget {
                 Icon(Icons.rule_outlined, color: theme.colorScheme.primary),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(
-                    title.isEmpty ? 'Обʼєкт #${condition.objectId ?? '?'}' : title,
+                  child: DecipheredText(
+                    value: condition.objectName,
                     style: theme.textTheme.titleMedium,
+                    emptyText: 'Обʼєкт #${condition.objectId ?? '?'}',
                   ),
                 ),
                 Text(

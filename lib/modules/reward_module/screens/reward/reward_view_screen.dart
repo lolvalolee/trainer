@@ -2,15 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
-import '../../../../data/repositories/key_vault_repository.dart';
 import '../../../../data/repositories/point_record_repository.dart';
 import '../../../../data/repositories/reward_point_price_repository.dart';
+import '../../../../domain/models/localized_value.dart';
 import '../../../../domain/models/reward.dart';
 import '../../../../domain/models/reward_point_price.dart';
 import '../../../../widgets/app_core/actions_dialog.dart';
 import '../../../../widgets/app_core/app_message.dart';
 import '../../../../widgets/app_core/app_notice.dart';
 import '../../../../widgets/app_core/app_page.dart';
+import '../../../../widgets/app_core/deciphered_text.dart';
 import '../../cubits/reward_cubit.dart';
 import '../../../point_type_module/cubits/point_type_cubit.dart';
 import '../../cubits/reward_point_price_cubit.dart';
@@ -33,7 +34,6 @@ class RewardViewScreen extends StatefulWidget {
 
 class _RewardViewScreenState extends State<RewardViewScreen> {
   final RewardCubit _cubit = Modular.get<RewardCubit>();
-  final KeyVaultRepository _keyVault = Modular.get<KeyVaultRepository>();
   final PointTypeCubit _pointTypes = Modular.get<PointTypeCubit>();
 
   /// Кубіт цін — свій на кожен екран і на кожну нагороду.
@@ -157,7 +157,6 @@ class _RewardViewScreenState extends State<RewardViewScreen> {
     }
 
     final theme = Theme.of(context);
-    final title = reward.name.deciphered(_keyVault.passwordFor).trim();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -165,9 +164,10 @@ class _RewardViewScreenState extends State<RewardViewScreen> {
         // Назва — зверху, над табами.
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 16),
-          child: Text(
-            title.isEmpty ? 'Нагорода #${reward.id}' : title,
+          child: DecipheredText(
+            value: reward.name,
             style: theme.textTheme.headlineSmall,
+            emptyText: 'Нагорода #${reward.id}',
           ),
         ),
         // Таби — під назвою. Поки один: «Цены».
@@ -278,8 +278,6 @@ class _PriceCard extends StatelessWidget {
   final PointTypeCubit pointTypes;
   final VoidCallback onActions;
 
-  KeyVaultRepository get _keyVault => Modular.get<KeyVaultRepository>();
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -301,8 +299,8 @@ class _PriceCard extends StatelessWidget {
                   // приходить лише `id` (навіть коли сервер розгортає обʼєкт).
                   BlocBuilder<PointTypeCubit, PointTypeState>(
                     bloc: pointTypes,
-                    builder: (context, state) => Text(
-                      _typeLabel(state),
+                    builder: (context, state) => _TypeLabel(
+                      label: _typeLabel(state),
                       style: theme.textTheme.titleSmall,
                     ),
                   ),
@@ -328,17 +326,35 @@ class _PriceCard extends StatelessWidget {
 
 
   /// Назва типу нагороди: зі списку Point type, якщо він завантажений.
-  String _typeLabel(PointTypeState state) {
+  /// `LocalizedValue` (назва типу) або готовий рядок-заглушка.
+  Object _typeLabel(PointTypeState state) {
     final id = price.pointTypeId;
     if (id == null) return 'Тип не вказано';
     if (state is! PointTypeReady) return 'Тип #$id';
 
     for (final type in state.pointTypes) {
-      if (type.id != id) continue;
-      final name = type.name.deciphered(_keyVault.passwordFor).trim();
-      if (name.isEmpty || name == 'not decrypted') return 'Тип #$id';
-      return name;
+      if (type.id == id) return type.name;
     }
     return 'Тип #$id';
+  }
+}
+
+/// Назва типу нагороди: шифрована ([LocalizedValue]) або вже готовий рядок.
+///
+/// Тип може бути не завантажений або видалений — тоді показуємо `Тип #id`,
+/// і це звичайний рядок, а не значення з моделі.
+class _TypeLabel extends StatelessWidget {
+  const _TypeLabel({required this.label, this.style});
+
+  final Object label;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final value = label;
+    if (value is LocalizedValue) {
+      return DecipheredText(value: value, style: style);
+    }
+    return Text('$value', style: style);
   }
 }

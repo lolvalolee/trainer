@@ -3,13 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
-import '../../../../data/repositories/key_vault_repository.dart';
 import '../../../../data/repositories/main_page_display_repository.dart';
 import '../../../../domain/models/point_type.dart';
 import '../../../../widgets/app_core/actions_dialog.dart';
 import '../../../../widgets/app_core/app_message.dart';
 import '../../../../widgets/app_core/app_notice.dart';
 import '../../../../widgets/app_core/app_page.dart';
+import '../../../../widgets/app_core/deciphered_text.dart';
 import '../../cubits/point_type_cubit.dart';
 import '../../point_type_routes_config.dart';
 
@@ -28,7 +28,6 @@ class PointTypeScreen extends StatefulWidget {
 
 class _PointTypeScreenState extends State<PointTypeScreen> {
   final PointTypeCubit _cubit = Modular.get<PointTypeCubit>();
-  final KeyVaultRepository _keyVault = Modular.get<KeyVaultRepository>();
   final MainPageDisplayRepository _mainPageDisplay =
       Modular.get<MainPageDisplayRepository>();
 
@@ -144,7 +143,6 @@ class _PointTypeScreenState extends State<PointTypeScreen> {
                       separatorBuilder: (_, __) => const SizedBox(height: 8),
                       itemBuilder: (context, index) => _PointTypeCard(
                         pointType: pointTypes[index],
-                        passwordFor: _keyVault.passwordFor,
                         onActions: () => _openActions(pointTypes[index]),
                       ),
                     ),
@@ -161,21 +159,16 @@ enum _PointTypeAction { edit, assign, delete }
 class _PointTypeCard extends StatelessWidget {
   const _PointTypeCard({
     required this.pointType,
-    required this.passwordFor,
     required this.onActions,
   });
 
   final PointType pointType;
-
-  /// Пароль ключа за назвою — для розшифровки [PointType.name].
-  final String? Function(String name) passwordFor;
 
   final VoidCallback onActions;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final title = pointType.name.deciphered(passwordFor).trim();
 
     return Card(
       margin: EdgeInsets.zero,
@@ -190,9 +183,10 @@ class _PointTypeCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    title.isEmpty ? 'Тип #${pointType.id}' : title,
+                  DecipheredText(
+                    value: pointType.name,
                     style: theme.textTheme.titleSmall,
+                    emptyText: 'Тип #${pointType.id}',
                   ),
                   // `total_amount` рахує сервер; поки не порахував — прочерк.
                   Text(

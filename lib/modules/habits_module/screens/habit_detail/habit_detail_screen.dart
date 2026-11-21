@@ -9,6 +9,7 @@ import '../../../../domain/models/habit.dart';
 import '../../../../resources/constants.dart';
 import '../../../../widgets/app_core/app_message.dart';
 import '../../../../widgets/app_core/app_page.dart';
+import '../../../../widgets/app_core/deciphered_text.dart';
 import '../../cubits/habit_detail/habit_detail_cubit.dart';
 import '../../habits_routes_config.dart';
 
@@ -100,7 +101,6 @@ class _HabitBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final name = habit.name.deciphered(passwordFor);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -108,9 +108,10 @@ class _HabitBody extends StatelessWidget {
         // Назва — зверху, над табами.
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 16),
-          child: Text(
-            name.isEmpty ? 'common.noName'.tr() : name,
+          child: DecipheredText(
+            value: habit.name,
             style: theme.textTheme.titleLarge,
+            emptyText: 'common.noName'.tr(),
           ),
         ),
         // Таби — під назвою.
