@@ -1,11 +1,11 @@
 import 'package:equatable/equatable.dart';
 
-/// Тип значення довільного поля з `extra_data`.
+/// The value type of an `extra_data` field.
 ///
-/// `extra_data` на сервері — звичайний словник `{ name: value }`. Тип окремим
-/// полем не передається, його відновлюють за самим значенням. Тому тримаємо
-/// його на клієнті лише щоб знати, як будувати поле вводу й у який JSON-тип
-/// приводити значення.
+/// `extra_data` on the server is a plain dictionary `{ name: value }`. The type
+/// is not sent as a separate field; it is recovered from the value itself. So
+/// the client keeps it only to know how to build the input and which JSON type
+/// to convert the value to.
 enum ExtraFieldType {
   string('string'),
   integer('int'),
@@ -13,20 +13,20 @@ enum ExtraFieldType {
 
   const ExtraFieldType(this.wire);
 
-  /// Рядок, який показуємо у випадаючому списку й (за потреби) шлемо назовні.
+  /// The string shown in the dropdown and (if needed) sent over the wire.
   final String wire;
 
-  /// Тип за його рядковим поданням; невідоме трактуємо як [string].
+  /// The type by its string form; an unknown one is treated as [string].
   static ExtraFieldType fromWire(String value) => values.firstWhere(
         (type) => type.wire == value,
         orElse: () => ExtraFieldType.string,
       );
 }
 
-/// Одне довільне поле `extra_data`: назва, тип і введене значення.
+/// One `extra_data` field: its name, type and entered value.
 ///
-/// Використовується всюди, де користувач сам формує `extra_data`, тож живе як
-/// окрема переиспользуемая модель, а не всередині конкретного екрана.
+/// It is used wherever the user builds `extra_data` themselves, so it lives as a
+/// separate reusable model rather than inside a particular screen.
 class ExtraField extends Equatable {
   const ExtraField({
     this.name = '',
@@ -35,20 +35,21 @@ class ExtraField extends Equatable {
     this.rawValue = '',
   });
 
-  /// Назва поля — ключ у словнику `extra_data`.
+  /// The field name — the key in the `extra_data` dictionary.
   final String name;
 
-  /// Підпис для користувача (напр. з `field_label` произвольной форми).
+  /// The label shown to the user (from a custom form's `field_label`, for
+  /// example).
   ///
-  /// У сам `extra_data` не йде — лише підказує, що за поле. Порожній, якщо
-  /// поле додане вручну.
+  /// It does not go into `extra_data` — it only hints at what the field is.
+  /// Empty when the field was added by hand.
   final String label;
 
   final ExtraFieldType type;
 
-  /// Сире значення, яке ввів користувач (завжди рядок).
+  /// The raw value the user entered (always a string).
   ///
-  /// У JSON його перетворює [jsonValue] згідно з [type].
+  /// [jsonValue] converts it for JSON according to [type].
   final String rawValue;
 
   ExtraField copyWith({
@@ -64,13 +65,14 @@ class ExtraField extends Equatable {
         rawValue: rawValue ?? this.rawValue,
       );
 
-  /// Чи заповнене поле — порожні рядки у словник не додаємо.
+  /// Whether the field is filled — empty strings are not added to the map.
   bool get isFilled => name.trim().isNotEmpty && rawValue.trim().isNotEmpty;
 
-  /// Значення у вигляді, придатному для JSON згідно з [type].
+  /// The value in a JSON-ready form according to [type].
   ///
-  /// `int` — числом, `datetime` — ISO-рядком **в UTC** (`...Z`), `string` —
-  /// рядком. UTC поки жорстко; згодом братимемо таймзону з профілю.
+  /// `int` becomes a number, `datetime` an ISO string **in UTC** (`...Z`),
+  /// `string` a string. UTC is hard-coded for now; the profile timezone will
+  /// come later.
   dynamic get jsonValue {
     switch (type) {
       case ExtraFieldType.string:

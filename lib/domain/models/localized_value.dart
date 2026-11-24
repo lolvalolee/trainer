@@ -3,14 +3,14 @@ import 'package:equatable/equatable.dart';
 import '../../utils/cryptojs_aes.dart';
 import '../../utils/decrypted_cache.dart';
 
-/// Текст із бекенду, який приходить обʼєктом `{ "value": "...", "keys": ... }`.
+/// A text from the backend that arrives as `{ "value": "...", "keys": ... }`.
 ///
-/// Якщо присутній ключ `keys` — значення **зашифроване** послойно паролями цих
-/// ключів (у порядку з `keys`). Якщо `keys` немає — `value` звичайний текст.
-/// `value` завжди рядок (навіть base64).
+/// When the `keys` key is present the value is **encrypted**, layer by layer
+/// with those keys' passwords (in the order of `keys`). Without `keys` the
+/// `value` is plain text. `value` is always a string (even base64).
 ///
-/// Правило однакове для будь-якого такого поля (`name`, `event.title` тощо),
-/// тому воно живе в одному місці, а не дублюється в кожній моделі.
+/// The rule is the same for every such field (`name`, `event.title` and so on),
+/// so it lives in one place instead of being repeated in every model.
 class LocalizedValue extends Equatable {
   const LocalizedValue({this.value = '', this.keys});
 
@@ -29,21 +29,22 @@ class LocalizedValue extends Equatable {
   final String value;
   final List<String>? keys;
 
-  /// Зашифроване, якщо сервер надіслав `keys`.
+  /// Encrypted when the server sent `keys`.
   bool get isEncrypted => keys != null && keys!.isNotEmpty;
 
-  /// Намагається розшифрувати `value`, беручи паролі через [passwordFor].
+  /// Tries to decipher `value`, taking the passwords through [passwordFor].
   ///
-  /// `value` зашифровано послойно в порядку `keys`: спершу ключем `keys[0]`,
-  /// потім `keys[1]` і т.д. Тому розшифровуємо **у зворотному порядку**.
+  /// `value` was encrypted layer by layer in the order of `keys`: first with
+  /// `keys[0]`, then `keys[1]` and so on. So it is deciphered **in reverse
+  /// order**.
   ///
-  /// Якщо для якогось ключа пароля немає ([passwordFor] повернув `null`) або
-  /// розшифрувати не вдалося — повертаємо заглушку «not decrypted». Якщо
-  /// ключів немає — значення вже відкрите.
+  /// When a password is missing for some key ([passwordFor] returned `null`) or
+  /// decryption failed, the `not decrypted` placeholder is returned. Without
+  /// keys the value is open already.
   String deciphered(String? Function(String name) passwordFor) {
     if (!isEncrypted) return value;
 
-    // Паролі для всіх ключів; будь-який відсутній — не розшифровуємо.
+    // Passwords for every key; a single missing one means no decryption.
     final passwords = <String>[];
     for (final name in keys!) {
       final password = passwordFor(name);
@@ -51,9 +52,9 @@ class LocalizedValue extends Equatable {
       passwords.add(password);
     }
 
-    // Раніше вже розшифровували це саме значення тими самими ключами
-    // **і паролями**? Паролі в підписі — щоб зміна пароля не повертала
-    // старий текст зі кеша (див. `DecryptedCache`).
+    // Was this very value deciphered before with the same keys **and
+    // passwords**? Passwords are part of the cache key, so changing a password
+    // does not bring the old text back from the cache (see `DecryptedCache`).
     final cached = DecryptedCache.instance.get(value, keys!, passwords);
     if (cached != null) return cached;
 
@@ -62,20 +63,21 @@ class LocalizedValue extends Equatable {
       try {
         result = CryptoJsAes.decrypt(result, password);
       } catch (_) {
-        // Невдачу не кешуємо: пароль міг бути хибним і його введуть знову.
+        // A failure is not cached: the password may have been wrong and will be
+        // entered again.
         return 'not decrypted';
       }
     }
 
-    // Запамʼятовуємо лише успішну розшифровку.
+    // Only a successful decryption is remembered.
     DecryptedCache.instance.put(value, keys!, passwords, result);
     return result;
   }
 
-  /// Текст для показу без розшифровки. Зашифроване дає заглушку.
+  /// Text to show without deciphering. Encrypted text gives the placeholder.
   String get text => isEncrypted ? 'not decrypted' : value;
 
-  /// Тіло для сервера: `{value, keys}`. Без ключів `keys` не додаємо.
+  /// The body for the server: `{value, keys}`. Without keys `keys` is omitted.
   Map<String, dynamic> toJson() => {
         'value': value,
         if (keys != null) 'keys': keys,

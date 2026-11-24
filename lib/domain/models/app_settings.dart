@@ -1,10 +1,10 @@
 import 'package:equatable/equatable.dart';
 
-/// Налаштування, які переживають перезапуск застосунку.
+/// The settings that survive an app restart.
 ///
-/// Мови тут навмисно немає: її зберігає сам `easy_localization`
-/// (`saveLocale: true`). Тримати копію ще й тут означало б два джерела правди,
-/// які рано чи пізно розійдуться.
+/// The language is deliberately absent: `easy_localization` stores it itself
+/// (`saveLocale: true`). Keeping a copy here as well would mean two sources of
+/// truth, which sooner or later drift apart.
 class AppSettings extends Equatable {
   const AppSettings({this.darkMode = false});
 

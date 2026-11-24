@@ -3,12 +3,12 @@ import 'package:equatable/equatable.dart';
 import '../../utils/json.dart';
 import 'localized_value.dart';
 
-/// Вправа користувача з `GET /api/user-exercise/`.
+/// The user's exercise from `GET /api/user-exercise/`.
 ///
-/// Сервер віддає пагінований список. `name` приходить обʼєктом (може бути
-/// зашифрованим — див. [LocalizedValue]), а `extra_data` — або порожній, або
-/// довільний обʼєкт із непередбачуваними ключами. Тому `extra_data` зберігаємо
-/// як сирий `Map`, а не нав'язуємо структуру.
+/// The server returns a paginated list. `name` arrives as an object (it can be
+/// encrypted — see [LocalizedValue]), while `extra_data` is either empty or an
+/// arbitrary object with unpredictable keys. So `extra_data` is kept as a raw
+/// `Map`, with no structure forced on it.
 class UserExercise extends Equatable {
   const UserExercise({
     required this.id,
@@ -19,8 +19,8 @@ class UserExercise extends Equatable {
   factory UserExercise.fromJson(Map<String, dynamic> json) => UserExercise(
         id: (json['id'] as num?)?.toInt() ?? 0,
         name: LocalizedValue.fromJson(json['name']),
-        // Через [asMap]: на web мапа приходить як ImmutableMap і пряме
-        // приведення `as Map<String, dynamic>?` падає.
+        // Through [asMap]: on web a map arrives as an ImmutableMap and a direct
+        // cast `as Map<String, dynamic>?` throws.
         extraData: asMap(json['extra_data']),
       );
 

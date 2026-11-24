@@ -1,12 +1,12 @@
 import 'package:equatable/equatable.dart';
 
-/// Ключ шифрування з `GET /api/encryption-key/`.
+/// An encryption key from `GET /api/encryption-key/`.
 ///
-/// Сервер віддає пагінований список. Поля: `name` (обовʼязкове),
-/// `check_phrase` (перевірочна фраза, необовʼязкова) і `user_group`
-/// (привʼязка до групи, лише для читання — у списку не потрібна).
+/// The server returns a paginated list. The fields: `name` (required),
+/// `check_phrase` (a check phrase, optional) and `user_group` (a group link,
+/// read-only — not needed in the list).
 ///
-/// Редагування не передбачено: ключ або створюють, або видаляють.
+/// Editing is not supported: a key is either created or deleted.
 class EncryptionKey extends Equatable {
   const EncryptionKey({
     required this.id,

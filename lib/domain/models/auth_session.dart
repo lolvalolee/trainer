@@ -1,10 +1,10 @@
 import 'package:equatable/equatable.dart';
 
-/// Авторизаційна сесія користувача.
+/// The user's authorisation session.
 ///
-/// Незмінна, як і інші моделі. Містить `access`-токен (для запитів) і
-/// `refresh`-токен (щоб згодом поновлювати access без повторного входу).
-/// Токени зберігаються на пристрої, тому вхід переживає перезапуск.
+/// Immutable, like every other model. It holds the `access` token (for requests)
+/// and the `refresh` token (to renew the access later without signing in again).
+/// The tokens are stored on the device, so signing in survives a restart.
 class AuthSession extends Equatable {
   const AuthSession({this.access, this.refresh});
 
@@ -13,8 +13,8 @@ class AuthSession extends Equatable {
   final String? access;
   final String? refresh;
 
-  /// Логічний предикат, яким користуються екрани, щоб не залежати від того,
-  /// як саме зберігаються токени.
+  /// A logical predicate the screens use, so they do not depend on how exactly
+  /// the tokens are stored.
   bool get isLoggedIn => access != null && access!.isNotEmpty;
 
   AuthSession copyWith({String? access, String? refresh}) => AuthSession(

@@ -1,21 +1,21 @@
 import 'dart:convert';
 
-/// Розібране повідомлення з WebSocket-каналу користувача.
+/// A parsed message from the user's WebSocket channel.
 ///
-/// Сервер шле події на кшталт:
+/// The server sends events like this:
 /// ```json
 /// {
 ///   "type": "items.changed",
-///   "data": [ { ...змінені або додані обʼєкти... } ],
+///   "data": [ { ...changed or added objects... } ],
 ///   "action": "items-change",
 ///   "object_type": "RegularEvent",
 ///   "action_type": "regular-event"
 /// }
 /// ```
 ///
-/// Нас цікавить лише `action == "items-change"`: «частину обʼєктів типу
-/// [objectType] змінено або додано, ось їхні нові дані». Решта `action`
-/// (службові кадри, пінги) поки не обробляється.
+/// Only `action == "items-change"` matters: "some objects of type [objectType]
+/// were changed or added, here is their new data". The other `action` values
+/// (service frames, pings) are not handled yet.
 class UserSocketMessage {
   const UserSocketMessage({
     required this.action,
@@ -24,11 +24,11 @@ class UserSocketMessage {
     required this.data,
   });
 
-  /// Значення `action`, яке ми обробляємо.
+  /// The `action` value that is handled.
   static const String itemsChangeAction = 'items-change';
 
-  /// Розбирає сире повідомлення каналу. `null`, якщо кадр некоректний або це
-  /// не `items-change` — такі просто пропускаємо.
+  /// Parses a raw channel message. `null` when the frame is malformed or is not
+  /// `items-change` — such frames are simply skipped.
   static UserSocketMessage? tryParse(dynamic raw) {
     final Map<String, dynamic> json;
     try {
@@ -61,14 +61,14 @@ class UserSocketMessage {
 
   final String action;
 
-  /// Django-`verbose_name` моделі (напр. `"RegularEvent"`). За ним вирішуємо,
-  /// який кубіт має оновити свій список.
+  /// The model's Django `verbose_name` (e.g. `"RegularEvent"`). It tells which
+  /// cubit has to refresh its list.
   final String objectType;
 
-  /// Машинний ідентифікатор дії (напр. `"regular-event"`).
+  /// The machine identifier of the action (e.g. `"regular-event"`).
   final String actionType;
 
-  /// Лише **змінені або додані** обʼєкти ([objectType]). Не згадані в списку
-  /// обʼєкти чіпати не можна — про них змін не було.
+  /// **Changed or added** objects only ([objectType]). Objects not mentioned in
+  /// the list must not be touched — nothing changed about them.
   final List<dynamic> data;
 }

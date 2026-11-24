@@ -2,10 +2,11 @@ import 'package:equatable/equatable.dart';
 
 import 'message.dart';
 
-/// Сторінка повідомлень: сам список і загальна кількість із пагінації.
+/// A page of messages: the list itself and the total from the pagination.
 ///
-/// `count` приходить в одному відповіді зі `results` — тож беремо його одразу,
-/// без окремого запиту. Панель використовує `count` для бейджа, екран — список.
+/// `count` arrives in the same response as `results`, so it is taken right away
+/// without a separate request. The app bar uses `count` for the badge, the
+/// screen the list.
 class MessagesPage extends Equatable {
   const MessagesPage({required this.count, required this.items});
 

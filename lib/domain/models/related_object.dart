@@ -1,11 +1,11 @@
 import 'package:equatable/equatable.dart';
 
-/// Обʼєкт, до якого привʼязуємо коментар (тренування, вправа тощо).
+/// The object a comment is linked to (a training, an exercise and so on).
 ///
-/// Екран створення коментаря може відкриватись **з різних місць** і для різних
-/// сутностей — тож передаємо не сам обʼєкт, а мінімум для привʼязки:
-/// [title] (щоб показати «на що коментар»), [objectId] і [contentTypeName]
-/// (щоб знайти `content_type_id` для `POST /api/comment/`).
+/// The comment creation screen can be opened **from different places** and for
+/// different entities — so the minimum needed for linking is passed rather than
+/// the object itself: [title] (to show "a comment on what"), [objectId] and
+/// [contentTypeName] (to find `content_type_id` for `POST /api/comment/`).
 class RelatedObject extends Equatable {
   const RelatedObject({
     required this.title,
@@ -13,14 +13,15 @@ class RelatedObject extends Equatable {
     required this.contentTypeName,
   });
 
-  /// Людино-читний підпис цілі («Тренування 5», назва вправи тощо).
+  /// The human-readable label of the target ("Training 5", an exercise's name
+  /// and so on).
   final String title;
 
-  /// `id` цільового обʼєкта (у коментарі — `object_id`).
+  /// The `id` of the target object (in a comment — `object_id`).
   final int objectId;
 
-  /// Технічна назва типу (`UserTraining`, `UserExercise`...). За нею шукаємо
-  /// `content_type_id` у списку `/api/content-type/`.
+  /// The technical type name (`UserTraining`, `UserExercise`...). It is used to
+  /// find `content_type_id` in the `/api/content-type/` list.
   final String contentTypeName;
 
   @override

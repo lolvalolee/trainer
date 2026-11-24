@@ -1,9 +1,9 @@
 import 'package:equatable/equatable.dart';
 
-/// Скрипт-обробник із `GET /api/handler/`.
+/// A handler script from `GET /api/handler/`.
 ///
-/// Використовується у правилах (`ACTION_RUN_SCRIPT`): у `extra_data.script`
-/// надсилаємо [id], а у списку показуємо [name] (за потреби — з [path]).
+/// Used in conditions (`ACTION_RUN_SCRIPT`): [id] is sent in
+/// `extra_data.script`, while the list shows [name] (with [path] when needed).
 class Handler extends Equatable {
   const Handler({
     required this.id,
@@ -19,10 +19,10 @@ class Handler extends Equatable {
 
   final int id;
 
-  /// Людиночитна назва скрипта.
+  /// The human-readable name of the script.
   final String name;
 
-  /// Шлях скрипта (напр. `dev/test.py`).
+  /// The script path (e.g. `dev/test.py`).
   final String path;
 
   @override

@@ -2,15 +2,15 @@ import 'package:equatable/equatable.dart';
 
 import 'localized_value.dart';
 
-/// Подзадача регулярной події з `GET /api/subtask/?regular_event=<id>`.
+/// A regular event's sub-task from `GET /api/subtask/?regular_event=<id>`.
 ///
-/// `title` і `description` — шифровані поля (`{value, keys}`), тож текст
-/// беремо через [LocalizedValue]. `description` может быть `null` — тогда
-/// подзадачи без опису.
+/// `title` and `description` are encrypted fields (`{value, keys}`), so the text
+/// is read through [LocalizedValue]. `description` may be `null` — then the
+/// sub-task has no description.
 ///
-/// `status` — одне зі слів бэкенда (`new`, `in_progress`, `done`, `planned`,
-/// `complete`). Тримаємо рядком, як сервер і надіслав: набір може змінитися,
-/// а невідоме значення не повинно ламати список.
+/// `status` is one of the backend's words (`new`, `in_progress`, `done`,
+/// `planned`, `complete`). It is kept as a string, exactly as the server sent
+/// it: the set may change, and an unknown value must not break the list.
 class SubTask extends Equatable {
   const SubTask({
     required this.id,
@@ -30,13 +30,13 @@ class SubTask extends Equatable {
         created: json['created'] as String?,
       );
 
-  /// Технічна назва типу для довідника `content_type`.
+  /// The technical type name for the `content_type` directory.
   static const String verboseName = 'SubTask';
 
-  /// Новий статус — те, що сервер ставить за замовчуванням.
+  /// The new status — what the server sets by default.
   static const String statusNew = 'new';
 
-  /// Можливі статуси в порядку показу: від «нове» до «завершене».
+  /// The possible statuses in display order: from "new" to "finished".
   static const List<String> statuses = [
     statusNew,
     'planned',
@@ -48,7 +48,7 @@ class SubTask extends Equatable {
   final int id;
   final LocalizedValue title;
 
-  /// Опис; `null`, якщо сервер його не надіслав.
+  /// The description; `null` when the server sent none.
   final LocalizedValue? description;
 
   final String status;

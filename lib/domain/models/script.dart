@@ -1,10 +1,10 @@
 import 'package:equatable/equatable.dart';
 
-/// Скрипт-обробник із `GET /api/handler/`.
+/// A handler script from `GET /api/handler/`.
 ///
-/// Сервер віддає пагінований список. Для списку в застосунку показуємо лише
-/// [name]; решта полів лишається для майбутнього (запуск, редагування тощо).
-/// Усі поля, крім `id` і `name`, можуть бути `null`.
+/// The server returns a paginated list. The list in the app shows [name] only;
+/// the other fields are left for the future (running, editing and so on). All
+/// fields except `id` and `name` may be `null`.
 class Script extends Equatable {
   const Script({
     required this.id,

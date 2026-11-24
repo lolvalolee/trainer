@@ -1,10 +1,10 @@
 import 'package:equatable/equatable.dart';
 
-/// Тип контенту з `GET /api/content-type/`.
+/// A content type from `GET /api/content-type/`.
 ///
-/// Сервер віддає плаский список `{ "id": ..., "name": ... }` (без пагінації).
-/// Назва тут — звичайний рядок, не обʼєкт `{value, keys}`, тож розшифровки не
-/// потребує.
+/// The server returns a flat list of `{ "id": ..., "name": ... }` (no
+/// pagination). The name here is a plain string, not a `{value, keys}` object,
+/// so it needs no deciphering.
 class ContentType extends Equatable {
   const ContentType({required this.id, required this.name});
 

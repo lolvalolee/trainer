@@ -1,10 +1,9 @@
 import 'package:equatable/equatable.dart';
 
-/// API-ключ користувача (`GET /api/key/`).
+/// The user's API key (`GET /api/key/`).
 ///
-/// Сервер віддає пагінований список записів `{ id, name, key }`. Ключ
-/// показуємо лише для читання — створення й редагування на цьому екрані не
-/// передбачені, доступне лише видалення.
+/// The server returns a paginated list of `{ id, name, key }`. The key is shown
+/// read-only — this screen does not create or edit, it only deletes.
 class ApiKey extends Equatable {
   const ApiKey({
     required this.id,

@@ -1,9 +1,9 @@
 import 'package:equatable/equatable.dart';
 
-/// Тег із `GET /api/tag/`.
+/// A tag from `GET /api/tag/`.
 ///
-/// Сервер віддає пагінований список `{ "id": ..., "name": ... }`. Назва —
-/// звичайний рядок, не шифрується.
+/// The server returns a paginated list of `{ "id": ..., "name": ... }`. The name
+/// is a plain string, not encrypted.
 class Tag extends Equatable {
   const Tag({required this.id, required this.name});
 

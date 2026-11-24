@@ -3,12 +3,12 @@ import 'package:equatable/equatable.dart';
 import '../../utils/json.dart';
 import 'localized_value.dart';
 
-/// Тип награди з `GET /api/point-type/`.
+/// A reward type from `GET /api/point-type/`.
 ///
-/// [name] — шифроване поле (`{value, keys}`), як назви інших обʼєктів.
-/// [totalAmount] — **обчислюване на сервері** поле: скільки балів лишилось.
-/// У формі його немає й назад не надсилаємо — сервер сам веде облік.
-/// [extraData] — довільний плоский словник, зберігаємо як сирий `Map`.
+/// [name] is an encrypted field (`{value, keys}`), like the names of other
+/// objects. [totalAmount] is **computed on the server**: how many points are
+/// left. It is not in the form and is not sent back — the server keeps the
+/// books. [extraData] is an arbitrary flat map, kept as a raw `Map`.
 class PointType extends Equatable {
   const PointType({
     required this.id,
@@ -20,18 +20,19 @@ class PointType extends Equatable {
   factory PointType.fromJson(Map<String, dynamic> json) => PointType(
         id: (json['id'] as num?)?.toInt() ?? 0,
         name: LocalizedValue.fromJson(json['name']),
-        // Через [asMap]: на web мапа приходить як ImmutableMap.
+        // Through [asMap]: on web a map arrives as an ImmutableMap.
         extraData: asMap(json['extra_data']),
         totalAmount: (json['total_amount'] as num?)?.toInt(),
       );
 
-  /// Технічна назва типу для довідника `content_type` (`PointType`).
+  /// The technical type name for the `content_type` directory (`PointType`).
   static const String verboseName = 'PointType';
 
   final int id;
   final LocalizedValue name;
 
-  /// Обчислюване сервером, лише для читання. `null` — сервер ще не порахував.
+  /// Computed by the server, read-only. `null` — the server has not counted
+  /// yet.
   final int? totalAmount;
 
   final Map<String, dynamic>? extraData;

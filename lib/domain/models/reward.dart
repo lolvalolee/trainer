@@ -3,9 +3,10 @@ import 'package:equatable/equatable.dart';
 import '../../utils/json.dart';
 import 'localized_value.dart';
 
-/// Нагорода з `GET /api/reward/`.
+/// A reward from `GET /api/reward/`.
 ///
-/// [name] — шифроване поле (`{value, keys}`), як назви інших обʼєктів.
+/// [name] is an encrypted field (`{value, keys}`), like the names of other
+/// objects.
 class Reward extends Equatable {
   const Reward({required this.id, this.name = const LocalizedValue()});
 
@@ -14,13 +15,13 @@ class Reward extends Equatable {
         name: LocalizedValue.fromJson(json['name']),
       );
 
-  /// Технічна назва типу для довідника `content_type` (`Reward`).
+  /// The technical type name for the `content_type` directory (`Reward`).
   static const String verboseName = 'Reward';
 
   final int id;
   final LocalizedValue name;
 
-  /// Безпечний розбір елемента списку (`null`, якщо це не мапа).
+  /// Safe parsing of a list item (`null` when it is not a map).
   static Reward? tryFromJson(Object? json) {
     final map = asMap(json);
     return map == null ? null : Reward.fromJson(map);

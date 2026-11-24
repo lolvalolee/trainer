@@ -3,13 +3,13 @@ import 'package:equatable/equatable.dart';
 import '../../utils/json.dart';
 import 'localized_value.dart';
 
-/// Статус користувача з `GET /api/user-status/`.
+/// A user status from `GET /api/user-status/`.
 ///
-/// [name] — шифроване поле (`{value, keys}`), як назви інших обʼєктів.
-/// [on] — увімкнено статус чи ні; перемикається
+/// [name] is an encrypted field (`{value, keys}`), like the names of other
+/// objects. [on] says whether the status is enabled; it is toggled
 /// `POST /api/user-status/<pk>/switch/`.
 class UserStatus extends Equatable {
-  /// Технічна назва типу для довідника `content_type` (`User status`).
+  /// The technical type name for the `content_type` directory (`User status`).
   static const String verboseName = 'User status';
 
   const UserStatus({required this.id, this.name = const LocalizedValue(), this.on = false});
@@ -22,17 +22,17 @@ class UserStatus extends Equatable {
 
   final int id;
 
-  /// Назва статусу — шифроване поле.
+  /// The status name — an encrypted field.
   final LocalizedValue name;
 
-  /// Чи статус увімкнений.
+  /// Whether the status is enabled.
   final bool on;
 
-  /// Копія з іншим значенням [on] — для оптимістичного оновлення списку.
+  /// A copy with another [on] value — for an optimistic list update.
   UserStatus copyWith({bool? on}) =>
       UserStatus(id: id, name: name, on: on ?? this.on);
 
-  /// Безпечний розбір елемента списку (`null`, якщо це не мапа).
+  /// Safe parsing of a list item (`null` when it is not a map).
   static UserStatus? tryFromJson(Object? json) {
     final map = asMap(json);
     return map == null ? null : UserStatus.fromJson(map);

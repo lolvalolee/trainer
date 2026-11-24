@@ -11,16 +11,17 @@ import 'reward.dart';
 import 'training.dart';
 import 'user_status.dart';
 
-/// Запис «показ на головній» з `GET /api/main-page-display/`.
+/// A "show on the main page" entry from `GET /api/main-page-display/`.
 ///
-/// Сервер віддає пагінований список. Кожен запис посилається на довільний
-/// обʼєкт через `content_type_id` + `content_object`; тип названо рядком у
-/// `content_object_verbose_name` (`"UserTraining"`, `"Reward"` тощо).
+/// The server returns a paginated list. Each entry points to an arbitrary object
+/// through `content_type_id` + `content_object`; the type is named as a string
+/// in `content_object_verbose_name` (`"UserTraining"`, `"Reward"` and so on).
 ///
-/// Для кожного підтриманого типу є свій `to<Model>()`: картки на головній
-/// різні, тож розбір і показ тримаємо окремо по типу. Новий тип = новий
-/// `to<Model>()` тут, нова гілка в `_itemsView` і нова картка на екрані.
-/// Запис непідтриманого типу всі методи повернуть `null` — його пропускаємо.
+/// Every supported type has its own `to<Model>()`: the cards on the main page
+/// differ, so parsing and rendering are kept per type. A new type means a new
+/// `to<Model>()` here, a new branch in `_itemsView` and a new card on the
+/// screen. For an unsupported type every method returns `null` — such an entry
+/// is skipped.
 class MainPageDisplayItem extends Equatable {
   const MainPageDisplayItem({
     required this.id,
@@ -52,71 +53,72 @@ class MainPageDisplayItem extends Equatable {
   final int? objectId;
   final int? contentTypeId;
 
-  /// Технічна назва типу, напр. `UserTraining` (пор. [Training.verboseName]).
+  /// The technical type name, e.g. `UserTraining` (cf. [Training.verboseName]).
   final String verboseName;
 
-  /// Сам обʼєкт — сира мапа; розбираємо її залежно від [verboseName].
+  /// The object itself — a raw map, parsed depending on [verboseName].
   final Map<String, dynamic>? contentObject;
 
-  /// Тренування, якщо тип запису — `UserTraining`; інакше `null`.
+  /// The training, when the entry type is `UserTraining`; otherwise `null`.
   ///
-  /// Такі записи ми поки що не показуємо (інші типи не підтримуємо).
+  /// Such entries are not shown yet (no other types are supported).
   Training? toTraining() {
     final data = contentObject;
     if (data == null || verboseName != Training.verboseName) return null;
     return Training.fromJson(data);
   }
 
-  /// Тип нагороди, якщо тип запису — `PointType`; інакше `null`.
+  /// The reward type, when the entry type is `PointType`; otherwise `null`.
   PointType? toPointType() {
     final data = contentObject;
     if (data == null || verboseName != PointType.verboseName) return null;
     return PointType.fromJson(data);
   }
 
-  /// Событие, якщо тип запису — `Event`; інакше `null`.
+  /// The event, when the entry type is `Event`; otherwise `null`.
   Event? toEvent() {
     final data = contentObject;
     if (data == null || verboseName != Event.verboseName) return null;
     return Event.fromJson(data);
   }
 
-  /// Регулярное событие, якщо тип запису — `RegularEvent`; інакше `null`.
+  /// The regular event, when the entry type is `RegularEvent`; otherwise
+  /// `null`.
   RegularEvent? toRegularEvent() {
     final data = contentObject;
     if (data == null || verboseName != RegularEvent.verboseName) return null;
     return RegularEvent.fromJson(data);
   }
 
-  /// Привычка, якщо тип запису — `UserHabit`; інакше `null`.
+  /// The habit, when the entry type is `UserHabit`; otherwise `null`.
   Habit? toHabit() {
     final data = contentObject;
     if (data == null || verboseName != Habit.verboseName) return null;
     return Habit.fromJson(data);
   }
 
-  /// Награда, якщо тип запису — `Reward`; інакше `null`.
+  /// The reward, when the entry type is `Reward`; otherwise `null`.
   Reward? toReward() {
     final data = contentObject;
     if (data == null || verboseName != Reward.verboseName) return null;
     return Reward.fromJson(data);
   }
 
-  /// Статус користувача, якщо тип запису — `User status`; інакше `null`.
+  /// The user status, when the entry type is `User status`; otherwise `null`.
   UserStatus? toUserStatus() {
     final data = contentObject;
     if (data == null || verboseName != UserStatus.verboseName) return null;
     return UserStatus.fromJson(data);
   }
 
-  /// Записка, якщо тип запису — `Note`; інакше `null`.
+  /// The note, when the entry type is `Note`; otherwise `null`.
   Note? toNote() {
     final data = contentObject;
     if (data == null || verboseName != Note.verboseName) return null;
     return Note.fromJson(data);
   }
 
-  /// Повідомлення, якщо тип запису — `Message`; інакше `null`.
+  /// The message, when the entry type is `Message`; otherwise `null`.
   Message? toMessage() {
     final data = contentObject;
     if (data == null || verboseName != Message.verboseName) return null;

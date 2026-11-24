@@ -1,10 +1,10 @@
 import 'package:equatable/equatable.dart';
 
-/// Профіль користувача, який повертає бекенд (`GET /api/profile/`).
+/// The user profile the backend returns (`GET /api/profile/`).
 ///
-/// Обовʼязковий лише `id`; решта полів може прийти як `null`, тому всі вони
-/// nullable. Це чесніше відображає контракт сервера, ніж підстановка '' —
-/// виклик завжди може відрізнити «порожньо» від «відсутнє».
+/// Only `id` is required; the other fields may come as `null`, hence they are
+/// all nullable. That reflects the server contract more honestly than
+/// substituting '' — the caller can always tell "empty" from "missing".
 class User extends Equatable {
   const User({
     required this.id,
@@ -17,8 +17,8 @@ class User extends Equatable {
     this.image,
   });
 
-  /// Розбір з JSON. `image` приходить відносним шляхом (`/media/...`) — його
-  /// повний URL збирається там, де відома базова адреса сервера.
+  /// Parsing from JSON. `image` arrives as a relative path (`/media/...`) — its
+  /// full URL is assembled where the server base address is known.
   factory User.fromJson(Map<String, dynamic> json) => User(
         id: (json['id'] as num).toInt(),
         firstName: json['first_name'] as String?,
@@ -39,8 +39,9 @@ class User extends Equatable {
   final String? language;
   final String? image;
 
-  /// Імʼя для показу. Якщо імені й ніка немає — порожній рядок: підставити
-  /// локалізовану заглушку має UI, а не модель (у моделі немає `context`).
+  /// The name to display. Without a first name and a nick — an empty string:
+  /// the localised placeholder is the UI's job, not the model's (the model has
+  /// no `context`).
   String get displayName {
     final full = '${firstName ?? ''} ${lastName ?? ''}'.trim();
     if (full.isNotEmpty) return full;

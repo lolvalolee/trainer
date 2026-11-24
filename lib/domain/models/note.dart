@@ -3,13 +3,13 @@ import 'package:equatable/equatable.dart';
 import '../../utils/json.dart';
 import 'localized_value.dart';
 
-/// Записка користувача з `GET /api/comment/`.
+/// The user's note from `GET /api/comment/`.
 ///
-/// Сервер віддає пагінований список. `text` — обʼєкт `{value, keys}` (може бути
-/// зашифрованим, як назви вправ/форм), `tags` — список `{name}` звичайними
-/// рядками (не шифруються).
+/// The server returns a paginated list. `text` is a `{value, keys}` object (it
+/// can be encrypted, as with exercise and form names), `tags` a list of `{name}`
+/// with plain strings (not encrypted).
 class Note extends Equatable {
-  /// Технічна назва типу для довідника `content_type` (`Note`).
+  /// The technical type name for the `content_type` directory (`Note`).
   static const String verboseName = 'Note';
 
   const Note({

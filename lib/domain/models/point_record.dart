@@ -2,11 +2,11 @@ import 'package:equatable/equatable.dart';
 
 import 'reward_point_price.dart';
 
-/// Запис руху балів (`POST /api/point-record/`).
+/// A points movement record (`POST /api/point-record/`).
 ///
-/// [pointTypeId] — тип нагород, по якому йде рух, [record] — сума списання.
-/// На сервер іде саме цим полем (`record`), а не `price`: так віддає
-/// `/api/point-record/`.
+/// [pointTypeId] is the reward type the movement belongs to, [record] the amount
+/// written off. The amount goes to the server in that very field (`record`),
+/// not `price`: those are the names the server and the reward price use.
 class PointRecord extends Equatable {
   const PointRecord({
     required this.id,
@@ -24,13 +24,13 @@ class PointRecord extends Equatable {
 
   final int id;
 
-  /// `point_type` — тип нагород (див. `PointType`).
+  /// `point_type` — the reward type (see `PointType`).
   final int? pointTypeId;
 
-  /// Сума: скільки балів списано (дробова).
+  /// The amount: how many points were written off (fractional).
   final double? record;
 
-  /// Коли запис створено (ISO-рядок від сервера).
+  /// When the record was created (an ISO string from the server).
   final String? created;
 
   @override

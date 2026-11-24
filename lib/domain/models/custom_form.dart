@@ -4,11 +4,11 @@ import '../../utils/json.dart';
 import 'extra_field.dart';
 import 'localized_value.dart';
 
-/// Одне поле-визначення у складі [CustomForm].
+/// One field definition inside a [CustomForm].
 ///
-/// `name` — машинне імʼя поля, `field_label` — підпис для користувача,
-/// `data_type` — тип значення (`string`/`int`/`datetime`). `data_type`
-/// перекладаємо у [ExtraFieldType], щоб переиспользовать уже наявний тип.
+/// `name` is the machine name of the field, `field_label` the label shown to the
+/// user, `data_type` the value type (`string`/`int`/`datetime`). `data_type` is
+/// translated into [ExtraFieldType] to reuse the type that already exists.
 class CustomFormItem extends Equatable {
   const CustomFormItem({
     this.id,
@@ -42,7 +42,8 @@ class CustomFormItem extends Equatable {
         type: type ?? this.type,
       );
 
-  /// Запис для сервера. `id` додаємо лише коли він є (при створенні — немає).
+  /// The record for the server. `id` is added only when present (on creation
+  /// there is none).
   Map<String, dynamic> toJson() => {
         if (id != null) 'id': id,
         'name': name,
@@ -54,10 +55,10 @@ class CustomFormItem extends Equatable {
   List<Object?> get props => [id, name, fieldLabel, type];
 }
 
-/// Произвольная форма користувача з `GET /api/custom-form/`.
+/// A user's custom form from `GET /api/custom-form/`.
 ///
-/// `name` — обʼєкт `{value, keys}` (може бути зашифрованим, як у вправ),
-/// `custom_form_items` — перелік визначень полів форми.
+/// `name` is a `{value, keys}` object (it can be encrypted, as with exercises),
+/// `custom_form_items` the list of the form's field definitions.
 class CustomForm extends Equatable {
   const CustomForm({
     required this.id,

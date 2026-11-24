@@ -2,14 +2,14 @@ import 'package:equatable/equatable.dart';
 
 import 'localized_value.dart';
 
-/// Регулярне (повторюване) событие з `GET /api/regular-event/`.
+/// A regular (repeating) event from `GET /api/regular-event/`.
 ///
-/// Сервер віддає пагінований список. `name` — обʼєкт `{value, keys}` (може бути
-/// зашифрованим, як [LocalizedValue]). При створенні тренування вибране событие
-/// шлемо в `event.regular_event` його `id`.
+/// The server returns a paginated list. `name` is a `{value, keys}` object (it
+/// can be encrypted, like [LocalizedValue]). When a training is created, the
+/// chosen event goes into `event.regular_event` by its `id`.
 ///
-/// `weekdays` — дні тижня повторення (0 — неділя … 6 — субота). `tags` — назви
-/// тегів (звичайні рядки, не шифруються).
+/// `weekdays` are the repetition weekdays (0 — Sunday … 6 — Saturday). `tags`
+/// are tag names (plain strings, not encrypted).
 class RegularEvent extends Equatable {
   const RegularEvent({
     required this.id,
@@ -24,9 +24,9 @@ class RegularEvent extends Equatable {
     this.tags = const [],
   });
 
-  /// Технічна назва моделі — те саме `verbose_name`, що й на сервері
-  /// (`RegularEvent`). Сервер кладе його у вебсокет-повідомлення як
-  /// `object_type`, тож за ним знаходимо, який кубіт має оновити список.
+  /// The model's technical name — the same `verbose_name` as on the server
+  /// (`RegularEvent`). The server puts it into the socket message as
+  /// `object_type`, so it tells which cubit has to refresh its list.
   static const String verboseName = 'RegularEvent';
 
   factory RegularEvent.fromJson(Map<String, dynamic> json) => RegularEvent(
@@ -54,25 +54,25 @@ class RegularEvent extends Equatable {
   final int id;
   final LocalizedValue name;
 
-  /// Дні тижня повторення (0 — неділя … 6 — субота).
+  /// The repetition weekdays (0 — Sunday … 6 — Saturday).
   final List<int> weekdays;
 
   final bool public;
 
-  /// Час відкладеного старту (ISO-рядок), якщо задано.
+  /// The delayed start time (an ISO string), when set.
   final String? delayedStartAt;
 
-  /// Час фактичного старту (ISO-рядок), якщо подія вже починалась.
+  /// The actual start time (an ISO string), when the event has begun.
   final String? startedAt;
 
   final int maxDuration;
 
-  /// Чи обовʼязкова тривалість. `null`, якщо сервер не надіслав значення.
+  /// Whether the duration is required. `null` when the server sent none.
   final bool? durationRequired;
 
   final bool archived;
 
-  /// Назви тегів.
+  /// The tag names.
   final List<String> tags;
 
   @override
@@ -90,10 +90,10 @@ class RegularEvent extends Equatable {
       ];
 }
 
-/// Дні тижня для форми регулярної події.
+/// The weekdays for the regular event form.
 ///
-/// `value` — те число, яке чекає сервер у полі `weekdays`, `label` — ключ
-/// перекладу для відображення.
+/// `value` is the number the server expects in `weekdays`, `label` the
+/// translation key to render.
 enum Weekday {
   sunday(0, 'weekdays.sunday'),
   monday(1, 'weekdays.monday'),

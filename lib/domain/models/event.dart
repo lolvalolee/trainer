@@ -3,16 +3,16 @@ import 'package:equatable/equatable.dart';
 import '../../utils/json.dart';
 import 'localized_value.dart';
 
-/// Событие с эндпоинта событий (например, `GET /api/event/current/`).
+/// An event from the events endpoint (`GET /api/event/current/`, for example).
 ///
-/// Сервер отдаёт пагинированный список таких объектов. `title` — обʼєкт
-/// `{value, keys}` (может быть зашифрованным), поэтому текст берём через
-/// [LocalizedValue]. `regular_event` — id родительского регулярного события
-/// (или `null`), `canceled` — отменено ли, `end` — время завершения (или
-/// `null`, если ещё идёт). `extraData` — произвольные данные из `extra_data`
-/// (обычный словарь, структуру не интерпретируем).
+/// The server returns a paginated list of such objects. `title` is a
+/// `{value, keys}` object (it can be encrypted), so the text is read through
+/// [LocalizedValue]. `regular_event` is the id of the parent regular event (or
+/// `null`), `canceled` whether it was cancelled, `end` the finish time (or
+/// `null` when it is still going). `extraData` is the arbitrary data from
+/// `extra_data` (a plain map; its structure is not interpreted).
 class Event extends Equatable {
-  /// Технічна назва типу для довідника `content_type` (`Event`).
+  /// The technical type name for the `content_type` directory (`Event`).
   static const String verboseName = 'Event';
 
   const Event({
@@ -47,13 +47,13 @@ class Event extends Equatable {
   final bool canceled;
   final String? eventType;
 
-  /// Список подзадач как есть: структуру не интерпретируем.
+  /// The sub-task list as it is: its structure is not interpreted.
   final List<Map<String, dynamic>> subTasks;
 
-  /// Довільні дані `extra_data` як є; `null`, якщо сервер їх не надіслав.
+  /// The `extra_data` as it is; `null` when the server sent none.
   final Map<String, dynamic>? extraData;
 
-  /// Событие ещё идёт: есть старт и нет завершения.
+  /// The event is still going: there is a start and no finish.
   bool get isRunning => start != null && end == null;
 
   @override

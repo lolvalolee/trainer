@@ -1,10 +1,10 @@
 import 'package:equatable/equatable.dart';
 
-/// Приватні налаштування користувача з `GET /api/private-settings/`.
+/// The user's private settings from `GET /api/private-settings/`.
 ///
-/// На користувача існує рівно один запис, і його можна лише редагувати
-/// (без створення/видалення). `handler_repo` — звичайний рядок (не
-/// шифрується): шлях на git-репозиторій у форматі `власник/назва`.
+/// There is exactly one record per user and it can only be edited (no creating
+/// or deleting). `handler_repo` is a plain string (not encrypted): the path of a
+/// git repository in the `owner/name` format.
 class PrivateSettings extends Equatable {
   const PrivateSettings({this.handlerRepo = ''});
 
