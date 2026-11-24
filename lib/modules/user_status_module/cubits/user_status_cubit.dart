@@ -112,7 +112,7 @@ class UserStatusCubit extends Cubit<UserStatusState> {
     return true;
   }
 
-  /// Перечитує список, не скидаючи його в `Loading`.
+  /// Reloads the list without dropping it to `Loading`.
   Future<void> _reload() async {
     try {
       final statuses = await _repository.fetchAll();
