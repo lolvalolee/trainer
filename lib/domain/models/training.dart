@@ -4,16 +4,16 @@ import '../../utils/json.dart';
 import 'localized_value.dart';
 import 'user_exercise.dart';
 
-/// Тренування користувача з `GET /api/user-training/`.
+/// A user training from `GET /api/user-training/`.
 ///
-/// Сервер віддає пагінований список. Нас тут цікавить заголовок: він береться
-/// з привʼязаної події (`event`) або, якщо події немає, показується заглушка
-/// «створи назву». `extra_data` — необовʼязковий довільний обʼєкт: сервер
-/// може його не надіслати взагалі або повернути `null`.
+/// The server returns a paginated list. What matters here is the title: it
+/// comes from the linked event (`event`) or, when there is none, a "create a
+/// name" placeholder is shown. `extra_data` is an optional free-form object: the
+/// server may omit it entirely or return `null`.
 ///
-/// Усі призначення вправ приходять усередині тренування, тож для екрана
-/// деталей окремий запит не обовʼязковий — але екран деталей робить його,
-/// щоб мати свіжі дані саме цієї тренировки.
+/// Every exercise assignment arrives inside the training, so a details screen
+/// does not need a separate request — yet it makes one to have fresh data for
+/// this very training.
 class Training extends Equatable {
   const Training({
     required this.id,
@@ -23,9 +23,9 @@ class Training extends Equatable {
     this.extraData,
   });
 
-  /// Технічна назва моделі — те саме `verbose_name`, що й на сервері
-  /// (`UserTraining`). Використовується там, де потрібен стабільний
-  /// машинний ідентифікатор типу контенту, а не локалізований підпис.
+  /// The model's technical name — the same `verbose_name` as on the server
+  /// (`UserTraining`). Used where a stable machine identifier of the content
+  /// type is needed rather than a localised label.
   static const String verboseName = 'UserTraining';
 
   factory Training.fromJson(Map<String, dynamic> json) => Training(
@@ -49,13 +49,13 @@ class Training extends Equatable {
 
   int get exercisesCount => exercises.length;
 
-  /// Подія є, і в неї є непорожній заголовок — отже, можна показати його.
+  /// The event exists and has a non-empty title — so it can be shown.
   bool get hasEventTitle {
     final t = event?.title.text.trim() ?? '';
     return event != null && t.isNotEmpty;
   }
 
-  /// Текст заголовка: назва події або прохання створити її.
+  /// The title text: the event name, or a request to create one.
   String get title =>
       hasEventTitle ? event!.title.text : 'TODO: create name';
 
@@ -63,10 +63,10 @@ class Training extends Equatable {
   List<Object?> get props => [id, exercises, event, status, extraData];
 }
 
-/// Призначення вправи в межах тренування.
+/// An exercise assignment within a training.
 ///
-/// `position` — порядок, `count`/`countDone` — скільки треба зробити й скільки
-/// зроблено, `done` — чи завершено.
+/// `position` is the order, `count`/`countDone` are how many are required and
+/// how many are done, `done` says whether it is finished.
 class TrainingExercise extends Equatable {
   const TrainingExercise({
     required this.id,
@@ -88,8 +88,8 @@ class TrainingExercise extends Equatable {
         position: (json['position'] as num?)?.toInt() ?? 0,
         countDone: (json['count_done'] as num?)?.toInt() ?? 0,
         done: json['done'] as bool? ?? false,
-        // Через [asMap]: на web мапа приходить як ImmutableMap і пряма
-        // перевірка типу хибно дає `false`.
+        // Via `asMap`: on web the map arrives as an ImmutableMap and a direct
+        // type check wrongly yields `false`.
         extraData: asMap(json['extra_data']),
       );
 
@@ -100,18 +100,19 @@ class TrainingExercise extends Equatable {
   final int countDone;
   final bool done;
 
-  /// Довільні дані призначення. Сервер може віддати `null` або обʼєкт —
-  /// саме сюди дописується `skipped`, коли вправу пропускають.
+  /// Free-form assignment data. The server may return `null` or an object —
+  /// `skipped` is written here when the exercise is skipped.
   final Map<String, dynamic>? extraData;
 
-  /// `extra_data` з доданим `skipped = 'on'`, не затираючи наявні ключі.
+  /// `extra_data` with `skipped = 'on'` added, without dropping existing
+  /// keys.
   Map<String, dynamic> get extraDataWithSkipped => {
         ...?extraData,
         'skipped': 'on',
       };
 
-  /// Чи позначена вправа пропущеною. Дивимось саме на наявність непорожнього
-  /// `extra_data.skipped`: сервер може писати `'on'`, `true` тощо.
+  /// Whether the exercise is marked as skipped. What matters is a non-empty
+  /// `extra_data.skipped`: the server may write `'on'`, `true` and so on.
   bool get isSkipped {
     final value = extraData?['skipped'];
     if (value == null) return false;
@@ -124,8 +125,9 @@ class TrainingExercise extends Equatable {
       [id, exercise, count, position, countDone, done, extraData];
 }
 
-/// Подія, привʼязана до тренування. `title` — обʼєкт `{value, keys}` (може бути
-/// зашифрованим), тому дістаємо текст через [LocalizedValue]. `start` — ISO-дата.
+/// The event linked to a training. `title` is a `{value, keys}` object (possibly
+/// encrypted), so the text is read through [LocalizedValue]. `start` is an ISO
+/// datetime.
 class TrainingEvent extends Equatable {
   const TrainingEvent({
     required this.id,

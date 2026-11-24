@@ -1,39 +1,39 @@
-/// Кеш розшифрованих значень на рівні застосунку.
+/// An app-wide cache of decrypted values.
 ///
-/// Розшифровка (AES + EVP_BytesToKey) — не безкоштовна, а `deciphered()`
-/// кличеться в `build` на кожен кадр (і часто — двічі на елемент списку).
-/// Тому успішний результат запамʼятовуємо під ключем `(value, keys)` і
-/// повертаємо готовим.
+/// Decryption (AES + EVP_BytesToKey) is not free, and `deciphered()` is called
+/// from `build` every frame (often twice per list item). So a successful result
+/// is remembered under the `(value, keys)` key and returned ready-made.
 ///
-/// Кешуються **лише успішні** розшифровки: якщо пароля для якогось ключа ще
-/// немає, значення не запамʼятовується. Тож щойно користувач уводить пароль,
-/// наступний виклик спробує знову й закешує — окремої інвалідації не треба.
+/// **Only successful** decryptions are cached: when a password for some key is
+/// still missing, the value is not remembered. So as soon as the user enters a
+/// password, the next call tries again and caches — no invalidation is needed.
 ///
-/// **Пароль для ключа змінюється — і кеш теж.** Раніше запис прив'язувався
-/// лише до назв ключів, і після зміни пароля (ключ перешифровано на сервері,
-/// ключ видалено й створено заново з тією ж назвою) повертався старий текст:
-/// `deciphered()` діставав його з кеша, навіть не заглядаючи в [passwordFor].
-/// Тому в підпису запису є й **паролі** — див. [get].
+/// **A key's password changes — and the cache with it.** The entry used to be
+/// bound to key names only, and after a password change (the key re-encrypted
+/// on the server, or deleted and recreated with the same name) the old text came
+/// back: `deciphered()` took it from the cache without even looking at
+/// `passwordFor`. That is why the entry signature includes the **passwords** —
+/// see [get].
 ///
-/// Живе як синглтон, бо модель [LocalizedValue] не має доступу до DI, а кеш
-/// має бути спільним для всіх екранів.
+/// It is a singleton because the `LocalizedValue` model has no DI access, while
+/// the cache has to be shared by every screen.
 class DecryptedCache {
   DecryptedCache._();
 
-  /// Єдиний екземпляр на застосунок.
+  /// The single instance per app.
   static final DecryptedCache instance = DecryptedCache._();
 
   final Map<String, String> _values = {};
 
-  /// Дістає раніше розшифроване значення або `null`, якщо такого немає.
+  /// Gets a previously decrypted value, or `null` when there is none.
   ///
-  /// [passwords] — паролі саме в порядку [keys]. Вони входять у підпис запису:
-  /// той самий шифротекст, розшифрований іншим паролем, — це вже інший
-  /// результат, і старий віддавати не можна.
+  /// [passwords] are the passwords in [keys] order. They are part of the entry
+  /// signature: the same cipher text decrypted with another password is a
+  /// different result, and the old one must not be returned.
   String? get(String value, List<String> keys, List<String> passwords) =>
       _values[_keyOf(value, keys, passwords)];
 
-  /// Запамʼятовує розшифроване значення під ключем `(value, keys, passwords)`.
+  /// Remembers a decrypted value under the `(value, keys, passwords)` key.
   void put(
     String value,
     List<String> keys,
@@ -43,13 +43,14 @@ class DecryptedCache {
     _values[_keyOf(value, keys, passwords)] = decrypted;
   }
 
-  /// Стирає кеш. Потрібно після виходу з акаунта: паролі зникають,
-  /// тож старі розшифровки показувати не можна.
+  /// Clears the cache. Needed after signing out: the passwords are gone, so the
+  /// old decryptions must not be shown.
   void clear() => _values.clear();
 
-  /// Складає стабільний ключ із [value], [keys] і [passwords]. Розділювач
-  /// `\u0000` не зустрічається ні в base64, ні в назвах ключів, тож колізій
-  /// немає. Паролі йдуть останніми — щоб зміна пароля змінювала ключ.
+  /// Builds a stable key from [value], [keys] and [passwords]. The `\u0000`
+  /// separator occurs neither in base64 nor in key names, so there are no
+  /// collisions. The passwords come last, so a password change changes the
+  /// key.
   String _keyOf(String value, List<String> keys, List<String> passwords) =>
       '$value\u0000${keys.join('\u0000')}\u0000${passwords.join('\u0000')}';
 }
