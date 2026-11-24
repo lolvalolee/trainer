@@ -5,22 +5,23 @@ import '../../domain/models/user.dart';
 import 'api_error.dart';
 import 'base_api.dart';
 
-/// Тонка обгортка над HTTP-клієнтом для авторизації.
+/// A thin wrapper over the HTTP client for auth.
 ///
-/// Єдине місце, яке знає про URL, формат запиту й формат відповіді бекенду.
-/// Усе інше — репозиторій, кубіти, екрани — працює з [AuthSession] і не
-/// залежить від того, як саме влаштований сервер.
+/// The only place that knows the URL, the request format and the response
+/// format of the backend. Everything else — the repository, the cubits, the
+/// screens — works with [AuthSession] and does not depend on how the server is
+/// put together.
 class AuthApi extends BaseApi {
   AuthApi({super.dio, super.baseUrl});
 
   static const String _signInPath = '/api/auth-token/signin/';
   static const String _profilePath = '/api/profile/';
 
-  /// Обмінює email і пароль на пару токенів.
+  /// Exchanges the email and password for a pair of tokens.
   ///
-  /// Бекенд (SimpleJWT) очікує `{ "email": ..., "password": ... }` і повертає
-  /// `{ "access": ..., "refresh": ... }`. Кидає [AuthApiException] на будь-яку
-  /// невдачу, щоб шар вище мав одну причину для показу помилки.
+  /// The backend (SimpleJWT) expects `{ "email": ..., "password": ... }` and
+  /// returns `{ "access": ..., "refresh": ... }`. Throws [AuthApiException] on
+  /// any failure, so the layer above has one reason to show an error.
   Future<AuthSession> signIn({
     required String email,
     required String password,
@@ -36,19 +37,19 @@ class AuthApi extends BaseApi {
       final refresh = data?['refresh'] as String?;
 
       if (access == null || access.isEmpty) {
-        throw const AuthApiException('У відповіді немає токена доступу');
+        throw const AuthApiException('No access token in the response');
       }
 
       return AuthSession(access: access, refresh: refresh);
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося увійти. Перевірте пошту та пароль');
+      throw apiException(e, what: 'Could not sign in. Check the email and password');
     }
   }
 
-  /// Завантажує профіль користувача за `access`-токеном.
+  /// Loads the user profile with the `access` token.
   ///
-  /// Бекенд очікує заголовок `Authorization: Bearer <access>` і повертає
-  /// обʼєкт профілю. Кидає [AuthApiException] при будь-якій невдачі.
+  /// The backend expects the `Authorization: Bearer <access>` header and
+  /// returns a profile object. Throws [AuthApiException] on any failure.
   Future<User> fetchProfile({required String accessToken}) async {
     try {
       final response = await dio.get<Map<String, dynamic>>(
@@ -59,20 +60,20 @@ class AuthApi extends BaseApi {
       );
       final data = response.data;
       if (data == null) {
-        throw const AuthApiException('Порожня відповідь профілю');
+        throw const AuthApiException('Empty profile response');
       }
 
       return User.fromJson(data);
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося увійти. Перевірте пошту та пароль');
+      throw apiException(e, what: 'Could not sign in. Check the email and password');
     }
   }
 
-  /// Оновлює профіль користувача (`PATCH /api/profile/`).
+  /// Updates the user profile (`PATCH /api/profile/`).
   ///
-  /// Полів, що не передані, не чіпаємо. `null` у [timezone]/[language]
-  /// означає «скинути в порожнє». `image` — шлях або байти файлу; якщо
-  /// передано [imageBytes], відправляємо multipart, інакше — JSON.
+  /// Fields not passed are left alone. `null` in `timezone`/`language` means
+  /// "reset to empty". `image` is a path or file bytes; when [imageBytes] is
+  /// given the body is multipart, otherwise JSON.
   Future<User> updateProfile({
     required String accessToken,
     String? firstName,
@@ -111,34 +112,35 @@ class AuthApi extends BaseApi {
       );
       final data = response.data;
       if (data == null) {
-        throw const AuthApiException('Порожня відповідь профілю');
+        throw const AuthApiException('Empty profile response');
       }
       return User.fromJson(data);
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося увійти. Перевірте пошту та пароль');
+      throw apiException(e, what: 'Could not sign in. Check the email and password');
     }
   }
 
-  /// Дістає з помилки `dio` максимально інформативне повідомлення.
+  /// Turns a `dio` error into the most informative message available.
   ///
-  /// DRF зазвичай кладе текст у `detail` (або в довільне поле), тож спершу
-  /// шукаємо його, і лише потім віддаємо загальний текст.
+  /// DRF usually puts the text in `detail` (or in an arbitrary field), so it is
+  /// looked up first and the generic text is returned only afterwards.
 }
 
-/// Помилка рівня авторизації з готовим для показу текстом.
+/// An auth-level error carrying text ready to show.
 class AuthApiException implements Exception {
   const AuthApiException(this.message, {this.statusCode});
 
   final String message;
 
-  /// HTTP-статус ответа сервера. `null` — ответа не было (нет сети, таймаут)
-  /// или исключение создано не из `DioException`.
+  /// The server's HTTP status. `null` means there was no response (no network,
+  /// a timeout) or the exception was not built from a `DioException`.
   final int? statusCode;
 
-  /// Проблема именно с **доступом**: токен прострочений, чужий або відсутній.
+  /// An **access** problem: the token is expired, foreign or missing.
   ///
-  /// 401 — токен не принят, 403 — принят, но прав нет. Только в этом случае
-  /// экран предлагает войти заново; при 400/500 вход не поможет.
+  /// 401 means the token was not accepted, 403 that it was accepted but grants
+  /// nothing. Only then does the screen offer to sign in again; on 400/500
+  /// signing in will not help.
   bool get isAuthProblem => statusCode == 401 || statusCode == 403;
 
   @override

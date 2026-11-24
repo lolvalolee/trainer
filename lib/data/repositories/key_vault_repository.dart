@@ -1,52 +1,53 @@
 import 'package:flutter/foundation.dart';
 
-/// Локальне сховище введених користувачем ключів-паролів.
+/// The local vault of key passwords the user has entered.
 ///
-/// Пароль, яким користувач шифрує/розшифровує текст, тримаємо в **памʼяті**,
-/// щоб використати його знову без повторного вводу в межах поточного вікна.
-/// Пароль прив'язуємо до **назви** ключа ([EncryptionKey.name]): саме назву
-/// користувач бачить і вводить, тож зв'язок лишається зрозумілим і на клієнті,
-/// і на сервері.
+/// The password that encrypts/decrypts text is kept **in memory**, so it can be
+/// used again without retyping for as long as the window lives. A password is
+/// bound to the key **name** (`EncryptionKey.name`): that is what the user sees
+/// and types, so the binding stays clear on both the client and the server.
 ///
-/// На диск паролі **не пишемо**: сховище живе рівно стільки, скільки відкрите
-/// вікно/вкладка. Перезавантаження сторінки (`Ctrl+F5`) їх стирає.
+/// Passwords are **not** written to disk: the vault lives exactly as long as the
+/// open window/tab. A page reload (`Ctrl+F5`) wipes them.
 ///
-/// [clear] викликається при виході з акаунта: чужому користувачу ці паролі
-/// бачити не можна.
+/// [clear] is called on sign-out: another user must not see these passwords.
 ///
-/// Це [ChangeNotifier]: `EncryptionKeysCubit` знає лише **список** ключів і про
-/// введений пароль не повідомляє нічого. Тож саме тут повідомляємо слухачів —
-/// на це перебудовуються [DecipheredText] і `EncryptedTextField`, і заглушка
-/// «not decrypted» замінюється розшифрованим текстом без перебудови екрана.
+/// This is a [ChangeNotifier]: `EncryptionKeysCubit` holds only the **list** of
+/// keys and emits nothing when a password is typed. So the listeners are
+/// notified here — `DecipheredText` and `EncryptedTextField` rebuild on it, and
+/// the "not decrypted" placeholder turns into decrypted text without rebuilding
+/// the screen.
 class KeyVaultRepository extends ChangeNotifier {
-  /// назва ключа → пароль. Тримаємо в пам'яті, щоб читати без await із UI.
+  /// Key name → password. Kept in memory so the UI can read it without an
+  /// await.
   Map<String, String> _passwords = {};
 
   Map<String, String> get all => Map.unmodifiable(_passwords);
 
-  /// Нічого не робить: паролі тепер живуть лише в памʼяті й не читаються з
-  /// диска. Метод лишається для сумісності з місцями, де раніше викликався
-  /// `load()` на старті.
+  /// Does nothing: the passwords live in memory only now and are not read from
+  /// disk. The method stays for the places that used to call `load()` at
+  /// start.
   Future<void> load() async {}
-  /// Пароль для ключа з назвою [name], якщо збережений.
+  /// The password for the key named [name], when stored.
   String? passwordFor(String name) => _passwords[name];
 
-  /// Зберігає пароль для ключа з назвою [name].
+  /// Stores the password for the key named [name].
   ///
-  /// Повідомляє слухачів: на введений пароль перебудовуються всі екрани, які
-  /// показували «not decrypted» ([DecipheredText], `EncryptedTextField`).
+  /// Notifies the listeners: every screen showing "not decrypted"
+  /// (`DecipheredText`, `EncryptedTextField`) rebuilds when a password is
+  /// entered.
   Future<void> save(String name, String password) async {
     _passwords = {..._passwords, name: password};
     notifyListeners();
   }
 
-  /// Забуває пароль для ключа з назвою [name].
+  /// Forgets the password for the key named [name].
   Future<void> remove(String name) async {
     _passwords = Map<String, String>.from(_passwords)..remove(name);
     notifyListeners();
   }
 
-  /// Стирає всі паролі. Викликається при виході з акаунта.
+  /// Wipes every password. Called on sign-out.
   Future<void> clear() async {
     _passwords = {};
     notifyListeners();
