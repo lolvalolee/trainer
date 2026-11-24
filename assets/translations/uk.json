@@ -14,7 +14,8 @@
     "unknownError": "Щось пішло не так",
     "name": "Назва",
     "saveError": "Не вдалося зберегти",
-    "deleted": "Видалено"
+    "deleted": "Видалено",
+    "close": "Закрити"
   },
   "login": {
     "title": "Вхід",
@@ -125,7 +126,27 @@
     "tabConditions": "Умови",
     "tabSubTasks": "Підзадачі",
     "eventsEmpty": "Подій поки немає",
-    "conditionsEmpty": "Умов поки немає"
+    "conditionsEmpty": "Умов поки немає",
+    "subTasks": {
+      "create": "Нова підзадача",
+      "edit": "Редагувати підзадачу",
+      "empty": "Підзадач поки немає",
+      "title": "Заголовок",
+      "description": "Опис",
+      "status": "Статус",
+      "status_new": "Нова",
+      "status_inProgress": "У процесі",
+      "status_done": "Виконана",
+      "titleRequired": "Введіть заголовок",
+      "created": "Підзадачу створено",
+      "createError": "Не вдалося створити підзадачу",
+      "updated": "Підзадачу оновлено",
+      "updateError": "Не вдалося оновити підзадачу",
+      "deleted": "Підзадачу видалено",
+      "deleteError": "Не вдалося видалити підзадачу"
+    },
+    "started": "Подію розпочато",
+    "finished": "Подію завершено"
   },
   "weekdays": {
     "sunday": "Неділя",

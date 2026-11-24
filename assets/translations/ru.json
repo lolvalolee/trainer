@@ -14,7 +14,8 @@
     "unknownError": "Что-то пошло не так",
     "name": "Название",
     "saveError": "Не удалось сохранить",
-    "deleted": "Удалено"
+    "deleted": "Удалено",
+    "close": "Закрыть"
   },
   "login": {
     "title": "Вход",
@@ -125,7 +126,27 @@
     "tabConditions": "Условия",
     "tabSubTasks": "Подзадачи",
     "eventsEmpty": "Событий пока нет",
-    "conditionsEmpty": "Условий пока нет"
+    "conditionsEmpty": "Условий пока нет",
+    "subTasks": {
+      "create": "Новая подзадача",
+      "edit": "Редактировать подзадачу",
+      "empty": "Подзадач пока нет",
+      "title": "Заголовок",
+      "description": "Описание",
+      "status": "Статус",
+      "status_new": "Новая",
+      "status_inProgress": "В процессе",
+      "status_done": "Выполнена",
+      "titleRequired": "Введите заголовок",
+      "created": "Подзадача создана",
+      "createError": "Не удалось создать подзадачу",
+      "updated": "Подзадача обновлена",
+      "updateError": "Не удалось обновить подзадачу",
+      "deleted": "Подзадача удалена",
+      "deleteError": "Не удалось удалить подзадачу"
+    },
+    "started": "Событие начато",
+    "finished": "Событие завершено"
   },
   "weekdays": {
     "sunday": "Воскресенье",

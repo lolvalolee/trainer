@@ -14,7 +14,8 @@
     "unknownError": "Something went wrong",
     "name": "Name",
     "saveError": "Could not save",
-    "deleted": "Deleted"
+    "deleted": "Deleted",
+    "close": "Close"
   },
   "login": {
     "title": "Login",
@@ -125,7 +126,27 @@
     "tabConditions": "Conditions",
     "tabSubTasks": "Sub-tasks",
     "eventsEmpty": "No events yet",
-    "conditionsEmpty": "No conditions yet"
+    "conditionsEmpty": "No conditions yet",
+    "subTasks": {
+      "create": "New sub-task",
+      "edit": "Edit sub-task",
+      "empty": "No sub-tasks yet",
+      "title": "Title",
+      "description": "Description",
+      "status": "Status",
+      "status_new": "New",
+      "status_inProgress": "In progress",
+      "status_done": "Done",
+      "titleRequired": "Enter a title",
+      "created": "Sub-task created",
+      "createError": "Could not create the sub-task",
+      "updated": "Sub-task updated",
+      "updateError": "Could not update the sub-task",
+      "deleted": "Sub-task deleted",
+      "deleteError": "Could not delete the sub-task"
+    },
+    "started": "Event started",
+    "finished": "Event finished"
   },
   "weekdays": {
     "sunday": "Sunday",
