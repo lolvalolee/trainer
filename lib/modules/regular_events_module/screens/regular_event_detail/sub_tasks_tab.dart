@@ -34,10 +34,10 @@ class SubTasksTab extends StatefulWidget {
   /// Id регулярної події — уходит в фильтр и в `create`.
   final int regularEventId;
 
-  /// Кубіт таба. Если не передан — берётся из інжектора модуля
-  /// (`Modular.get`). Экраны проекта не строят `Provider`-дерево, тож
-  /// `context.read` здесь не работает: кубит приходит либо снаружи, либо
-  /// напрямую из інжектора.
+  /// The tab's cubit. When not passed it is taken from the module injector
+  /// (`Modular.get`). The project's screens build no `Provider` tree, so
+  /// `context.read` does not work here: the cubit comes either from outside or
+  /// straight from the injector.
   final SubTasksCubit? cubit;
 
   /// Пароль ключа за назвою — щоб розшифрувати заголовок і опис.

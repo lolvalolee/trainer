@@ -7,20 +7,22 @@ import 'api_error.dart';
 import 'auth_api.dart';
 import 'base_api.dart';
 
-/// Обгортка над `GET/POST/PATCH/DELETE /api/regular-event/` і `GET /api/tag/`.
+/// A wrapper over `GET/POST/PATCH/DELETE /api/regular-event/` and
+/// `GET /api/tag/`.
 ///
-/// Ендпоінт захищений — потрібен `access`-токен у заголовку `Authorization`.
-/// Токен приходить готовим аргументом: api-шар не знає, звідки він береться.
+/// The endpoint is protected — an `access` token is required in the
+/// `Authorization` header. The token arrives as a ready argument: the api layer
+/// does not know where it comes from.
 class RegularEventApi extends BaseApi {
   RegularEventApi({super.dio, super.baseUrl});
 
   static const String _path = '/api/regular-event/';
   static const String _tagPath = '/api/tag/';
 
-  /// Завантажує першу сторінку списку регулярних подій.
+  /// Loads the first page of the regular event list.
   ///
-  /// Пагінацію поки не проходимо: беремо лише `results` першої сторінки.
-  /// Кидає [AuthApiException] при будь-якій невдачі.
+  /// Pagination is not walked yet: only the `results` of the first page are
+  /// used. Throws [AuthApiException] on any failure.
   Future<List<RegularEvent>> fetchEvents({required String accessToken}) async {
     try {
       final response = await dio.get<Map<String, dynamic>>(
@@ -34,17 +36,17 @@ class RegularEventApi extends BaseApi {
           .map(RegularEvent.fromJson)
           .toList();
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося виконати запит до регулярних подій');
+      throw apiException(e, what: 'Could not complete the regular event request');
     }
   }
 
-  /// Створює регулярну подію (`POST /api/regular-event/`).
+  /// Creates a regular event (`POST /api/regular-event/`).
   ///
-  /// `value` — назва (уже зашифрована вибраними ключами, або відкрита),
-  /// `keys` — назви ключів у порядку шифрування. `tags` — назви тегів
-  /// (сервер створює відсутні сам).
+  /// `value` is the name (already encrypted with the chosen keys, or plain),
+  /// `keys` are the key names in encryption order, `tags` are tag names (the
+  /// server creates the missing ones itself).
   ///
-  /// Кидає [AuthApiException] при будь-якій невдачі.
+  /// Throws [AuthApiException] on any failure.
   Future<RegularEvent> createEvent({
     required String accessToken,
     required String value,
@@ -70,22 +72,19 @@ class RegularEventApi extends BaseApi {
       );
       final data = response.data;
       if (data == null) {
-        throw const AuthApiException('Порожня відповідь сервера');
+        throw const AuthApiException('Empty server response');
       }
       return RegularEvent.fromJson(data);
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося виконати запит до регулярних подій');
+      throw apiException(e, what: 'Could not complete the regular event request');
     }
   }
 
-  /// Оновлює регулярну подію (`PATCH /api/regular-event/<id>/`).
+  /// Updates a regular event (`PATCH /api/regular-event/<id>/`).
   ///
-  /// Передаємо лише змінені поля: `value` + `keys` (назва), `tags`, `public`.
-  /// Кидає [AuthApiException] при будь-якій невдачі.
-  /// Оновлює регулярну подію (`PATCH /api/regular-event/<id>/`).
-  ///
-  /// `PATCH` — диф: назву не чіпали → [value]/[keys] `null` і поля в тілі
-  /// немає; очистили → [clearName] і в тіло йде `"name": null`.
+  /// `PATCH` is a diff: the name was not touched means [value]/[keys] are
+  /// `null` and the field is absent from the body; it was cleared means
+  /// [clearName] and `"name": null` goes into the body.
   Future<RegularEvent> updateEvent({
     required String accessToken,
     required int id,
@@ -112,15 +111,15 @@ class RegularEventApi extends BaseApi {
       );
       final data = response.data;
       if (data == null) {
-        throw const AuthApiException('Порожня відповідь сервера');
+        throw const AuthApiException('Empty server response');
       }
       return RegularEvent.fromJson(data);
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося виконати запит до регулярних подій');
+      throw apiException(e, what: 'Could not complete the regular event request');
     }
   }
 
-  /// Видаляє регулярну подію (`DELETE /api/regular-event/<id>/`).
+  /// Deletes a regular event (`DELETE /api/regular-event/<id>/`).
   Future<void> deleteEvent({
     required String accessToken,
     required int id,
@@ -133,16 +132,16 @@ class RegularEventApi extends BaseApi {
         ),
       );
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося виконати запит до регулярних подій');
+      throw apiException(e, what: 'Could not complete the regular event request');
     }
   }
 
-  /// Запускає регулярну подію (`POST /api/regular-event/<id>/start/`).
+  /// Starts a regular event (`POST /api/regular-event/<id>/start/`).
   ///
-  /// `title` — повна копія назви події (`{value, keys}`, як вона прийшла з
-  /// сервера), `start` — час старту у форматі з офсетом зони профілю.
+  /// `title` is a full copy of the event name (`{value, keys}`, as it came from
+  /// the server), `start` is the start time with the profile timezone offset.
   ///
-  /// Кидає [AuthApiException] при будь-якій невдачі.
+  /// Throws [AuthApiException] on any failure.
   Future<void> startEvent({
     required String accessToken,
     required int id,
@@ -162,14 +161,14 @@ class RegularEventApi extends BaseApi {
         ),
       );
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося виконати запит до регулярних подій');
+      throw apiException(e, what: 'Could not complete the regular event request');
     }
   }
 
-  /// Завершує регулярну подію (`POST /api/regular-event/<id>/end/`).
+  /// Ends a regular event (`POST /api/regular-event/<id>/end/`).
   ///
-  /// `end` — час завершення у форматі з офсетом зони профілю (той самий, що
-  /// й в інших datetime-полях). Кидає [AuthApiException] при будь-якій невдачі.
+  /// `end` is the end time with the profile timezone offset (the same format as
+  /// every other datetime field). Throws [AuthApiException] on any failure.
   Future<void> endEvent({
     required String accessToken,
     required int id,
@@ -184,13 +183,14 @@ class RegularEventApi extends BaseApi {
         ),
       );
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося виконати запит до регулярних подій');
+      throw apiException(e, what: 'Could not complete the regular event request');
     }
   }
 
-  /// Завантажує список тегів (`GET /api/tag/`).
+  /// Loads the tag list (`GET /api/tag/`).
   ///
-  /// Теги не шифруються — це звичайні назви. Кидає [AuthApiException].
+  /// Tags are not encrypted — they are plain names. Throws
+  /// [AuthApiException].
   Future<List<Tag>> fetchTags({required String accessToken}) async {
     try {
       final response = await dio.get<Map<String, dynamic>>(
@@ -202,7 +202,7 @@ class RegularEventApi extends BaseApi {
 
       return asMapList(response.data?['results']).map(Tag.fromJson).toList();
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося виконати запит до регулярних подій');
+      throw apiException(e, what: 'Could not complete the regular event request');
     }
   }
 
