@@ -19,16 +19,16 @@ import 'utils/navigate_mixin.dart';
 import 'widgets/app_core/app_notice.dart';
 import 'widgets/app_core/version_mismatch_notice.dart';
 
-/// Кореневий віджет: тема, мова, роутер.
+/// Root widget: theme, locale, router.
 ///
-/// `MaterialApp.router`, а не `MaterialApp`: маршрути веде Modular, і йому
-/// потрібні власні `routerDelegate` та `routeInformationParser`.
+/// `MaterialApp.router`, not `MaterialApp`: modular drives the routes and it
+/// needs its own `routerDelegate` and `routeInformationParser`.
 ///
-/// `StatefulWidget`, бо на старті треба один раз запустити ініціалізацію
-/// застосунку (токен, налаштування, ключі). Раніше це робив лише екран
-/// заставки на маршруті `/`, тож при перезавантаженні сторінки (F5) одразу на
-/// глибокому маршруті токен із диска не читався — і запити падали з «немає
-/// токена доступу». Тепер ініціалізація не залежить від поточного маршруту.
+/// `StatefulWidget` because the app must be initialised once on start (token,
+/// settings, keys). That used to happen only on the splash screen at route
+/// `/`, so a page reload (F5) straight onto a deep route did not read the token
+/// from disk — and requests failed with "no access token". Initialisation no
+/// longer depends on the current route.
 class App extends StatefulWidget {
   const App({super.key});
 
@@ -37,70 +37,70 @@ class App extends StatefulWidget {
 }
 
 class _AppState extends State<App> {
-  /// Готовий застосунок до показу маршруту: токен, налаштування й ключі вже
-  /// прочитані з диска. Поки `false` — роутер не будуємо, щоб екрани глибокого
-  /// маршруту не пішли в API раніше за токен.
+  /// The app is ready to show a route: token, settings and keys are already
+  /// read from disk. While `false` the router is not built, so screens of a
+  /// deep route do not hit the API before the token is there.
   bool _ready = false;
 
-  /// Показувати смугу попередження про розбіжність версій.
+  /// Show the version-mismatch banner.
   ///
-  /// `false` також коли бекенд не відповів: «невідомо» — це не «не збігається»,
-  /// і лякати користувача через недоступний ендпоінт версії не можна.
+  /// `false` also when the backend did not answer: "unknown" is not
+  /// "mismatch", and an unavailable version endpoint must not alarm the user.
   bool _versionMismatch = false;
 
   @override
   void initState() {
     super.initState();
-    // Запускаємо після першого кадру: на цей момент Modular уже зареєстрував
-    // усі бини, тож `Modular.get` не кине.
+    // Run after the first frame: by then Modular has registered all binds, so
+    // `Modular.get` will not throw.
     WidgetsBinding.instance.addPostFrameCallback((_) => _initialise());
   }
 
-  /// Одноразова ініціалізація застосунку: токен, налаштування, ключі.
+  /// One-time app initialisation: token, settings, keys.
   ///
-  /// Раніше це робив лише екран заставки на маршруті `/`. При перезавантаженні
-  /// сторінки (F5) одразу на глибокому маршруті (напр. `/habitsModule/list`)
-  /// заставка не будувалась, токен із диска не читався — і будь-який запит
-  /// падав із «немає токена доступу». Тепер ініціалізація не залежить від
-  /// поточного маршруту.
+  /// That used to happen only on the splash screen at route `/`. On a page
+  /// reload (F5) straight onto a deep route (e.g. `/habitsModule/list`) the
+  /// splash was not built, the token was not read from disk — and every
+  /// request failed with "no access token". Initialisation no longer depends
+  /// on the current route.
   Future<void> _initialise() async {
     try {
       final splash = Modular.tryGet<SplashCubit>();
       if (splash != null) {
         await splash.initialise();
       } else {
-        // Fallback: тягнемо залежності напряму. Вони експортовані з
-        // `CoreModule`, тож доступні з кореня застосунку.
+        // Fallback: pull the dependencies directly. They are exported from
+        // `CoreModule`, so they are reachable from the app root.
         await Modular.get<AuthCubit>().load();
         await Modular.get<SettingsRepository>().load();
         await Modular.get<KeyVaultRepository>().load();
       }
     } catch (_) {
-      // Ініціалізація не вдалась (напр. проблеми зі сховищем) — усе одно
-      // показуємо застосунок: екран входу зможе відпрацювати далі.
+      // Initialisation failed (e.g. storage problems) — show the app anyway:
+      // the login screen can still work.
     }
 
-    // Список ключів шифрування — один раз на старті: його читають
-    // `EncryptedTextField`, форма ключа й іконка замка в панелі. Помилку
-    // ковтаємо: без ключів працює все, крім шифрованих полів, а вони
-    // перезапитають список самі при відкритті.
+    // The encryption key list — once on start: `EncryptedTextField`, the key
+    // form and the lock icon read it. The error is swallowed: without keys
+    // everything works except encrypted fields, and those re-request the list
+    // themselves when opened.
     await _loadEncryptionKeys();
 
-    // Версія бекенду — паралельно з каналом: вона не потрібна для входу, і
-    // роутер не повинен чекати на неї.
+    // Backend version — in parallel with the socket: it is not needed for
+    // login and the router must not wait for it.
     _checkVersions();
 
-    // Піднімаємо канал користувача: він сам підпишеться на сесію і відкриє
-    // WebSocket `/ws/user/<id>/`, щойно зʼявиться залогінений профіль.
+    // Bring up the user socket: it subscribes to the session and opens the
+    // WebSocket `/ws/user/<id>/` as soon as a logged-in profile appears.
     _startUserSocket();
 
     if (mounted) setState(() => _ready = true);
   }
 
-  /// Вантажить список ключів шифрування (id, назва, контрольна фраза).
+  /// Loads the encryption key list (id, name, check phrase).
   ///
-  /// Тільки для залогінених: без сесії запит гарантовано дасть 401 і
-  /// викине зайвий сигнал «сесія істекла» на екрані входу.
+  /// Only for logged-in users: without a session the request is guaranteed to
+  /// return 401 and would raise a spurious "session expired" on login.
   Future<void> _loadEncryptionKeys() async {
     try {
       final auth = Modular.tryGet<AuthCubit>();
@@ -109,14 +109,15 @@ class _AppState extends State<App> {
       if (!auth.state.isLoggedIn) return;
       await keys.load();
     } catch (_) {
-      // Ключі — не привід ламати старт. Поле шифрування довантажить їх саме.
+      // Keys are no reason to break the start. An encrypted field loads them
+      // itself.
     }
   }
 
-  /// Тягне версію бекенду й вирішує, чи показувати попередження.
+  /// Pulls the backend version and decides whether to warn.
   ///
-  /// Помилку ковтаємо навмисно: недоступний `/api/version/` (старий бекенд,
-  /// обірваний звʼязок) — не привід ламати старт застосунку.
+  /// The error is swallowed on purpose: an unavailable `/api/version/` (old
+  /// backend, dropped connection) is no reason to break the app start.
   Future<void> _checkVersions() async {
     final versions = Modular.tryGet<VersionRepository>();
     if (versions == null) return;
@@ -129,8 +130,8 @@ class _AppState extends State<App> {
 
     if (!mounted || !versions.isMismatch) return;
 
-    // Про цю саму пару версій уже попереджали — не повторюємо на кожному
-    // запуску. Користувач бачив повідомлення, рішення за ним.
+    // Already warned about this exact pair — do not repeat on every start.
+    // The user has seen the message, the decision is theirs.
     final alreadyShown = await versions.wasMismatchShown();
     if (alreadyShown || !mounted) return;
 
@@ -139,38 +140,38 @@ class _AppState extends State<App> {
     setState(() => _versionMismatch = true);
   }
 
-  /// Ховає смугу попередження. Пам'ять про показане вже стоїть — повторно
-  /// на цьому запуску вона не з'явиться.
+  /// Hides the banner. The "already shown" flag is set — it will not appear
+  /// again during this run.
   void _dismissVersionMismatch() => setState(() => _versionMismatch = false);
 
-  /// Створює [UserSocketCubit], щоб він почав слідкувати за сесією.
+  /// Creates [UserSocketCubit] so it starts watching the session.
   ///
-  /// Сам кубіт нічого не рендерить — він лише тримає канал у відповідності до
-  /// стану авторизації. Тут ми змушуємо його інстанціюватися на старті.
+  /// The cubit renders nothing — it only keeps the socket in line with the
+  /// auth state. Here we force it to be instantiated on start.
   void _startUserSocket() {
     try {
       Modular.get<UserSocketCubit>();
     } catch (_) {
-      // Канал не критичний для роботи застосунку — мовчки продовжуємо.
+      // The socket is not critical for the app — continue silently.
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    // Поки ініціалізація не завершилась — просто логотип і спіннер, без
-    // роутера: так жоден екран не зробить запит без токена.
+    // Until initialisation finishes — just the logo and a spinner, no router:
+    // then no screen makes a request without a token.
     if (!_ready) return const _BootSplash();
 
-    // BlocBuilder саме тут, навколо MaterialApp: перемикач теми має
-    // перемальовувати весь застосунок, а не один екран.
+    // BlocBuilder is here, around MaterialApp: switching the theme must
+    // repaint the whole app, not a single screen.
     final settings = Modular.get<SettingsCubit>();
     final auth = Modular.get<AuthCubit>();
     final versions = Modular.get<VersionRepository>();
 
     return BlocListener<AuthCubit, AuthState>(
       bloc: auth,
-      // Два побічні ефекти: мова з профілю (listener, а не builder — дерево
-      // немає перемальовуватись) і вихід на екран входу, коли сесія скінчилась.
+      // Two side effects: the profile language (a listener, not a builder —
+      // the tree must not rebuild) and leaving to login when the session ends.
       listener: (context, state) {
         _applyProfileLanguage(context, state);
         _leaveToLoginOnSignOut(state);
@@ -188,8 +189,8 @@ class _AppState extends State<App> {
           locale: context.locale,
           routeInformationParser: Modular.routeInformationParser,
           routerDelegate: Modular.routerDelegate,
-          // Хост сповіщень стоїть над усіма екранами: короткі алерти
-          // (напр. «тренування створено») видно незалежно від навігації.
+          // The notice host sits above all screens: short alerts (e.g.
+          // "training created") are visible regardless of navigation.
           builder: (context, child) => AppNoticeHost(
             child: _WithVersionBanner(
               show: _versionMismatch,
@@ -204,28 +205,28 @@ class _AppState extends State<App> {
     );
   }
 
-  /// Уводит с любого экрана, когда сессия закончилась.
+  /// Leaves from any screen once the session has ended.
   ///
-  /// Две разные причины — два разных адреса:
-  /// - сервер не принял токен (`AuthCubit.sessionExpired`) → **отдельный
-  ///   экран** «сессия истекла»: человек должен увидеть, что случилось;
-  /// - пользователь вышел сам → сразу форма входа, объяснять нечего.
+  /// Two different causes — two different destinations:
+  /// - the server rejected the token (`AuthCubit.sessionExpired`) → a
+  ///   **separate screen** "session expired": the user must see what happened;
+  /// - the user logged out → the login form straight away, nothing to explain.
   ///
-  /// Решение принимается **здесь**, а не на экранах: отказ по токену касается
-  /// всего приложения сразу, и каждый экран не должен про него знать.
+  /// The decision is made **here**, not on the screens: a token rejection
+  /// affects the whole app at once and no screen should know about it.
   void _leaveToLoginOnSignOut(AuthState state) {
     final session = state.session;
     final loggedIn = session.access != null && session.access!.isNotEmpty;
-    // Пока сессия жива — никуда не уводим. Смена «пользователь → null» при
-    // выходе тоже подходит: токенов больше нет.
+    // While the session is alive — do not leave. The "user -> null" change on
+    // logout fits as well: the tokens are gone.
     if (loggedIn) return;
 
     final loginPath = LoginRoute().path();
     final expiredPath = SessionExpiredRoute().path();
 
-    // Условие собрано из обоих адресов: с экрана «сессия истекла» повторно
-    // туда же не переходим, со входа — не уходим на вход. `null` (роутер ещё
-    // не построил стек) не совпадает ни с чем — уводим, как положено.
+    // The guard covers both destinations: from the "session expired" screen we
+    // do not go there again, from login we do not go to login. `null` (the
+    // router has not built a stack yet) matches nothing — we leave as usual.
     final current = currentRoutePath();
     if (current == loginPath || current == expiredPath) return;
 
@@ -233,16 +234,16 @@ class _AppState extends State<App> {
         ? expiredPath
         : loginPath;
 
-    // `false` — чтобы «назад» не вернул на экран с уже недействительным
-    // токеном.
+    // `false` so that "back" does not return to a screen whose token is
+    // already invalid.
     Modular.to.pushNamedAndRemoveUntil(target, (_) => false);
   }
 
-  /// Ставить локаль за мовою з профілю (`user.language`, напр. `"ru"`).
+  /// Sets the locale from the profile language (`user.language`, e.g. `"ru"`).
   ///
-  /// Застосовуємо лише коли мова підтримується й відрізняється від поточної —
-  /// інакше `setLocale` спрацьовував би на кожен стан і затирав ручний вибір
-  /// мови із налаштувань.
+  /// Applied only when the language is supported and differs from the current
+  /// one — otherwise `setLocale` would fire on every state and overwrite the
+  /// language chosen manually in settings.
   void _applyProfileLanguage(BuildContext context, AuthState state) {
     final code = state.user?.language;
     if (code == null || code.isEmpty) return;
@@ -256,11 +257,11 @@ class _AppState extends State<App> {
   }
 }
 
-/// Мінімальна заставка на час ініціалізації, до побудови роутера.
+/// A minimal splash during initialisation, before the router is built.
 ///
-/// Обгорнута у власний `MaterialApp` (без `router`): поза ним `Text` і
-/// `CircularProgressIndicator` не мають ні теми, ні `Directionality`. Тема тут
-/// взята як світла заглушка — вибір теми користувача ще не прочитаний.
+/// Wrapped in its own `MaterialApp` (no `router`): outside one, `Text` and
+/// `CircularProgressIndicator` have neither a theme nor a `Directionality`.
+/// The theme here is a light placeholder — the user's choice is not read yet.
 class _BootSplash extends StatelessWidget {
   const _BootSplash();
 
@@ -284,11 +285,11 @@ class _BootSplash extends StatelessWidget {
       );
 }
 
-/// Смуга розбіжності версій над усім деревом екранів.
+/// The version-mismatch banner above the whole screen tree.
 ///
-/// Окремий віджет, а не `Column` прямо в `builder`: коли попередження немає,
-/// дерево маршруту не обгортається зайвим `Column` і не втрачає розтягнення
-/// по висоті.
+/// A separate widget rather than a `Column` inside `builder`: when there is no
+/// warning the route tree is not wrapped in a redundant `Column` and keeps its
+/// vertical stretch.
 class _WithVersionBanner extends StatelessWidget {
   const _WithVersionBanner({
     required this.show,
