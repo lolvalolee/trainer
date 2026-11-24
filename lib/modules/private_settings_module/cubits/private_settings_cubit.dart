@@ -7,10 +7,10 @@ import '../../../domain/models/private_settings.dart';
 
 part 'private_settings_state.dart';
 
-/// Стан приватних налаштувань.
+/// The state of the private settings.
 ///
-/// Завантажує єдиний запис і зберігає зміни. Джерело правди — сервер:
-/// після успішного збереження тримаємо повернений запис.
+/// It loads the single record and saves the changes. The server is the source
+/// of truth: after a successful save the returned record is kept.
 class PrivateSettingsCubit extends Cubit<PrivateSettingsState> {
   PrivateSettingsCubit({required PrivateSettingsRepository repository})
       : _repository = repository,
@@ -18,7 +18,7 @@ class PrivateSettingsCubit extends Cubit<PrivateSettingsState> {
 
   final PrivateSettingsRepository _repository;
 
-  /// Завантажує налаштування. Викликається при відкритті екрана.
+  /// Loads the settings. Called when the screen opens.
   Future<void> load() async {
     emit(const PrivateSettingsLoading());
     try {
@@ -31,11 +31,11 @@ class PrivateSettingsCubit extends Cubit<PrivateSettingsState> {
     }
   }
 
-  /// Зберігає нове значення `handler_repo`.
+  /// Saves the new `handler_repo` value.
   ///
-  /// Повертає `true` у разі успіху. При помилці лишає поточний стан і
-  /// повертає `false`, щоб екран показав повідомлення.
-  /// Текст последней ошибки сохранения — забирается один раз.
+  /// Returns `true` on success. On an error it keeps the current state and
+  /// returns `false`, so the screen shows a message.
+  /// The text of the last save error — taken once.
   String? _saveError;
 
   String? takeSaveError() {

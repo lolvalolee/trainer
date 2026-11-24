@@ -9,11 +9,11 @@ import '../../../../widgets/app_core/app_message.dart';
 import '../../../../widgets/app_core/app_page.dart';
 import '../../cubits/private_settings_cubit.dart';
 
-/// Екран приватних налаштувань.
+/// The private settings screen.
 ///
-/// На користувача існує лише один запис, тому екран показує одне поле
-/// (`handler_repo`) і зберігає його. Створення й видалення не передбачені —
-/// лише редагування.
+/// There is only one record per user, so the screen shows a single field
+/// (`handler_repo`) and saves it. Creating and deleting are not provided —
+/// editing only.
 class PrivateSettingsScreen extends StatefulWidget {
   const PrivateSettingsScreen({super.key});
 
@@ -27,10 +27,10 @@ class _PrivateSettingsScreenState extends State<PrivateSettingsScreen> {
   final _handlerRepo = TextEditingController();
   bool _busy = false;
 
-  /// Чи вже заповнили поле значенням із сервера.
+  /// Whether the field has already been filled with the server value.
   ///
-  /// Потрібно, щоб повторні `Ready`-стани (напр. після збереження) не
-  /// перезаписували те, що користувач зараз редагує.
+  /// Needed so that repeated `Ready` states (after a save, say) do not
+  /// overwrite what the user is editing right now.
   bool _prefilled = false;
 
   @override

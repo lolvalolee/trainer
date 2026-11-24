@@ -8,10 +8,10 @@ import 'cubits/private_settings_cubit.dart';
 import 'private_settings_routes_config.dart';
 import 'screens/private_settings/private_settings_screen.dart';
 
-/// Фіча «приватні налаштування»: свій api, репозиторій, кубіт і екран.
+/// The "private settings" feature: its own api, repository, cubit and screen.
 ///
-/// Залежить від [AuthRepository] (з [CoreModule]) — щоб брати `access`-токен
-/// для захищених запитів.
+/// It depends on [AuthRepository] (from [CoreModule]) — to take the `access`
+/// token for protected requests.
 class PrivateSettingsModule extends Module {
   @override
   List<Module> get imports => [CoreModule()];
