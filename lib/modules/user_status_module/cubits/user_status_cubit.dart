@@ -8,10 +8,10 @@ import '../../../domain/models/user_status.dart';
 
 part 'user_status_state.dart';
 
-/// Список статусів користувача (`GET /api/user-status/`).
+/// The user status list (`GET /api/user-status/`).
 ///
-/// Дії з екрана: перемкнути `on`/`off` (`POST …/<pk>/switch/`) і видалити
-/// (`DELETE …/<pk>/`). Після кожної дії перечитуємо список.
+/// The screen's actions: toggle `on`/`off` (`POST …/<pk>/switch/`) and delete
+/// (`DELETE …/<pk>/`). The list is reloaded after each action.
 class UserStatusCubit extends Cubit<UserStatusState> {
   UserStatusCubit({required UserStatusRepository repository})
       : _repository = repository,
@@ -19,14 +19,14 @@ class UserStatusCubit extends Cubit<UserStatusState> {
 
   final UserStatusRepository _repository;
 
-  /// Перечитує список. Якщо дані вже є — не скидаємо в `Loading`, щоб не
-  /// блимати спінером на кожному оновленні.
+  /// Reloads the list. When the data is already there it does not fall back to
+  /// `Loading`, so the spinner does not flash on every refresh.
   Future<void> load() async {
     if (state is! UserStatusReady) emit(const UserStatusLoading());
     await _reload();
   }
 
-  /// Текст останньої невдалої дії. Екран забирає його **один раз**.
+  /// The text of the last failed action. The screen takes it **once**.
   String? takeError() {
     final current = state;
     if (current is! UserStatusReady || current.error == null) return null;
@@ -35,16 +35,16 @@ class UserStatusCubit extends Cubit<UserStatusState> {
     return error;
   }
 
-  /// Запамʼятовує текст помилки в стані, не втрачаючи список.
+  /// Remembers the error text in the state without losing the list.
   void _rememberError(String message) {
     if (isClosed) return;
     final current = state;
     if (current is UserStatusReady) emit(current.withError(message));
   }
 
-  /// Створює статус із назвою [name]. `false`, якщо сервер відмовив.
+  /// Creates a status with the name [name]. `false` when the server refused.
   ///
-  /// Назва приходить уже зашифрованою (`EncryptedTextField` робить це сам).
+  /// The name arrives already encrypted (`EncryptedTextField` does that).
   Future<bool> create(LocalizedValue name) async {
     try {
       await _repository.create(name);
@@ -60,10 +60,10 @@ class UserStatusCubit extends Cubit<UserStatusState> {
     return true;
   }
 
-  /// Перемикає статус [id]. `true`, якщо сервер підтвердив.
+  /// Toggles the status [id]. `true` when the server confirmed it.
   ///
-  /// Сервер повертає оновлений обʼєкт, тож список оновлюємо ним одразу —
-  /// без повторного читання.
+  /// The server returns the updated object, so the list is updated with it right
+  /// away — no second read.
   Future<bool> toggle(int id) async {
     try {
       final updated = await _repository.switchStatus(id);
@@ -87,7 +87,8 @@ class UserStatusCubit extends Cubit<UserStatusState> {
     }
   }
 
-  /// Видаляє статус [id] і перечитує список. `false`, якщо сервер відмовив.
+  /// Deletes the status [id] and reloads the list. `false` when the server
+  /// refused.
   Future<bool> delete(int id) async {
     try {
       await _repository.delete(id);

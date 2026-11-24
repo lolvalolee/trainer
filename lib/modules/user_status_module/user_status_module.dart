@@ -9,9 +9,9 @@ import 'screens/user_status/user_status_form_screen.dart';
 import 'screens/user_status/user_status_screen.dart';
 import 'user_status_routes_config.dart';
 
-/// Фіча «статуси користувача»: свій api, репозиторій, кубіт і екран-список.
+/// The user status feature: its own api, repository, cubit and list screen.
 ///
-/// Залежить від [AuthRepository] (з [CoreModule]) — щоб брати `access`-токен.
+/// It depends on [AuthRepository] (from [CoreModule]) for the `access` token.
 class UserStatusModule extends Module {
   @override
   List<Module> get imports => [CoreModule()];

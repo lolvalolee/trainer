@@ -1,6 +1,6 @@
 part of 'user_status_cubit.dart';
 
-/// `sealed` — компілятор простежить, щоб `switch` обробив усі стани.
+/// `sealed` — the compiler checks that a `switch` handles every state.
 sealed class UserStatusState extends Equatable {
   const UserStatusState();
 
@@ -17,9 +17,9 @@ class UserStatusReady extends UserStatusState {
 
   final List<UserStatus> statuses;
 
-  /// Текст останньої невдалої дії (перемикання, видалення, створення).
-  /// Екран показує його один раз через [UserStatusCubit.takeError].
-  /// `null` — помилок немає.
+  /// The text of the last failed action (a toggle, a delete, a creation). The
+  /// screen shows it once through [UserStatusCubit.takeError]. `null` means no
+  /// errors.
   final String? error;
 
   UserStatusReady withError(String? error) =>

@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
@@ -8,12 +9,12 @@ import '../../../../widgets/app_core/encrypted_text_field.dart';
 import '../../cubits/user_status_cubit.dart';
 import '../../../../widgets/app_core/submit_button.dart';
 
-/// Екран створення статусу (`POST /api/user-status/`).
+/// The status creation screen (`POST /api/user-status/`).
 ///
-/// Назва — шифроване поле: [EncryptedTextField] сам тримає вибір ключів,
-/// шифрує текст їхніми паролями й віддає готовий `{value, keys}`.
-/// Інших полів немає: `on` задає сервер своїм значенням за замовчуванням,
-/// перемикається вона шестерінкою у списку.
+/// The name is an encrypted field: [EncryptedTextField] keeps the key choice,
+/// encrypts the text with their passwords and hands over a ready
+/// `{value, keys}`. There are no other fields: `on` is set by the server's own
+/// default and toggled from the list.
 class UserStatusFormScreen extends StatefulWidget {
   const UserStatusFormScreen({super.key});
 
@@ -24,7 +25,7 @@ class UserStatusFormScreen extends StatefulWidget {
 class _UserStatusFormScreenState extends State<UserStatusFormScreen> {
   final UserStatusCubit _cubit = Modular.get<UserStatusCubit>();
 
-  /// Готове до відправки значення (або `null`, якщо поле не заповнили).
+  /// The value ready to be sent (`null` when the field was left empty).
   LocalizedValue? _name;
 
   bool _busy = false;
@@ -42,12 +43,12 @@ class _UserStatusFormScreenState extends State<UserStatusFormScreen> {
     if (ok) {
       Modular.to.pop();
     } else {
-      // Текст помилки — той, що повернув сервер (`detail`).
-      AppNotice.error(_cubit.takeError() ?? 'Помилка створення');
+      // The error text is the server's own (`detail`).
+      AppNotice.error(_cubit.takeError() ?? 'common.error'.tr());
     }
   }
 
-  /// Поле змінилось: шифроване значення, «очищено» або «не трогали».
+  /// The field changed: an encrypted value, cleared, or not touched.
   void _onNameChanged(EncryptedFieldValue value) {
     setState(() {
       _name = switch (value) {
@@ -59,18 +60,18 @@ class _UserStatusFormScreenState extends State<UserStatusFormScreen> {
 
   @override
   Widget build(BuildContext context) => AppPage(
-        title: 'Новий статус',
+        title: 'userStatus.createTitle'.tr(),
         child: ListView(
           padding: const EdgeInsets.symmetric(vertical: 24),
           children: [
             EncryptedTextField(
-              label: 'Назва',
+              label: 'common.name'.tr(),
               autofocus: true,
               onChanged: _onNameChanged,
             ),
             const SizedBox(height: 32),
             SubmitButton(
-              label: 'Додати',
+              label: 'common.add'.tr(),
               saving: _busy,
               onPressed: _busy ? null : _submit,
             ),

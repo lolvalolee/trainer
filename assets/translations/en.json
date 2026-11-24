@@ -320,5 +320,15 @@
     "empty": "No messages yet",
     "read": "Read",
     "markRead": "Mark as read"
+  },
+  "userStatus": {
+    "title": "Status",
+    "enable": "Enable",
+    "disable": "Disable",
+    "enabledDone": "Status enabled",
+    "disabledDone": "Status disabled",
+    "empty": "No statuses yet",
+    "createTitle": "New status",
+    "fallback": "Status #{}"
   }
 }

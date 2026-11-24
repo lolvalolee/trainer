@@ -1,12 +1,12 @@
 import '../routes_interface.dart';
 
-/// Маршрути модуля статусів.
+/// The routes of the user status module.
 class UserStatusRoutesConfig {
   static const String route = '/';
   static const String moduleRoute = '/userStatusModule/';
 }
 
-/// Список статусів. Сюди веде пункт «Личное → Статус».
+/// The status list. The "Personal → Status" menu item leads here.
 class UserStatusListRoute extends RouteDestination {
   static const String scheme = '${UserStatusRoutesConfig.route}list';
 
@@ -14,7 +14,7 @@ class UserStatusListRoute extends RouteDestination {
   String path() => '${UserStatusRoutesConfig.moduleRoute}list';
 }
 
-/// Екран створення статусу. Відкривається кнопкою «Додати» зі списку.
+/// The status creation screen. Opened by the add button in the list.
 class UserStatusFormRoute extends RouteDestination {
   static const String scheme = '${UserStatusRoutesConfig.route}form';
 

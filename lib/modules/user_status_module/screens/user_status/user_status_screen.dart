@@ -12,11 +12,10 @@ import '../../../../widgets/app_core/deciphered_text.dart';
 import '../../cubits/user_status_cubit.dart';
 import '../../user_status_routes_config.dart';
 
-/// Список статусів користувача (`GET /api/user-status/`).
+/// The user status list (`GET /api/user-status/`).
 ///
-/// Кожен рядок: назва (шифроване поле) і шестерінка. Шестерінка відкриває
-/// модальне вікно з двома діями — «Включить»/«Выключить» (залежно від `on`)
-/// і «Удалить».
+/// Each row: the name (an encrypted field) and the action icon. The icon opens a
+/// dialog with two actions — enable/disable (depending on `on`) and delete.
 class UserStatusScreen extends StatefulWidget {
   const UserStatusScreen({super.key});
 
@@ -33,28 +32,28 @@ class _UserStatusScreenState extends State<UserStatusScreen> {
     _cubit.load();
   }
 
-  /// Відкриває форму створення статусу. Список оновить сам кубіт.
+  /// Opens the status creation form. The cubit reloads the list itself.
   Future<void> _openCreate() async {
     await Modular.to.pushNamed(UserStatusFormRoute().path());
-    // Кубіт перечитав список, поки екран був перекритий формою; тут нічого
-    // не дублюємо — стан уже актуальний.
+    // The cubit reloaded the list while the form covered the screen; nothing is
+    // repeated here — the state is up to date.
   }
 
-  /// Модальне вікно дій над статусом: перемикач і видалення.
+  /// The status action dialog: the switch and the delete.
   Future<void> _openActions(UserStatus status) async {
-    // Напис залежить від поточного стану: `on` → «Выключить».
+    // The label depends on the current state: `on` means it can be disabled.
     final action = await showActionsDialog<_StatusAction>(
       context,
       actions: [
         DialogAction(
-          label: status.on ? 'Выключить' : 'Включить',
+          label: (status.on ? 'userStatus.disable' : 'userStatus.enable').tr(),
           icon: status.on
               ? Icons.toggle_on_outlined
               : Icons.toggle_off_outlined,
           value: _StatusAction.toggle,
         ),
-        const DialogAction(
-          label: 'Удалить',
+        DialogAction(
+          label: 'common.delete'.tr(),
           icon: Icons.delete_outline,
           destructive: true,
           value: _StatusAction.delete,
@@ -68,7 +67,10 @@ class _UserStatusScreenState extends State<UserStatusScreen> {
         final ok = await _cubit.toggle(status.id);
         if (!mounted) return;
         if (ok) {
-          AppNotice.success(status.on ? 'Статус выключен' : 'Статус включен');
+          AppNotice.success(
+            (status.on ? 'userStatus.disabledDone' : 'userStatus.enabledDone')
+                .tr(),
+          );
         } else {
           _showError();
         }
@@ -76,15 +78,15 @@ class _UserStatusScreenState extends State<UserStatusScreen> {
         final ok = await _cubit.delete(status.id);
         if (!mounted) return;
         if (ok) {
-          AppNotice.success('Статус удалён');
+          AppNotice.success('common.deleted'.tr());
         } else {
           _showError();
         }
     }
   }
 
-  /// Показує текст останньої помилки — той, що повернув сервер (`detail`).
-  /// Своїх фраз не вигадуємо.
+  /// Shows the last error text — the server's own (`detail`). No wording of
+  /// our own.
   void _showError() {
     final error = _cubit.takeError();
     if (error != null) AppNotice.error(error);
@@ -92,7 +94,7 @@ class _UserStatusScreenState extends State<UserStatusScreen> {
 
   @override
   Widget build(BuildContext context) => AppPage(
-        title: 'Статус',
+        title: 'userStatus.title'.tr(),
         floatingActionButton: FloatingActionButton.extended(
           onPressed: _openCreate,
           icon: const Icon(Icons.add),
@@ -106,15 +108,15 @@ class _UserStatusScreenState extends State<UserStatusScreen> {
               ),
             UserStatusFailed(:final message) => AppMessage(
                 icon: Icons.error_outline,
-                title: 'Помилка',
+                title: 'common.error'.tr(),
                 subtitle: message,
-                actionLabel: 'Повторити',
+                actionLabel: 'common.retry'.tr(),
                 onAction: _cubit.load,
               ),
             UserStatusReady(:final statuses) => statuses.isEmpty
-                ? const AppMessage(
+                ? AppMessage(
                     icon: Icons.toggle_off_outlined,
-                    title: 'Статусів поки немає',
+                    title: 'userStatus.empty'.tr(),
                   )
                 : RefreshIndicator(
                     onRefresh: _cubit.load,
@@ -133,10 +135,10 @@ class _UserStatusScreenState extends State<UserStatusScreen> {
       );
 }
 
-/// Що вибрали в модальному вікні дій.
+/// What was chosen in the action dialog.
 enum _StatusAction { toggle, delete }
 
-/// Картка одного статусу: назва (шифроване поле) і шестерінка.
+/// One status card: the name (an encrypted field) and the action icon.
 class _StatusCard extends StatelessWidget {
   const _StatusCard({
     required this.status,
@@ -145,8 +147,7 @@ class _StatusCard extends StatelessWidget {
 
   final UserStatus status;
 
-  /// Пароль ключа за назвою — для розшифровки [UserStatus.name].
-  /// Відкриває модальне вікно дій (перемикач і видалення).
+  /// Opens the action dialog (the switch and the delete).
   final VoidCallback onActions;
 
   @override
@@ -172,12 +173,13 @@ class _StatusCard extends StatelessWidget {
               child: DecipheredText(
                 value: status.name,
                 style: theme.textTheme.titleSmall,
-                emptyText: 'Статус #${status.id}',
+                emptyText:
+                    'userStatus.fallback'.tr(args: ['${status.id}']),
               ),
             ),
             IconButton(
               icon: const Icon(Icons.settings_outlined),
-              tooltip: 'Налаштування',
+              tooltip: 'common.settings'.tr(),
               onPressed: onActions,
             ),
           ],
