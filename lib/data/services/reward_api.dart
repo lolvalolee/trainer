@@ -7,15 +7,15 @@ import 'api_error.dart';
 import 'auth_api.dart';
 import 'base_api.dart';
 
-/// Обгортка над `/api/reward/`.
+/// A wrapper over `/api/reward/`.
 ///
-/// Сервер віддає пагінований список, беремо `results`.
+/// The server returns a paginated list; the `results` are used.
 class RewardApi extends BaseApi {
   RewardApi({super.dio, super.baseUrl});
 
   static const String _path = '/api/reward/';
 
-  /// Завантажує першу сторінку нагород.
+  /// Loads the first page of rewards.
   Future<List<Reward>> fetchRewards({required String accessToken}) async {
     try {
       final response = await dio.get<Map<String, dynamic>>(
@@ -30,13 +30,13 @@ class RewardApi extends BaseApi {
           Reward.fromJson(item),
       ];
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося завантажити нагороди');
+      throw apiException(e, what: 'Could not load the rewards');
     }
   }
 
-  /// Створює нагороду (`POST /api/reward/`).
+  /// Creates a reward (`POST /api/reward/`).
   ///
-  /// [name] — готовий `{value, keys}` (зашифрований, якщо вибрані ключі).
+  /// [name] is a ready `{value, keys}` (encrypted when keys are chosen).
   Future<Reward> createReward({
     required String accessToken,
     required LocalizedValue name,
@@ -52,15 +52,15 @@ class RewardApi extends BaseApi {
 
       final data = response.data;
       if (data == null) {
-        throw const AuthApiException('Сервер не повернув нагороду');
+        throw const AuthApiException('The server returned no reward');
       }
       return Reward.fromJson(data);
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося створити нагороду');
+      throw apiException(e, what: 'Could not create the reward');
     }
   }
 
-  /// Оновлює нагороду (`PUT /api/reward/<pk>/`).
+  /// Updates a reward (`PUT /api/reward/<pk>/`).
   Future<Reward> updateReward({
     required String accessToken,
     required int pk,
@@ -77,15 +77,15 @@ class RewardApi extends BaseApi {
 
       final data = response.data;
       if (data == null) {
-        throw const AuthApiException('Сервер не повернув нагороду');
+        throw const AuthApiException('The server returned no reward');
       }
       return Reward.fromJson(data);
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося оновити нагороду');
+      throw apiException(e, what: 'Could not update the reward');
     }
   }
 
-  /// Видаляє нагороду (`DELETE /api/reward/<pk>/`).
+  /// Deletes a reward (`DELETE /api/reward/<pk>/`).
   Future<void> deleteReward({
     required String accessToken,
     required int pk,
@@ -98,7 +98,7 @@ class RewardApi extends BaseApi {
         ),
       );
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося видалити нагороду');
+      throw apiException(e, what: 'Could not delete the reward');
     }
   }
 }

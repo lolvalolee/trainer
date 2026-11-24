@@ -6,16 +6,17 @@ import 'api_error.dart';
 import 'auth_api.dart';
 import 'base_api.dart';
 
-/// Обгортка над `/api/reward-point-price/`.
+/// A wrapper over `/api/reward-point-price/`.
 ///
-/// Список фільтруємо **query-параметром** `?reward=<id>` — окремого
-/// вкладеного шляху `/reward/<id>/reward-price/` немає й не треба.
+/// The list is filtered by the **query parameter** `?reward=<id>` — there is no
+/// separate nested path `/reward/<id>/reward-price/`, and none is needed.
 class RewardPointPriceApi extends BaseApi {
   RewardPointPriceApi({super.dio, super.baseUrl});
 
   static const String _path = '/api/reward-point-price/';
 
-  /// Ціни нагороди [rewardId] (`GET /api/reward-point-price/?reward=<id>`).
+  /// The prices of the reward [rewardId]
+  /// (`GET /api/reward-point-price/?reward=<id>`).
   Future<List<RewardPointPrice>> fetchPrices({
     required String accessToken,
     required int rewardId,
@@ -34,11 +35,11 @@ class RewardPointPriceApi extends BaseApi {
           RewardPointPrice.fromJson(item),
       ];
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося завантажити ціни');
+      throw apiException(e, what: 'Could not load the prices');
     }
   }
 
-  /// Додає ціну до нагороди (`POST /api/reward-point-price/`).
+  /// Adds a price to a reward (`POST /api/reward-point-price/`).
   Future<RewardPointPrice> createPrice({
     required String accessToken,
     required int rewardId,
@@ -62,15 +63,15 @@ class RewardPointPriceApi extends BaseApi {
 
       final data = response.data;
       if (data == null) {
-        throw const AuthApiException('Сервер не повернув ціну');
+        throw const AuthApiException('The server returned no price');
       }
       return RewardPointPrice.fromJson(data);
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося додати ціну');
+      throw apiException(e, what: 'Could not add the price');
     }
   }
 
-  /// Оновлює ціну (`PUT /api/reward-point-price/<pk>/`).
+  /// Updates a price (`PUT /api/reward-point-price/<pk>/`).
   Future<RewardPointPrice> updatePrice({
     required String accessToken,
     required int pk,
@@ -95,15 +96,15 @@ class RewardPointPriceApi extends BaseApi {
 
       final data = response.data;
       if (data == null) {
-        throw const AuthApiException('Сервер не повернув ціну');
+        throw const AuthApiException('The server returned no price');
       }
       return RewardPointPrice.fromJson(data);
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося оновити ціну');
+      throw apiException(e, what: 'Could not update the price');
     }
   }
 
-  /// Видаляє ціну (`DELETE /api/reward-point-price/<pk>/`).
+  /// Deletes a price (`DELETE /api/reward-point-price/<pk>/`).
   Future<void> deletePrice({
     required String accessToken,
     required int pk,
@@ -116,7 +117,7 @@ class RewardPointPriceApi extends BaseApi {
         ),
       );
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося видалити ціну');
+      throw apiException(e, what: 'Could not delete the price');
     }
   }
 }
