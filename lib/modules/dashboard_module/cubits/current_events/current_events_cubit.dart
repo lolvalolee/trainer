@@ -8,9 +8,9 @@ import '../../../../utils/timezone_iso.dart';
 
 part 'current_events_state.dart';
 
-/// Стан списку поточних событий на головній.
+/// The state of the current events list on the dashboard.
 ///
-/// Лише тягне список із репозиторію й перекладає результат у стан.
+/// It only pulls the list from the repository and turns the result into state.
 class CurrentEventsCubit extends Cubit<CurrentEventsState> {
   CurrentEventsCubit({required CurrentEventRepository repository})
       : _repository = repository,
@@ -31,9 +31,9 @@ class CurrentEventsCubit extends Cubit<CurrentEventsState> {
     }
   }
 
-  /// Завершує событие [id] поточним часом. `true` при успіху.
+  /// Finishes the event [id] at the current time. `true` on success.
   ///
-  /// [timezone] — зона профілю, нею формуємо `end` з офсетом.
+  /// [timezone] is the profile timezone; it builds `end` with the offset.
   Future<bool> endNow({required int id, String? timezone}) =>
       endAt(
         id: id,
@@ -41,9 +41,9 @@ class CurrentEventsCubit extends Cubit<CurrentEventsState> {
         timezone: timezone,
       );
 
-  /// Завершує событие [id] обраним часом [end]. `true` при успіху.
+  /// Finishes the event [id] at the chosen [end]. `true` on success.
   ///
-  /// Після успіху прибираємо событие зі списку (воно більше не поточне).
+  /// On success the event is removed from the list (it is no longer current).
   Future<bool> endAt({
     required int id,
     required DateTime end,
@@ -63,7 +63,7 @@ class CurrentEventsCubit extends Cubit<CurrentEventsState> {
     return true;
   }
 
-  /// Видаляє событие [id]. `true` при успіху.
+  /// Deletes the event [id]. `true` on success.
   Future<bool> delete(int id) async {
     try {
       await _repository.deleteEvent(id);
@@ -76,7 +76,7 @@ class CurrentEventsCubit extends Cubit<CurrentEventsState> {
     return true;
   }
 
-  /// Прибирає событие зі списку, якщо він уже показаний.
+  /// Removes the event from the list when it is already shown.
   void _removeLocally(int id) {
     final state = this.state;
     if (state is! CurrentEventsReady || isClosed) return;

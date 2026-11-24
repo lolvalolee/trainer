@@ -106,7 +106,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: Text(
-                'Текущие события',
+                'dashboard.currentEvents'.tr(),
                 style: Theme.of(context).textTheme.titleMedium,
               ),
             ),
@@ -136,19 +136,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Future<void> _openEventActions(Event event) async {
     final action = await showActionsDialog<_EventAction>(
       context,
-      actions: const [
+      actions: [
         DialogAction(
-          label: 'Завершить сейчас',
+          label: 'dashboard.endNow'.tr(),
           icon: Icons.stop_circle_outlined,
           value: _EventAction.endNow,
         ),
         DialogAction(
-          label: 'Завершить',
+          label: 'dashboard.endAt'.tr(),
           icon: Icons.event_busy_outlined,
           value: _EventAction.endAt,
         ),
         DialogAction(
-          label: 'Удалить',
+          label: 'common.delete'.tr(),
           icon: Icons.delete_outline,
           destructive: true,
           value: _EventAction.delete,
@@ -206,7 +206,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(ok ? 'Готово' : 'Не вдалося виконати дію'),
+        content: Text(
+          (ok ? 'common.done' : 'dashboard.actionFailed').tr(),
+        ),
       ),
     );
   }
@@ -355,7 +357,7 @@ class _EventCard extends StatelessWidget {
           ),
           IconButton(
             icon: const Icon(Icons.settings_outlined),
-            tooltip: 'Налаштування',
+            tooltip: 'common.settings'.tr(),
             onPressed: onSettings,
           ),
         ],
@@ -497,12 +499,14 @@ class _PointTypeCard extends StatelessWidget {
                 DecipheredText(
                   value: pointType.name,
                   style: theme.textTheme.bodyMedium,
-                  emptyText: 'Тип #${pointType.id}',
+                  emptyText: 'dashboard.pointTypeFallback'.tr(args: ['${pointType.id}']),
                 ),
                 // `total_amount` is computed by the server; a dash until it
                 // does.
                 Text(
-                  'Залишок: ${pointType.totalAmount ?? '—'}',
+                  'dashboard.remainder'.tr(
+                    args: ['${pointType.totalAmount ?? '—'}'],
+                  ),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.outline,
                   ),

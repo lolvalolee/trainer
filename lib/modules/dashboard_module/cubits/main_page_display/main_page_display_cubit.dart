@@ -7,10 +7,10 @@ import '../../../../domain/models/main_page_display_item.dart';
 
 part 'main_page_display_state.dart';
 
-/// Стан списку «показ на головній».
+/// The state of the main page display list.
 ///
-/// Лише тягне список із репозиторію й перекладає результат у стан. Екран
-/// головної показує з нього ті записи, які вміє відобразити.
+/// It only pulls the list from the repository and turns the result into state.
+/// The dashboard shows the entries from it that it knows how to render.
 class MainPageDisplayCubit extends Cubit<MainPageDisplayState> {
   MainPageDisplayCubit({required MainPageDisplayRepository repository})
       : _repository = repository,

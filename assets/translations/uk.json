@@ -2,7 +2,7 @@
   "common": {
     "cancel": "Скасувати",
     "ok": "OK",
-    "done": "Зроблено",
+    "done": "Готово",
     "skip": "Пропустити",
     "add": "Додати",
     "edit": "Редагувати",
@@ -39,7 +39,14 @@
     "todoTrainingName": "Створити назву",
     "addTraining": "Додати тренування",
     "addToHome": "Додати на головну",
-    "addedToHome": "Додано на головну"
+    "addedToHome": "Додано на головну",
+    "currentEvents": "Поточні події",
+    "endNow": "Завершити зараз",
+    "endAt": "Завершити",
+    "actionFailed": "Не вдалося виконати дію",
+    "pointTypeFallback": "Тип #{}",
+    "remainder": "Залишок: {}",
+    "empty": "На головну поки нічого не додано"
   },
   "exercises": {
     "title": "Вправи",

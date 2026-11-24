@@ -39,7 +39,14 @@
     "todoTrainingName": "Create name",
     "addTraining": "Add training",
     "addToHome": "Add to home page",
-    "addedToHome": "Added to the home page"
+    "addedToHome": "Added to the home page",
+    "currentEvents": "Current events",
+    "endNow": "Finish now",
+    "endAt": "Finish",
+    "actionFailed": "Could not perform the action",
+    "pointTypeFallback": "Type #{}",
+    "remainder": "Remaining: {}",
+    "empty": "Nothing pinned to the home page yet"
   },
   "exercises": {
     "title": "Exercises",

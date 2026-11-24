@@ -1,6 +1,6 @@
 part of 'main_page_display_cubit.dart';
 
-/// `sealed` — компілятор простежить, щоб `switch` обробив усі стани.
+/// `sealed` — the compiler checks that a `switch` handles every state.
 sealed class MainPageDisplayState extends Equatable {
   const MainPageDisplayState();
 

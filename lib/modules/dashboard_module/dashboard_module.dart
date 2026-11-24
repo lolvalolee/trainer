@@ -13,12 +13,13 @@ import 'cubits/main_page_display/main_page_display_cubit.dart';
 import 'dashboard_routes_config.dart';
 import 'screens/dashboard/dashboard_screen.dart';
 
-/// Фіча «головна сторінка»: свій екран, свої маршрути.
+/// The dashboard feature: its own screen and routes.
 ///
-/// Імпортує [TrainingModule], бо показує список тренувань і бере звідти
-/// [TrainingCubit]. Так dashboard не володіє чужою логікою — лише споживає її.
-/// [EncryptionKeysModule] імпортовано заради `EncryptionKeysCubit`: dashboard
-/// вантажить ключі на старті, а іконка в панелі показує їхній стан.
+/// It imports [TrainingModule] because it shows the training list and takes
+/// [TrainingCubit] from there. So the dashboard owns no foreign logic — it only
+/// consumes it. [EncryptionKeysModule] is imported for `EncryptionKeysCubit`:
+/// the dashboard loads the keys on start and the icon in the app bar shows their
+/// state.
 class DashboardModule extends Module {
   @override
   List<Module> get imports => [

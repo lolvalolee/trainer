@@ -1,15 +1,15 @@
 import '../routes_interface.dart';
 
-/// Маршрути модуля в одному файлі.
+/// The module's routes in one file.
 ///
-/// `scheme` — шлях усередині модуля (так його реєструє `routes`), `path()` —
-/// повний шлях із префіксом (так до нього ходять ззовні).
+/// `scheme` is the path inside the module (how `routes` registers it); `path()`
+/// is the full path with the prefix (how the outside navigates to it).
 class DashboardRoutesConfig {
   static const String route = '/';
   static const String moduleRoute = '/dashboardModule/';
 }
 
-/// Головна сторінка. Сюди веде заставка після ініціалізації.
+/// The dashboard. The splash screen leads here once initialisation is done.
 class DashboardRoute extends RouteDestination {
   static const String scheme = '${DashboardRoutesConfig.route}dashboard';
 
