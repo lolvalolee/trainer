@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
@@ -6,10 +7,10 @@ import '../../../../widgets/app_core/app_page.dart';
 import '../../cubits/api_keys_cubit.dart';
 import '../../../../widgets/app_core/submit_button.dart';
 
-/// Екран створення API-ключа.
+/// The API key creation screen.
 ///
-/// Сервер очікує `{ name, key }` — обидва поля обов'язкові. Редагування
-/// створеного ключа не передбачено: лише створення й видалення зі списку.
+/// The server expects `{ name, key }` — both fields are required. Editing a
+/// created key is not supported: only creating and deleting from the list.
 class ApiKeyFormScreen extends StatefulWidget {
   const ApiKeyFormScreen({super.key});
 
@@ -46,21 +47,21 @@ class _ApiKeyFormScreenState extends State<ApiKeyFormScreen> {
     if (ok) {
       Modular.to.pop();
     } else {
-      // Текст помилки — той, що повернув сервер (`detail`).
-      AppNotice.error(_cubit.takeError() ?? 'Помилка створення');
+      // The error text is the server's own (`detail`).
+      AppNotice.error(_cubit.takeError() ?? 'common.error'.tr());
     }
   }
 
   @override
   Widget build(BuildContext context) => AppPage(
-        title: 'Новий API ключ',
+        title: 'apiKeys.createTitle'.tr(),
         child: ListView(
           padding: const EdgeInsets.symmetric(vertical: 24),
           children: [
             TextField(
               controller: _name,
               autofocus: true,
-              decoration: const InputDecoration(labelText: 'Назва'),
+              decoration: InputDecoration(labelText: 'common.name'.tr()),
             ),
             const SizedBox(height: 16),
             TextField(
@@ -69,14 +70,14 @@ class _ApiKeyFormScreenState extends State<ApiKeyFormScreen> {
               minLines: 3,
               autocorrect: false,
               enableSuggestions: false,
-              decoration: const InputDecoration(
-                labelText: 'Ключ',
+              decoration: InputDecoration(
+                labelText: 'apiKeys.key'.tr(),
                 alignLabelWithHint: true,
               ),
             ),
             const SizedBox(height: 32),
             SubmitButton(
-              label: 'Додати',
+              label: 'common.add'.tr(),
               saving: _busy,
               onPressed: _busy ? null : _submit,
             ),

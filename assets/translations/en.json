@@ -330,5 +330,13 @@
     "empty": "No statuses yet",
     "createTitle": "New status",
     "fallback": "Status #{}"
+  },
+  "apiKeys": {
+    "title": "API keys",
+    "empty": "No API keys yet",
+    "createTitle": "New API key",
+    "key": "Key",
+    "copy": "Copy",
+    "copied": "Key copied"
   }
 }

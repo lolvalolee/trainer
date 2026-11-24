@@ -1,6 +1,6 @@
 part of 'api_keys_cubit.dart';
 
-/// `sealed` — компілятор простежить, щоб `switch` обробив усі стани.
+/// `sealed` — the compiler checks that a `switch` handles every state.
 sealed class ApiKeysState extends Equatable {
   const ApiKeysState();
 
@@ -17,8 +17,8 @@ class ApiKeysReady extends ApiKeysState {
 
   final List<ApiKey> keys;
 
-  /// Текст останньої невдалої дії (перечитування після дії). Екран показує
-  /// його один раз через [ApiKeysCubit.takeError]. `null` — помилок немає.
+  /// The text of the last failed action (a reload after an action). The screen
+  /// shows it once through [ApiKeysCubit.takeError]. `null` means no errors.
   final String? error;
 
   ApiKeysReady withError(String? error) =>

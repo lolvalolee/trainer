@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -11,10 +12,10 @@ import '../../../../widgets/app_core/app_page.dart';
 import '../../api_keys_routes_config.dart';
 import '../../cubits/api_keys_cubit.dart';
 
-/// Список API-ключів (`GET /api/key/`).
+/// The API key list (`GET /api/key/`).
 ///
-/// Можна створити новий ключ (кнопка «Додати») і видалити наявний через
-/// шестерінку в картці; редагування створеного ключа не передбачене.
+/// A new key can be created (the add button) and an existing one deleted from
+/// the card's action icon; editing a created key is not supported.
 class ApiKeysScreen extends StatefulWidget {
   const ApiKeysScreen({super.key});
 
@@ -31,13 +32,13 @@ class _ApiKeysScreenState extends State<ApiKeysScreen> {
     _cubit.load();
   }
 
-  /// Модальне вікно дій над ключем. Поки одна дія — «Удалить».
+  /// The key action dialog. There is one action for now — delete.
   Future<void> _openActions(ApiKey apiKey) async {
     final delete = await showActionsDialog<bool>(
       context,
-      actions: const [
+      actions: [
         DialogAction(
-          label: 'Удалить',
+          label: 'common.delete'.tr(),
           icon: Icons.delete_outline,
           destructive: true,
           value: true,
@@ -48,14 +49,14 @@ class _ApiKeysScreenState extends State<ApiKeysScreen> {
 
     final ok = await _cubit.delete(apiKey.id);
     if (!mounted) return;
-    // Текст помилки — той, що повернув сервер (`detail`).
+    // The error text is the server's own (`detail`).
     if (!ok) {
       final error = _cubit.takeError();
       if (error != null) AppNotice.error(error);
     }
   }
 
-  /// Відкриває форму створення; після повернення перечитує список.
+  /// Opens the creation form (which reloads the list on its way back).
   Future<void> _openCreateForm() async {
     await Modular.to.pushNamed(ApiKeyFormRoute().path());
     if (mounted) _cubit.load();
@@ -63,11 +64,11 @@ class _ApiKeysScreenState extends State<ApiKeysScreen> {
 
   @override
   Widget build(BuildContext context) => AppPage(
-        title: 'API ключі',
+        title: 'apiKeys.title'.tr(),
         floatingActionButton: FloatingActionButton.extended(
           onPressed: _openCreateForm,
           icon: const Icon(Icons.add),
-          label: const Text('Додати'),
+          label: Text('common.add'.tr()),
         ),
         child: BlocBuilder<ApiKeysCubit, ApiKeysState>(
           bloc: _cubit,
@@ -77,15 +78,15 @@ class _ApiKeysScreenState extends State<ApiKeysScreen> {
               ),
             ApiKeysFailed(:final message) => AppMessage(
                 icon: Icons.error_outline,
-                title: 'Помилка',
+                title: 'common.error'.tr(),
                 subtitle: message,
-                actionLabel: 'Повторити',
+                actionLabel: 'common.retry'.tr(),
                 onAction: _cubit.load,
               ),
             ApiKeysReady(:final keys) => keys.isEmpty
-                ? const AppMessage(
+                ? AppMessage(
                     icon: Icons.key_outlined,
-                    title: 'API-ключів поки немає',
+                    title: 'apiKeys.empty'.tr(),
                   )
                 : RefreshIndicator(
                     onRefresh: _cubit.load,
@@ -104,13 +105,13 @@ class _ApiKeysScreenState extends State<ApiKeysScreen> {
       );
 }
 
-/// Картка одного ключа: назва, значення й шестерінка дій.
+/// One key card: the name, the value and the action icon.
 class _ApiKeyCard extends StatelessWidget {
   const _ApiKeyCard({required this.apiKey, required this.onActions});
 
   final ApiKey apiKey;
 
-  /// Відкриває модальне вікно дій; поки в ньому лише «Удалить».
+  /// Opens the action dialog; it holds the delete only, for now.
   final VoidCallback onActions;
 
   @override
@@ -130,13 +131,13 @@ class _ApiKeyCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    apiKey.name.isEmpty ? 'Без назви' : apiKey.name,
+                    apiKey.name.isEmpty ? 'common.noName'.tr() : apiKey.name,
                     style: theme.textTheme.titleMedium,
                   ),
                 ),
                 IconButton(
                   icon: const Icon(Icons.settings_outlined),
-                  tooltip: 'Налаштування',
+                  tooltip: 'common.settings'.tr(),
                   onPressed: onActions,
                 ),
               ],
@@ -156,11 +157,11 @@ class _ApiKeyCard extends StatelessWidget {
                   await Clipboard.setData(ClipboardData(text: apiKey.key));
                   if (!context.mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Ключ скопійовано')),
+                    SnackBar(content: Text('apiKeys.copied'.tr())),
                   );
                 },
                 icon: const Icon(Icons.copy, size: 18),
-                label: const Text('Копіювати'),
+                label: Text('apiKeys.copy'.tr()),
               ),
             ),
           ],

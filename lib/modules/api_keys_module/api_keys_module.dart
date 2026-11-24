@@ -9,9 +9,9 @@ import 'cubits/api_keys_cubit.dart';
 import 'screens/api_key_form/api_key_form_screen.dart';
 import 'screens/api_keys/api_keys_screen.dart';
 
-/// Фіча «API ключі»: свій api, репозиторій, кубіт і екран.
+/// The API keys feature: its own api, repository, cubit and screens.
 ///
-/// Залежить від [AuthRepository] (з [CoreModule]) — щоб брати `access`-токен.
+/// It depends on [AuthRepository] (from [CoreModule]) for the `access` token.
 class ApiKeysModule extends Module {
   @override
   List<Module> get imports => [CoreModule()];
