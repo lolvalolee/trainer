@@ -16,7 +16,7 @@ import '../../cubits/regular_events/regular_events_cubit.dart';
 import '../../regular_events_routes_config.dart';
 import 'elapsed_since_start.dart';
 
-/// Список регулярних подій.
+/// The regular events list.
 class RegularEventsScreen extends StatefulWidget {
   const RegularEventsScreen({super.key});
 
@@ -33,9 +33,9 @@ class _RegularEventsScreenState extends State<RegularEventsScreen> {
   @override
   void initState() {
     super.initState();
-    // Кубіт — singleton, тож при повторному відкритті екрана в стані вже є
-    // список: показуємо його й тихо перечитуємо, без спінера й без зникнення
-    // даних при помилці.
+    // The cubit is a singleton, so reopening the screen finds the list already
+    // in the state: it is shown and silently reloaded, with no spinner and no
+    // data disappearing on an error.
     if (_cubit.state is! RegularEventsReady) {
       _cubit.load();
     } else {
@@ -44,15 +44,16 @@ class _RegularEventsScreenState extends State<RegularEventsScreen> {
   }
 
   Future<void> _openCreate() async {
-    // Список не перечитуємо: створення прилетить по WebSocket і оновить стан.
+    // The list is not reloaded: the creation arrives over the WebSocket and
+    // updates the state.
     await Modular.to.pushNamed(RegularEventCreateRoute().path());
   }
 
-  /// Гарантує, що профіль завантажено, і повертає зону користувача.
+  /// Makes sure the profile is loaded and returns the user's timezone.
   ///
-  /// Профіль тягне dashboard, але екран може відкритися й без нього (прямий
-  /// перехід) — тоді `user.timezone` порожній, і час пішов би як UTC. Тому
-  /// перед запитом догружаємо профіль, якщо його ще немає.
+  /// The dashboard pulls the profile, but the screen can open without it (a
+  /// direct navigation) — then `user.timezone` is empty and the time would go
+  /// out as UTC. So the profile is fetched first when missing.
   Future<String?> _resolveTimezone() async {
     if (_auth.state.user == null) {
       await _auth.loadProfile();
@@ -60,7 +61,7 @@ class _RegularEventsScreenState extends State<RegularEventsScreen> {
     return _auth.state.user?.timezone;
   }
 
-  /// Запускає подію [event]. Час старту береться за зоною профілю.
+  /// Starts the event [event]. The start time uses the profile timezone.
   Future<void> _start(RegularEvent event) async {
     final timezone = await _resolveTimezone();
     if (!mounted) return;
@@ -73,7 +74,7 @@ class _RegularEventsScreenState extends State<RegularEventsScreen> {
     }
   }
 
-  /// Завершує подію [event]. Час завершення береться за зоною профілю.
+  /// Ends the event [event]. The end time uses the profile timezone.
   Future<void> _end(RegularEvent event) async {
     final timezone = await _resolveTimezone();
     if (!mounted) return;
@@ -86,14 +87,14 @@ class _RegularEventsScreenState extends State<RegularEventsScreen> {
     }
   }
 
-  /// Відкриває модальне вікно дій над подією (по центру екрана).
+  /// Opens the action dialog for an event (centred on screen).
   Future<void> _openActions(RegularEvent event) async {
-    // Подія вже запускалась — тоді пропонуємо лише «Закончить», інакше «Начать».
+    // A started event offers "end" only, otherwise "start".
     final isRunning = event.startedAt != null;
     final action = await showActionsDialog<_EventAction>(
       context,
       actions: [
-        // «Начать» і «Закончить» — взаємовиключні: показуємо лише одне.
+        // "Start" and "end" are mutually exclusive: only one is shown.
         if (isRunning)
           const DialogAction(
             label: 'Закончить',
@@ -140,7 +141,7 @@ class _RegularEventsScreenState extends State<RegularEventsScreen> {
     }
   }
 
-  /// Відкриває форму редагування події [event].
+  /// Opens the edit form for the event [event].
   Future<void> _edit(RegularEvent event) async {
     await Modular.to.pushNamed(
       RegularEventCreateRoute().path(),
@@ -148,7 +149,7 @@ class _RegularEventsScreenState extends State<RegularEventsScreen> {
     );
   }
 
-  /// Додає подію [event] на головну (`POST /api/dashboard/assign/`).
+  /// Pins the event [event] to the home page (`POST /api/dashboard/assign/`).
   Future<void> _assign(RegularEvent event) async {
     try {
       await _mainPageDisplay.assignByName(
@@ -159,12 +160,12 @@ class _RegularEventsScreenState extends State<RegularEventsScreen> {
       AppNotice.success('Додано на головну');
     } catch (e) {
       if (!mounted) return;
-      // Текст причины (сервер или отсутствие типа в довіднику).
+      // The cause text (the server, or a type missing from the reference).
       AppNotice.error('$e'.replaceFirst('Bad state: ', ''));
     }
   }
 
-  /// Видаляє подію [event].
+  /// Deletes the event [event].
   Future<void> _delete(RegularEvent event) async {
     final ok = await _cubit.delete(event.id);
     if (!mounted) return;
@@ -210,13 +211,13 @@ class _RegularEventsScreenState extends State<RegularEventsScreen> {
         ),
       );
 
-  /// Відкриває екран перегляду події [event].
+  /// Opens the details screen for the event [event].
   Future<void> _openDetail(RegularEvent event) async {
     await Modular.to.pushNamed(RegularEventDetailRoute(event.id).path());
   }
 }
 
-/// Список карток регулярних подій.
+/// The list of regular event cards.
 class _EventsList extends StatelessWidget {
   const _EventsList({
     required this.events,
@@ -228,10 +229,10 @@ class _EventsList extends StatelessWidget {
 
   /// Пароль ключа за назвою — щоб розшифрувати назву події.
 
-  /// Відкрити модальне вікно дій над подією (шестерёнка).
+  /// Open the action dialog for an event (the settings icon).
   final ValueChanged<RegularEvent> onActions;
 
-  /// Відкрити екран перегляду події (клік на назву).
+  /// Open the event details screen (a tap on the title).
   final ValueChanged<RegularEvent> onOpen;
 
   @override
@@ -248,7 +249,7 @@ class _EventsList extends StatelessWidget {
           for (final day in event.weekdays)
             _weekdayLabel(day),
         ].where((label) => label.isNotEmpty).join(', ');
-        // Подія триває, якщо є час старту й немає часу завершення.
+        // An event is running when it has a start time and no end time.
         final isRunning = event.startedAt != null;
 
         return Material(
@@ -263,7 +264,7 @@ class _EventsList extends StatelessWidget {
                 Row(
                   children: [
                     Expanded(
-                      // Клік на назву відкриває екран перегляду події.
+                      // A tap on the title opens the event details screen.
                       child: InkWell(
                         onTap: () => onOpen(event),
                         child: Padding(
@@ -276,13 +277,13 @@ class _EventsList extends StatelessWidget {
                         ),
                       ),
                     ),
-                    // Індикатор стану: подія триває чи ні.
+                    // State indicator: whether the event is running.
                     if (isRunning)
                       Icon(
                         Icons.play_circle_outline,
                         color: theme.colorScheme.primary,
                       ),
-                    // Дії над подією: модальне вікно з кнопками.
+                    // Actions on the event: a dialog with buttons.
                     IconButton(
                       icon: const Icon(Icons.settings_outlined),
                       tooltip: 'Налаштування',
@@ -290,7 +291,7 @@ class _EventsList extends StatelessWidget {
                     ),
                   ],
                 ),
-                // Скільки часу вже триває подія (оновлюється щосекунди).
+                // How long the event has been running (updates every second).
                 ElapsedSinceStart(startedAt: event.startedAt),
                 if (weekdays.isNotEmpty) ...[
                   const SizedBox(height: 6),
@@ -335,7 +336,7 @@ class _EventsList extends StatelessWidget {
     );
   }
 
-  /// Підпис дня тижня за його номером (0 — неділя … 6 — субота).
+  /// The weekday label for its number (0 is Sunday … 6 is Saturday).
   String _weekdayLabel(int value) {
     for (final day in Weekday.values) {
       if (day.value == value) return day.label.tr();
@@ -344,5 +345,5 @@ class _EventsList extends StatelessWidget {
   }
 }
 
-/// Дії над регулярною подією з модального вікна.
+/// Actions on a regular event from the dialog.
 enum _EventAction { start, end, edit, assign, delete }
