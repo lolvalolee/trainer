@@ -2,11 +2,12 @@ import 'package:equatable/equatable.dart';
 
 import '../../utils/json.dart';
 
-/// Запитання з `extra_data.questions` повідомлення типу
+/// A question from `extra_data.questions` of a message of type
 /// `notification_question`.
 ///
-/// Кнопка: [title] — напис, [action] — що зробити при натисканні. Форму
-/// `action` задає бекенд; розбираємо лише те, що потрібно для виклику скрипта.
+/// A button: [title] is the label, `action` is what happens on tap. The shape
+/// of `action` is set by the backend; only what is needed to call a script is
+/// parsed.
 class MessageQuestion extends Equatable {
   const MessageQuestion({required this.title, this.actionType = '', this.handlerName = '', this.handlerExtraData = const {}});
 
@@ -20,19 +21,19 @@ class MessageQuestion extends Equatable {
     );
   }
 
-  /// Напис на кнопці.
+  /// The button label.
   final String title;
 
-  /// Тип дії (`call_handler` — викликати скрипт [handlerName]).
+  /// The action type (`call_handler` calls the [handlerName] script).
   final String actionType;
 
-  /// Назва скрипта-обробника з `action.qs.name`.
+  /// The handler script name from `action.qs.name`.
   final String handlerName;
 
-  /// Значення, які бекенд передасть скрипту як `handler_extra_data`.
+  /// The values the backend passes to the script as `handler_extra_data`.
   final Map<String, dynamic> handlerExtraData;
 
-  /// Натискання викликає скрипт-обробник.
+  /// A tap calls the handler script.
   bool get callsHandler => actionType == Message.actionCallHandler;
 
   @override
@@ -40,13 +41,13 @@ class MessageQuestion extends Equatable {
       [title, actionType, handlerName, handlerExtraData];
 }
 
-/// Сообщение из `GET /api/message/`.
+/// A message from `GET /api/message/`.
 ///
-/// Сервер отдаёт пагинований список. Як саме показати повідомлення — залежить
-/// від [notificationType]:
-/// - `notification_message` — звичайний текст з `extra_data.title`;
-/// - `notification_question` — питання з кнопками (`extra_data.questions`);
-/// - `notification_habit_ask_complish` — запит звіту про звичку.
+/// The server returns a paginated list. How a message is rendered depends on
+/// [notificationType]:
+/// - `notification_message` — plain text from `extra_data.title`;
+/// - `notification_question` — a question with buttons (`extra_data.questions`);
+/// - `notification_habit_ask_complish` — a habit report request.
 class Message extends Equatable {
   const Message({
     required this.id,
@@ -74,56 +75,58 @@ class Message extends Equatable {
       transport: json['transport'] as String? ?? '',
       isRead: json['is_read'] as bool? ?? false,
       created: json['created'] as String?,
-      // Оригінальний JSON — щоб показати його для невідомих типів.
+      // The original JSON — shown for unknown types.
       raw: json,
     );
   }
 
-  /// Django-`verbose_name` моделі. Сервер кладе його у вебсокет-повідомлення
-  /// як `object_type`, тож за ним знаходимо, який кубіт має оновити список.
+  /// The model's Django `verbose_name`. The server puts it into WebSocket
+  /// messages as `object_type`, so it tells which cubit must update its list.
   static const String verboseName = 'Message';
 
-  /// Назва десктопного каналу транспорту — лише такі повідомлення показуємо.
+  /// The desktop transport channel name — only such messages are shown.
   static const String transportDesktop = 'desktop';
 
-  /// Тип повідомлення. Визначає, як його показувати (див. [title]).
+  /// The message type. It decides how the message is rendered (see the class
+  /// doc).
   static const String typeNotificationMessage = 'notification_message';
 
-  /// Запит відзвітувати про виконання привычки (4 варіанти відповіді).
+  /// A request to report a habit (4 answer options).
   static const String typeHabitAskAccomplish =
       'notification_habit_ask_complish';
 
-  /// Питання з кнопками: `extra_data.questions`.
+  /// A question with buttons: `extra_data.questions`.
   static const String typeNotificationQuestion = 'notification_question';
 
-  /// `action.type`: натискання викликає скрипт-обробник.
+  /// `action.type`: a tap calls the handler script.
   static const String actionCallHandler = 'call_handler';
 
   final int id;
   final String notificationType;
 
-  /// Заголовок для типу `notification_message` (з `extra_data.title`).
+  /// The title for `notification_message` (from `extra_data.title`).
   final String title;
 
-  /// Кнопки для типу `notification_question` (з `extra_data.questions`).
+  /// The buttons for `notification_question` (from `extra_data.questions`).
   final List<MessageQuestion> questions;
 
-  /// Дата звіту про привычку (`extra_data.report_date`, напр. `2026-10-25`).
+  /// The habit report date (`extra_data.report_date`, e.g. `2026-10-25`).
   final String? reportDate;
 
-  /// Канал транспорту (напр. `desktop`). За ним фільтруємо вебсокет-зміни.
+  /// The transport channel (e.g. `desktop`). WebSocket changes are filtered by
+  /// it.
   final String transport;
 
-  /// Чи повідомлення вже прочитане. Непрочитані — у списку; прочитані
-  /// (напр. прийшли по WebSocket) у список не додаємо.
+  /// Whether the message is already read. Unread ones are listed; read ones
+  /// (e.g. arriving over the WebSocket) are not added.
   final bool isRead;
 
   final String? created;
 
-  /// Незмінний оригінальний JSON повідомлення з сервера.
+  /// The message's original JSON from the server, kept untouched.
   ///
-  /// Потрібен лише для діагностики: невідомий [notificationType] не має
-  /// власного вигляду, тож показуємо цей JSON у модалці.
+  /// Needed for diagnostics only: an unknown [notificationType] has no look of
+  /// its own, so this JSON is shown in a dialog.
   final Map<String, dynamic> raw;
 
   @override
