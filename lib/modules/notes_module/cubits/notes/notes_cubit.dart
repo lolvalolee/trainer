@@ -9,11 +9,11 @@ import '../../../../domain/models/tag.dart';
 
 part 'notes_state.dart';
 
-/// Стан списку записок.
+/// The state of the note list.
 ///
-/// Тягне список із репозиторію, а також уміє створювати записки. Теги (для
-/// мультиселекта у формі) вантажить окремо — вони не залежать від списку й
-/// потрібні лише на екрані створення.
+/// It pulls the list from the repository and can create notes. Tags (for the
+/// multi-select in the form) are loaded separately — they do not depend on the
+/// list and are only needed on the creation screen.
 class NotesCubit extends Cubit<NotesState> {
   NotesCubit({required NoteRepository repository})
       : _repository = repository,
@@ -34,8 +34,8 @@ class NotesCubit extends Cubit<NotesState> {
     }
   }
 
-  /// Завантажує всі теги. Помилку ковтаємо — форма лишиться без підказок,
-  /// але користувач усе одно може вписати тег вручну.
+  /// Loads all tags. The error is swallowed — the form stays without
+  /// suggestions, but the user can still type a tag by hand.
   Future<List<Tag>> loadTags() async {
     try {
       return await _repository.fetchTags();
@@ -46,12 +46,12 @@ class NotesCubit extends Cubit<NotesState> {
     }
   }
 
-  /// Створює записку і перечитує список. Повертає `true` при успіху.
+  /// Creates a note and re-reads the list. Returns `true` on success.
   ///
-  /// Якщо передано [related] — коментар привʼязуємо до обʼєкта: беремо
-  /// `content_type_id` за назвою типу зі спільного довідника (він завантажений
-  /// на старті), потім шлемо його разом з `object_id`. Якщо тип не знайдено —
-  /// привʼязки не буде, але коментар усе одно створиться.
+  /// When [related] is passed the comment is linked to the object: the
+  /// `content_type_id` is taken by the type name from the shared directory (it
+  /// is loaded at start-up) and then sent together with `object_id`. When the
+  /// type is not found there is no link, but the comment is still created.
   Future<bool> add({
     required String value,
     required List<String> keys,
@@ -59,10 +59,11 @@ class NotesCubit extends Cubit<NotesState> {
     RelatedObject? related,
   }) async {
     try {
-      final contentTypeId =
-          related == null ? null : _repository.contentTypesIdByName(
-        related.contentTypeName,
-      );
+      final contentTypeId = related == null
+          ? null
+          : _repository.contentTypesIdByName(
+              related.contentTypeName,
+            );
       await _repository.createNote(
         value: value,
         keys: keys,

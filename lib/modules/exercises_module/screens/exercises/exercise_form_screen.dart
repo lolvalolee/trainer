@@ -152,9 +152,8 @@ class _ExerciseFormScreenState extends State<ExerciseFormScreen> {
             value: name is EncryptedValueChanged ? name.value.value : null,
             keys: name is EncryptedValueChanged ? name.value.keys : null,
             clearName: name is EncryptedValueCleared,
-            keepName: name is EncryptedValueUnchanged
-                ? _initialName?.toJson()
-                : null,
+            keepName:
+                name is EncryptedValueUnchanged ? _initialName?.toJson() : null,
             extraData: extraData,
           )
         : await _cubit.add(
@@ -242,8 +241,9 @@ class _ExerciseFormScreenState extends State<ExerciseFormScreen> {
             BlocBuilder<CustomFormsCubit, CustomFormsState>(
               bloc: _formsCubit,
               builder: (context, state) {
-                final forms =
-                    state is CustomFormsReady ? state.forms : const <CustomForm>[];
+                final forms = state is CustomFormsReady
+                    ? state.forms
+                    : const <CustomForm>[];
                 return _FormPicker(
                   forms: forms,
                   selectedId: _selectedFormId,

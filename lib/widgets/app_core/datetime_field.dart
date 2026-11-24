@@ -1,10 +1,11 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
-/// Поле вводу дати-часу: тап відкриває вибір дати, потім часу.
+/// A date-time input field: a tap opens the date picker, then the time picker.
 ///
-/// Значення тримаємо як ISO-рядок (порожній — не обрано). Самі перетворення
-/// в JSON робить той, хто читає [value]: тут лише збір і показ.
+/// The value is kept as an ISO string (empty — not chosen). The conversion to
+/// JSON is done by whoever reads [value]: this widget only collects and
+/// shows.
 class DateTimeField extends StatelessWidget {
   const DateTimeField({
     super.key,
@@ -13,15 +14,15 @@ class DateTimeField extends StatelessWidget {
     required this.onChanged,
   });
 
-  /// Підпис поля.
+  /// The field label.
   final String label;
 
-  /// Поточне значення — ISO-рядок або порожній рядок, якщо не обрано.
+  /// The current value — an ISO string, or an empty string when not chosen.
   final String value;
   final ValueChanged<String> onChanged;
 
-  /// Відкриває послідовно вибір дати й часу. Скасування будь-якого кроку
-  /// лишає попереднє значення.
+  /// Opens the date picker and then the time picker. Cancelling either step
+  /// keeps the previous value.
   Future<void> _pick(BuildContext context) async {
     final now = DateTime.now();
     final initial = DateTime.tryParse(value) ?? now;

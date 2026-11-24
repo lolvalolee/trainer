@@ -2,14 +2,14 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-/// Поле тривалості: три числові поля — дні, години, хвилини.
+/// A duration field: three numeric fields — days, hours, minutes.
 ///
-/// Назовні віддає [Duration], який збирає сам: дні × 1440 + години × 60 +
-/// хвилини. Форма не рахує нічого — тільки перетворює [Duration] у те, що
-/// чекає сервер (`inSeconds`).
+/// It hands out a [Duration] it assembles itself: days × 1440 + hours × 60 +
+/// minutes. A form computes nothing — it only turns the [Duration] into what
+/// the server expects (`inSeconds`).
 ///
-/// Кожне поле обмежене своїм діапазоном: години `0…23`, хвилини `0…59`,
-/// дні — без верхньої межі. Порожнє поле вважається нулем.
+/// Each field is bounded by its own range: hours `0…23`, minutes `0…59`, days
+/// with no upper bound. An empty field counts as zero.
 class DurationField extends StatefulWidget {
   const DurationField({
     super.key,
@@ -19,13 +19,13 @@ class DurationField extends StatefulWidget {
     this.enabled = true,
   });
 
-  /// Підпис над трьома полями.
+  /// The label above the three fields.
   final String label;
 
-  /// Початкове значення (наприклад, при редагуванні). `null` — усе по нулях.
+  /// The initial value (on editing, for example). `null` — all zeros.
   final Duration? initial;
 
-  /// Викликається на кожну зміну — із повним [Duration].
+  /// Called on every change — with the full [Duration].
   final ValueChanged<Duration> onChanged;
 
   final bool enabled;
@@ -48,7 +48,7 @@ class _DurationFieldState extends State<DurationField> {
     _minutes = TextEditingController(text: _textOf(initial.inMinutes % 60));
   }
 
-  /// Нуль показуємо порожнім полем, щоб не змушувати стирати `0`.
+  /// Zero is shown as an empty field, so the user does not have to erase `0`.
   String _textOf(int value) => value == 0 ? '' : '$value';
 
   @override
@@ -115,7 +115,7 @@ class _DurationFieldState extends State<DurationField> {
       );
 }
 
-/// Одна числова комірка тривалості. [max] `null` — без верхньої межі.
+/// One numeric cell of a duration. [max] `null` — no upper bound.
 class _NumberBox extends StatelessWidget {
   const _NumberBox({
     super.key,
@@ -129,7 +129,7 @@ class _NumberBox extends StatelessWidget {
   final String label;
   final TextEditingController controller;
 
-  /// Максимум, який ще приймаємо; усе більше обрізаємо до нього.
+  /// The maximum accepted; anything bigger is clipped to it.
   final int? max;
 
   final bool enabled;
@@ -167,7 +167,7 @@ class _NumberBox extends StatelessWidget {
       );
 }
 
-/// Не дає вписати число більше за [max]: зайве обрізається до [max].
+/// Prevents typing a number above [max]: the excess is clipped to [max].
 class _MaxValueFormatter extends TextInputFormatter {
   _MaxValueFormatter(this.max);
 

@@ -12,14 +12,15 @@ import '../../../../widgets/app_core/tags_multi_select.dart';
 import '../../cubits/notes/notes_cubit.dart';
 import '../../../../widgets/app_core/submit_button.dart';
 
-/// Форма створення записки: текст (з шифруванням) і теги.
+/// The note creation form: the text (with encryption) and the tags.
 ///
-/// Шифрування — вся логіка в [EncryptedTextField] (вибір ключів, disabled без
-/// пароля, зашифроване значення). Форма лише збирає результат і шле в кубіт.
+/// Encryption — the whole logic lives in [EncryptedTextField] (key selection,
+/// disabled without a password, the encrypted value). The form only collects
+/// the result and sends it to the cubit.
 ///
-/// [related] — необовʼязковий обʼєкт, до якого привʼязуємо коментар (напр.
-/// тренування, коли форму відкрили зі списку). Якщо заданий — показуємо «на що
-/// коментар» і шлемо `object_id` + `content_type_id`.
+/// [related] is an optional object the comment is linked to (a training, say,
+/// when the form was opened from its list). When it is set, "what the comment
+/// is about" is shown and `object_id` + `content_type_id` are sent.
 class NoteCreateScreen extends StatefulWidget {
   const NoteCreateScreen({super.key, this.related});
 
@@ -32,13 +33,13 @@ class NoteCreateScreen extends StatefulWidget {
 class _NoteCreateScreenState extends State<NoteCreateScreen> {
   final NotesCubit _cubit = Modular.get<NotesCubit>();
 
-  /// Что поле отправит в `value`: не трогали / очистили / поменяли.
+  /// What the field will send as `value`: untouched / cleared / changed.
   EncryptedFieldValue _value = const EncryptedValueUnchanged();
 
-  /// Вибрані теги — назвами (сервер сам створює відсутні).
+  /// The chosen tags by name (the server creates the missing ones itself).
   final List<String> _tags = [];
 
-  /// Наявні теги для підказок.
+  /// The existing tags used as suggestions.
   List<String> _suggestions = const [];
 
   bool _saving = false;
@@ -56,7 +57,7 @@ class _NoteCreateScreenState extends State<NoteCreateScreen> {
   }
 
   Future<void> _save() async {
-    // Здесь только создание: «не трогали» = пусто, отправлять нечего.
+    // Creation only: "untouched" means empty, there is nothing to send.
     final value = _value;
     if (value is! EncryptedValueChanged || _saving) return;
 
@@ -89,13 +90,15 @@ class _NoteCreateScreenState extends State<NoteCreateScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // До чого коментар — показуємо, лише якщо ціль передано.
+                    // What the comment is about — only when a target is
+                    // passed.
                     if (widget.related case final related?) ...[
                       _RelatedBanner(title: related.title),
                       const SizedBox(height: 16),
                     ],
-                    // Шифроване поле — вся логика в `EncryptedTextField`
-                    // (disabled без пароля, заглушка не пишется).
+                    // The encrypted field — the whole logic lives in
+                    // `EncryptedTextField` (disabled without a password, the
+                    // placeholder is never saved).
                     EncryptedTextField(
                       label: 'notes.text'.tr(),
                       autofocus: true,
@@ -120,7 +123,7 @@ class _NoteCreateScreenState extends State<NoteCreateScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            // Кнопка збереження — спільна, внизу.
+            // The save button — shared, at the bottom.
             SubmitButton(
               label: 'common.save'.tr(),
               saving: _saving,
@@ -132,7 +135,8 @@ class _NoteCreateScreenState extends State<NoteCreateScreen> {
       );
 }
 
-/// Плашка «до чого коментар» — показує заголовок цільового обʼєкта.
+/// The "what the comment is about" banner — shows the target object's
+/// title.
 class _RelatedBanner extends StatelessWidget {
   const _RelatedBanner({required this.title});
 

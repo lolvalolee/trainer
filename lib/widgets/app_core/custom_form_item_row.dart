@@ -4,10 +4,10 @@ import 'package:flutter/material.dart';
 import '../../domain/models/custom_form.dart';
 import '../../domain/models/extra_field.dart';
 
-/// Рядок визначення поля произвольной форми.
+/// The row of one custom form field definition.
 ///
-/// Три елементи в один рядок: машинне імʼя, підпис і тип. Переиспользується
-/// на екрані створення форми.
+/// Three elements in one row: the machine name, the label and the type. Reused
+/// on the form creation screen.
 class CustomFormItemRow extends StatelessWidget {
   const CustomFormItemRow({
     super.key,

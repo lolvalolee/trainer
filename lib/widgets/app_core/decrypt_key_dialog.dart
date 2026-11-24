@@ -3,22 +3,24 @@ import 'package:flutter/material.dart';
 
 import '../../utils/cryptojs_aes.dart';
 
-/// Модальне вікно розшифрування: просить пароль і пробує ним розшифрувати
-/// переданий шифротекст.
+/// The decryption dialog: asks for a password and tries to decipher the given
+/// ciphertext with it.
 ///
-/// Закривається лише тоді, коли розшифрування вдалося, і повертає введений
-/// пароль. Інакше показує помилку й лишається відкритим, щоб можна було
-/// спробувати інший пароль.
+/// It closes only when the decryption succeeds, and returns the entered
+/// password. Otherwise it shows an error and stays open, so another password
+/// can be tried.
 ///
-/// Спільне для екрана ключів і вибору ключів у формі вправи — щоб логіка
-/// перевірки пароля жила в одному місці.
+/// Shared by the keys screen and the key selection in the exercise form — so
+/// the password check lives in one place.
 class DecryptKeyDialog extends StatefulWidget {
-  const DecryptKeyDialog({super.key, required this.cipherText, this.initialKey});
+  const DecryptKeyDialog(
+      {super.key, required this.cipherText, this.initialKey});
 
-  /// Зашифрована `check_phrase`.
+  /// The encrypted `check_phrase`.
   final String cipherText;
 
-  /// Раніше збережений пароль — підставляємо в поле, щоб не вводити знову.
+  /// A previously saved password — put into the field, so it does not have to
+  /// be typed again.
   final String? initialKey;
 
   @override
@@ -39,10 +41,10 @@ class _DecryptKeyDialogState extends State<DecryptKeyDialog> {
   void _tryDecrypt() {
     try {
       CryptoJsAes.decrypt(widget.cipherText, _key.text);
-      // Вдалося — закриваємо вікно й повертаємо пароль.
+      // It worked — close the dialog and return the password.
       Navigator.of(context).pop(_key.text);
     } catch (_) {
-      // Невірний пароль або пошкоджений рядок — лишаємо вікно, показуємо помилку.
+      // A wrong password or a broken string — keep the dialog, show an error.
       setState(() => _wrongKey = true);
     }
   }

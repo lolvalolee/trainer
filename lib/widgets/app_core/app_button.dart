@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../resources/theme/app_text_styles.dart';
 
-/// Основна кнопка застосунку.
+/// The app's main button.
 ///
-/// [busy] показує спінер і сама блокує натискання: інакше кожен екран
-/// заново винаходив би «не дай натиснути двічі, поки йде запит».
+/// [busy] shows a spinner and blocks tapping itself: otherwise every screen
+/// would reinvent "do not let it be tapped twice while the request runs".
 class AppButton extends StatelessWidget {
   const AppButton({
     super.key,

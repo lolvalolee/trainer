@@ -16,8 +16,7 @@ class AppNotice {
 
   /// The current notice, or `null`. [AppNoticeHost] listens to and animates
   /// it.
-  static final ValueNotifier<_Notice?> _current =
-      ValueNotifier<_Notice?>(null);
+  static final ValueNotifier<_Notice?> _current = ValueNotifier<_Notice?>(null);
 
   /// Shows a notice with the [text] and the [type].
   static void show(String text, {AppNoticeType type = AppNoticeType.info}) {

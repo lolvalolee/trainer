@@ -4,15 +4,14 @@ import '../../resources/constants.dart';
 import 'account_menu.dart';
 import 'app_drawer.dart';
 
-/// Однакова «рамка» для кожного екрана: `Scaffold`, заголовок, відступи,
-/// безпечна зона.
+/// The same "frame" for every screen: `Scaffold`, title, padding, safe area.
 ///
-/// Сенс не в економії рядків, а в тому, що відступ можна змінити в одному
-/// місці й він зміниться скрізь. Екран описує лише свій вміст.
+/// The point is not fewer lines but that the padding can be changed in one
+/// place and changes everywhere. A screen describes its content only.
 ///
-/// За замовчуванням у панелі праворуч показується меню акаунта (вихід і
-/// ключі шифрування). Екран може передати власні [actions] або вимкнути меню
-/// через [showAccountMenu] — так робить екран входу.
+/// By default the bar on the right shows the account menu (sign out and
+/// encryption keys). A screen can pass its own [actions] or switch the menu
+/// off through [showAccountMenu] — that is what the login screen does.
 class AppPage extends StatelessWidget {
   const AppPage({
     super.key,
@@ -28,7 +27,7 @@ class AppPage extends StatelessWidget {
   final Widget child;
   final List<Widget>? actions;
 
-  /// Вміст під заголовком у самій панелі — зазвичай `TabBar`.
+  /// The content under the title in the bar itself — usually a `TabBar`.
   final PreferredSizeWidget? bottom;
   final Widget? floatingActionButton;
   final bool showAccountMenu;
@@ -37,17 +36,16 @@ class AppPage extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(
           title: Text(title),
-          actions: actions ??
-              (showAccountMenu ? const [AccountMenu()] : null),
+          actions: actions ?? (showAccountMenu ? const [AccountMenu()] : null),
           bottom: bottom,
         ),
-        // Бокове меню — лише на екранах після входу (той самий прапорець, що
-        // й меню акаунта): на вході воно не потрібне.
+        // The drawer is only on screens after signing in (the same flag as
+        // the account menu): it is not needed on the login screen.
         drawer: showAccountMenu ? const AppDrawer() : null,
-        // Без затемнення під меню. Анімований scrim змушував Flutter щокадру
-        // перемальовувати весь екран крізь прозорий чорний шар — на web це
-        // помітно гальмувало виїзд drawer (і в release теж). Прозорий колір
-        // прибирає цей шар і робить анімацію плавною.
+        // No scrim under the drawer. The animated scrim made Flutter repaint
+        // the whole screen through a translucent black layer every frame — on
+        // web that visibly slowed the drawer sliding out (in release too). A
+        // transparent colour removes the layer and makes the animation smooth.
         drawerScrimColor: Colors.transparent,
         floatingActionButton: floatingActionButton,
         body: SafeArea(

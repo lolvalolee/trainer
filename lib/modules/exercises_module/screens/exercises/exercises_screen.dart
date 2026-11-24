@@ -10,10 +10,11 @@ import '../../../../widgets/app_core/deciphered_text.dart';
 import '../../cubits/exercises/exercises_cubit.dart';
 import '../../exercises_routes_config.dart';
 
-/// Список вправ користувача з повним CRUD.
+/// The user's exercise list with full CRUD.
 ///
-/// Екран лише малює стан і відкриває форму. Створення й редагування — окремий
-/// екран (`ExerciseFormScreen`); тут лишається список і видалення.
+/// The screen only renders the state and opens the form. Creating and editing
+/// live on a separate screen (`ExerciseFormScreen`); the list and deleting
+/// stay here.
 class ExercisesScreen extends StatefulWidget {
   const ExercisesScreen({super.key});
 
@@ -30,9 +31,10 @@ class _ExercisesScreenState extends State<ExercisesScreen> {
     _cubit.load();
   }
 
-  /// Відкриває екран форми. Без [exercise] — створення, з ним — редагування.
+  /// Opens the form screen. Without [exercise] it creates, with it it edits.
   ///
-  /// Після повернення перечитуємо список: форма могла додати чи змінити запис.
+  /// After coming back the list is re-read: the form may have added or changed
+  /// a record.
   Future<void> _openForm([UserExercise? exercise]) async {
     await Modular.to.pushNamed(
       ExerciseFormRoute(exerciseId: exercise?.id).path(),
@@ -46,7 +48,8 @@ class _ExercisesScreenState extends State<ExercisesScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: Text('exercises.deleteTitle'.tr()),
-        content: Text('exercises.deleteQuestion'.tr(args: [exercise.name.text])),
+        content:
+            Text('exercises.deleteQuestion'.tr(args: [exercise.name.text])),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
@@ -97,7 +100,7 @@ class _ExercisesScreenState extends State<ExercisesScreen> {
       );
 }
 
-/// Список вправ: рядок з назвою та кнопками редагування й видалення.
+/// The exercise list: a row with the name and the edit and delete buttons.
 class _ExercisesList extends StatelessWidget {
   const _ExercisesList({
     required this.exercises,

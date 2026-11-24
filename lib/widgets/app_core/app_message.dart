@@ -2,11 +2,10 @@ import 'package:flutter/material.dart';
 
 import 'app_button.dart';
 
-/// Порожній список, помилка, «нічого не знайдено» — один вигляд на всі три.
+/// An empty list, an error, "nothing found" — one look for all three.
 ///
-/// Стан без даних — теж стан, і він заслуговує на такий самий догляд, як
-/// «щасливий шлях». Екран, який на помилці показує білу порожнечу, виглядає
-/// зламаним.
+/// A state without data is a state too, and it deserves the same care as the
+/// happy path. A screen that shows blank white on an error looks broken.
 class AppMessage extends StatelessWidget {
   const AppMessage({
     super.key,
@@ -25,7 +24,7 @@ class AppMessage extends StatelessWidget {
   final String? actionLabel;
   final VoidCallback? onAction;
 
-  /// Друга дія — **під першою**.
+  /// The second action — **below the first one**.
   final String? action2Label;
   final VoidCallback? onAction2;
 

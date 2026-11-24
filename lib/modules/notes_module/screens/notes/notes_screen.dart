@@ -11,7 +11,7 @@ import '../../../../widgets/app_core/deciphered_text.dart';
 import '../../cubits/notes/notes_cubit.dart';
 import '../../notes_routes_config.dart';
 
-/// Список записок: текст і теги.
+/// The note list: the text and the tags.
 class NotesScreen extends StatefulWidget {
   const NotesScreen({super.key});
 
@@ -25,7 +25,7 @@ class _NotesScreenState extends State<NotesScreen> {
   @override
   void initState() {
     super.initState();
-    // Якщо дані вже завантажені — не дублюємо запит.
+    // When the data is already loaded, do not repeat the request.
     if (_cubit.state is! NotesReady) _cubit.load();
   }
 
@@ -68,13 +68,13 @@ class _NotesScreenState extends State<NotesScreen> {
       );
 }
 
-/// Список записок: текст зверху, рядок тегів знизу.
+/// The note list: the text on top, the row of tags below.
 class _NotesList extends StatelessWidget {
   const _NotesList({required this.notes});
 
   final List<Note> notes;
 
-  /// Пароль ключа за його назвою — щоб розшифрувати текст записки.
+  /// The key password by its name — to decipher the note text.
 
   @override
   Widget build(BuildContext context) {

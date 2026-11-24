@@ -11,9 +11,9 @@ import 'notes_routes_config.dart';
 import 'screens/note_create/note_create_screen.dart';
 import 'screens/notes/notes_screen.dart';
 
-/// Фіча «записки»: свій api, репозиторій, кубіт і екран.
+/// The "notes" feature: its own api, repository, cubit and screen.
 ///
-/// Залежить від [CoreModule] — заради `AuthRepository` (щоб брати токен).
+/// It depends on [CoreModule] — for `AuthRepository` (to take the token).
 class NotesModule extends Module {
   @override
   List<Module> get imports => [CoreModule()];
@@ -24,7 +24,8 @@ class NotesModule extends Module {
     i.addLazySingleton(
       () => NoteRepository(
         api: i<NoteApi>(),
-        // Довідник типів контенту спільний для застосунку — беремо з ядра.
+        // The content type directory is shared by the app — taken from the
+        // core.
         contentTypes: i<ContentTypeRepository>(),
         auth: i<AuthRepository>(),
       ),

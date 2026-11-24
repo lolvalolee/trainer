@@ -1,12 +1,12 @@
 import '../routes_interface.dart';
 
-/// Маршрути модуля вправ.
+/// The routes of the exercises module.
 class ExercisesRoutesConfig {
   static const String route = '/';
   static const String moduleRoute = '/exercisesModule/';
 }
 
-/// Список вправ. Сюди веде кнопка на dashboard.
+/// The exercise list. A button on the dashboard leads here.
 class ExercisesListRoute extends RouteDestination {
   static const String scheme = '${ExercisesRoutesConfig.route}list';
 
@@ -14,17 +14,18 @@ class ExercisesListRoute extends RouteDestination {
   String path() => '${ExercisesRoutesConfig.moduleRoute}list';
 }
 
-/// Екран форми вправи — спільний для створення й редагування.
+/// The exercise form screen — shared by creating and editing.
 ///
-/// Без [exerciseId] — створення; з ним — редагування (екран дістає вправу зі
-/// стану кубіта за id). Як і в тренуваннях, id їде **параметром шляху**, бо
-/// `arguments` у Modular очікує мапу, а не скаляр.
+/// Without [exerciseId] it creates; with it it edits (the screen takes the
+/// exercise from the cubit's state by id). As in trainings, the id travels as a
+/// **path parameter**, because `arguments` in Modular expects a map, not a
+/// scalar.
 class ExerciseFormRoute extends RouteDestination {
   ExerciseFormRoute({this.exerciseId});
 
   final int? exerciseId;
 
-  /// Шаблон для реєстрації маршруту (без префікса модуля).
+  /// The template for registering the route (without the module prefix).
   static const String createScheme = '${ExercisesRoutesConfig.route}form';
   static const String editScheme = '${ExercisesRoutesConfig.route}form/:id';
 

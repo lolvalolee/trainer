@@ -11,13 +11,13 @@ import 'exercises_routes_config.dart';
 import 'screens/exercises/exercise_form_screen.dart';
 import 'screens/exercises/exercises_screen.dart';
 
-/// Фіча «вправи»: свій api, репозиторій, кубіт і екран.
+/// The "exercises" feature: its own api, repository, cubit and screen.
 ///
-/// Залежить від [AuthRepository] (з [CoreModule]) — щоб брати `access`-токен
-/// для захищеного запиту. [EncryptionKeysModule] імпортовано заради
-/// `EncryptionKeysCubit`: його читає іконка ключів у верхній панелі ([AppPage]).
-/// [CustomFormModule] — заради `CustomFormsCubit`: у формі вправи ним
-/// підставляємо поля вибраної произвольной форми.
+/// It depends on [AuthRepository] (from [CoreModule]) — to take the `access`
+/// token for a protected request. [EncryptionKeysModule] is imported for
+/// `EncryptionKeysCubit`: the keys icon in the app bar ([AppPage]) reads it.
+/// [CustomFormModule] — for `CustomFormsCubit`: the exercise form uses it to
+/// pull in the fields of the chosen custom form.
 class ExercisesModule extends Module {
   @override
   List<Module> get imports => [
@@ -46,12 +46,12 @@ class ExercisesModule extends Module {
       ExercisesListRoute.scheme,
       child: (_) => const ExercisesScreen(),
     );
-    // Створення — без id у шляху.
+    // Creating — no id in the path.
     r.child(
       ExerciseFormRoute.createScheme,
       child: (_) => const ExerciseFormScreen(),
     );
-    // Редагування — id приходить параметром шляху (рядком).
+    // Editing — the id arrives as a path parameter (a string).
     r.child(
       ExerciseFormRoute.editScheme,
       child: (_) => ExerciseFormScreen(

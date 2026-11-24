@@ -67,9 +67,7 @@ class _MessagesIcon extends StatelessWidget {
         return IconButton(
           tooltip: 'messages.title'.tr(),
           // The badge appears only when there are unread messages.
-          icon: count > 0
-              ? Badge(label: Text('$count'), child: icon)
-              : icon,
+          icon: count > 0 ? Badge(label: Text('$count'), child: icon) : icon,
           onPressed: () => Modular.to.pushNamed(MessagesListRoute().path()),
         );
       },
@@ -95,16 +93,14 @@ class _KeysStatusIcon extends StatelessWidget {
       return IconButton(
         tooltip: 'encryptionKeys.title'.tr(),
         icon: const Icon(Icons.lock_open),
-        onPressed: () =>
-            Modular.to.pushNamed(EncryptionKeysListRoute().path()),
+        onPressed: () => Modular.to.pushNamed(EncryptionKeysListRoute().path()),
       );
     }
 
     return BlocBuilder<EncryptionKeysCubit, EncryptionKeysState>(
       bloc: cubit,
       builder: (context, state) {
-        final hasKeys =
-            state is EncryptionKeysReady && state.keys.isNotEmpty;
+        final hasKeys = state is EncryptionKeysReady && state.keys.isNotEmpty;
         return IconButton(
           tooltip: 'encryptionKeys.title'.tr(),
           icon: Icon(hasKeys ? Icons.lock : Icons.lock_open),
@@ -128,8 +124,7 @@ class _AccountMenuButton extends StatelessWidget {
         menuChildren: [
           MenuItemButton(
             leadingIcon: const Icon(Icons.person_outline, size: 20),
-            onPressed: () =>
-                Modular.to.pushNamed(ProfileEditRoute().path()),
+            onPressed: () => Modular.to.pushNamed(ProfileEditRoute().path()),
             child: Text('accountMenu.profile'.tr()),
           ),
           MenuItemButton(

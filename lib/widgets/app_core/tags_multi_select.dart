@@ -104,8 +104,7 @@ class _TagsMultiSelectState extends State<TagsMultiSelect> {
     final theme = Theme.of(context);
     final query = _input.text.trim();
     final matches = _matches;
-    final canCreate =
-        query.isNotEmpty && !widget.selected.contains(query);
+    final canCreate = query.isNotEmpty && !widget.selected.contains(query);
 
     return OverlayPortal(
       controller: _overlay,

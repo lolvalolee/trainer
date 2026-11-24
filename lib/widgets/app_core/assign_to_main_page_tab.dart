@@ -6,19 +6,19 @@ import '../../modules/core/auth_cubit.dart';
 import '../../utils/timezone_iso.dart';
 import 'datetime_field.dart';
 
-/// Універсальний таб «Assign to main page».
+/// The universal "Assign to main page" tab.
 ///
-/// Показує два поля — з якого й до якого часу обʼєкт видно на головній
-/// (`display_from` / `display_to`). Це спільний будівельний блок: його
-/// вставляють у форми різних обʼєктів (тренування, звички тощо), щоб не
-/// копіювати ті самі поля щоразу.
+/// Shows two fields — from and until when the object is visible on the main
+/// page (`display_from` / `display_to`). It is a shared building block: the
+/// forms of different objects (trainings, habits and so on) put it in rather
+/// than copying the same fields every time.
 ///
-/// Самодостатній: тримає власне стан і бере таймзону з профілю користувача,
-/// тож форма нічого не передає, крім початкових значень (за потреби) й
-/// колбека для результату.
+/// Self-contained: it keeps its own state and takes the timezone from the
+/// user's profile, so a form passes nothing but the initial values (when
+/// needed) and a callback for the result.
 ///
-/// Назовні віддає **готові ISO-рядки з офсетом** зони профілю (`nullable`),
-/// як і домовлено для всіх дат у застосунку.
+/// It hands out **ready ISO strings with the profile zone offset**
+/// (`nullable`), as agreed for every date in the app.
 class AssignToMainPageTab extends StatefulWidget {
   const AssignToMainPageTab({
     super.key,
@@ -27,13 +27,13 @@ class AssignToMainPageTab extends StatefulWidget {
     required this.onChanged,
   });
 
-  /// Початкове значення `display_from` (ISO) або `null`.
+  /// The initial `display_from` value (ISO) or `null`.
   final String? initialFrom;
 
-  /// Початкове значення `display_to` (ISO) або `null`.
+  /// The initial `display_to` value (ISO) or `null`.
   final String? initialTo;
 
-  /// Викликається на будь-яку зміну: віддає ISO-рядки з офсетом або `null`.
+  /// Called on any change: hands out offset ISO strings or `null`.
   final void Function(String? displayFrom, String? displayTo) onChanged;
 
   @override
@@ -43,7 +43,8 @@ class AssignToMainPageTab extends StatefulWidget {
 class _AssignToMainPageTabState extends State<AssignToMainPageTab> {
   final AuthCubit _auth = Modular.get<AuthCubit>();
 
-  /// Локальні дати полів (без зони). ISO з офсетом будуємо під час віддачі.
+  /// The fields' local dates (no zone). The offset ISO is built when handing
+  /// them out.
   DateTime? _from;
   DateTime? _to;
 
@@ -56,11 +57,12 @@ class _AssignToMainPageTabState extends State<AssignToMainPageTab> {
 
   DateTime? _parse(String? iso) => iso == null ? null : DateTime.tryParse(iso);
 
-  /// ISO з офсетом зони профілю або `null`, якщо час не обрано.
-  String? _iso(DateTime? value) =>
-      value == null ? null : toIsoWithTimezone(value, _auth.state.user?.timezone);
+  /// The profile-zone offset ISO, or `null` when no time is chosen.
+  String? _iso(DateTime? value) => value == null
+      ? null
+      : toIsoWithTimezone(value, _auth.state.user?.timezone);
 
-  /// Повідомляє назовні поточні значення (ISO з офсетом).
+  /// Reports the current values (offset ISO) to the outside.
   void _notify() => widget.onChanged(_iso(_from), _iso(_to));
 
   @override

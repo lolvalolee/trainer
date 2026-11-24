@@ -7,10 +7,10 @@ import '../../../../domain/models/user_exercise.dart';
 
 part 'exercises_state.dart';
 
-/// Стан списку вправ.
+/// The state of the exercise list.
 ///
-/// Не зберігає нічого зайвого: лише тягне список із репозиторію й перекладає
-/// результат у стан. Ту саму схему потім повторять інші списки.
+/// It keeps nothing extra: it pulls the list from the repository and turns the
+/// result into a state. Other lists follow the same scheme.
 class ExercisesCubit extends Cubit<ExercisesState> {
   ExercisesCubit({
     required UserExerciseRepository repository,
@@ -24,14 +24,16 @@ class ExercisesCubit extends Cubit<ExercisesState> {
     await _fetch(showLoading: true);
   }
 
-  /// Тихо перечитує список: без [ExercisesLoading] і без [ExercisesFailed].
+  /// Silently re-reads the list: without [ExercisesLoading] and without
+  /// [ExercisesFailed].
   ///
-  /// Кубіт — singleton, тож при повторному відкритті екрана у стані вже є
-  /// список: показуємо його й підміняємо свіжим, коли прийде відповідь.
-  /// Помилку не показуємо — краще лишити старі дані.
+  /// The cubit is a singleton, so when the screen is reopened the state
+  /// already holds the list: it stays on screen and is swapped for the fresh
+  /// one when the response arrives. No error is shown — keeping the old data
+  /// is better.
   Future<void> refresh() => _fetch(showLoading: false);
 
-  /// Спільний запит для [load] і [refresh].
+  /// The shared request of [load] and [refresh].
   Future<void> _fetch({required bool showLoading}) async {
     if (showLoading) emit(const ExercisesLoading());
     try {
@@ -45,10 +47,10 @@ class ExercisesCubit extends Cubit<ExercisesState> {
     }
   }
 
-  /// Створює вправу і перечитує список. Повертає `true` при успіху.
+  /// Creates an exercise and re-reads the list. Returns `true` on success.
   ///
-  /// [value] — назва (за потреби вже зашифрована), [keys] — назви вибраних
-  /// ключів (порожній список, якщо ключів не вибрано).
+  /// [value] is the name (already encrypted when needed), [keys] the names of
+  /// the chosen keys (an empty list when no key was chosen).
   Future<bool> add({
     required String value,
     required List<String> keys,
@@ -63,10 +65,10 @@ class ExercisesCubit extends Cubit<ExercisesState> {
     );
   }
 
-  /// Перейменовує вправу і перечитує список.
+  /// Renames an exercise and re-reads the list.
   ///
-  /// `PUT` — повна заміна, тож імʼя надсилаємо завжди: нове ([value]),
-  /// обнулене ([clearName]) або колишнє ([keepName]).
+  /// `PUT` is a full replacement, so the name is always sent: the new one
+  /// ([value]), an emptied one ([clearName]) or the previous one ([keepName]).
   Future<bool> update({
     required int id,
     String? value,
@@ -87,16 +89,17 @@ class ExercisesCubit extends Cubit<ExercisesState> {
     );
   }
 
-  /// Видаляє вправу і перечитує список.
+  /// Deletes an exercise and re-reads the list.
   Future<bool> remove(int id) {
     return _mutate(() => _repository.deleteExercise(id: id));
   }
 
-  /// Спільна обгортка для змінних операцій.
+  /// The shared wrapper of the mutating operations.
   ///
-  /// Ловить будь-яку помилку — мережеву ([AuthApiException]) чи відсутність
-  /// токена ([StateError]) — щоб назовні завжди повертався `false`, а не
-  /// вилітало необроблене виключення (інакше екран «мовчки» нічого не робить).
+  /// It catches any error — a network one ([AuthApiException]) or a missing
+  /// token ([StateError]) — so `false` always comes back instead of an
+  /// unhandled exception escaping (otherwise the screen silently does
+  /// nothing).
   Future<bool> _mutate(Future<void> Function() action) async {
     try {
       await action();
@@ -111,4 +114,3 @@ class ExercisesCubit extends Cubit<ExercisesState> {
     return true;
   }
 }
-

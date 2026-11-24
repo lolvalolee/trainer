@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
-/// Главная кнопка формы: «Сохранить», «Добавить», «Создать».
+/// The form's main button: "Save", "Add", "Create".
 ///
-/// Пока [saving] — кнопка заблокирована и показывает спиннер вместо подписи.
-/// Если [onPressed] `null` (форма не готова к сохранению), кнопка тоже
-/// неактивна.
+/// While [saving] the button is blocked and shows a spinner instead of the
+/// label. If [onPressed] is `null` (the form is not ready to save) the button
+/// is inactive too.
 ///
-/// Только отрисовка: чем именно является «сохранение», решает форма.
+/// Rendering only: what "saving" means is up to the form.
 class SubmitButton extends StatelessWidget {
   const SubmitButton({
     super.key,
@@ -15,21 +15,21 @@ class SubmitButton extends StatelessWidget {
     required this.onPressed,
   });
 
-  /// Текст кнопки (`'common.save'.tr()` и подобные).
+  /// The button text (`'common.save'.tr()` and the like).
   final String label;
 
-  /// Идёт сохранение — спиннер и блокировка.
+  /// Saving is in progress — a spinner and a block.
   final bool saving;
 
-  /// Что сделать по нажатию; `null` — кнопка неактивна.
+  /// What to do on tap; `null` — the button is inactive.
   final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) => SizedBox(
         width: double.infinity,
         child: FilledButton(
-          // Пока идёт сохранение, повторное нажатие невозможно — отсюда же
-          // защита от двойной отправки.
+          // While saving, a second tap is impossible — this is also the
+          // protection against sending twice.
           onPressed: saving ? null : onPressed,
           child: saving
               ? const SizedBox(

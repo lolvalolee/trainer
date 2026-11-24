@@ -1,11 +1,11 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
-/// Постійна смуга попередження про розбіжність версій фронтенду й бекенду.
+/// A persistent band warning about a frontend/backend version mismatch.
 ///
-/// Показується під усіма екранами, доки користувач її не закриє: [AppNotice]
-/// зникає через три секунди, а «клієнт і сервер різних версій» — це стан, а не
-/// подія, і зникати він не повинен.
+/// It is shown under every screen until the user dismisses it: [AppNotice]
+/// disappears after three seconds, while "the client and the server are of
+/// different versions" is a state, not an event, and it must not vanish.
 class VersionMismatchNotice extends StatelessWidget {
   const VersionMismatchNotice({
     super.key,

@@ -1,12 +1,12 @@
 import '../routes_interface.dart';
 
-/// Маршрути модуля записок.
+/// The routes of the notes module.
 class NotesRoutesConfig {
   static const String route = '/';
   static const String moduleRoute = '/notesModule/';
 }
 
-/// Список записок.
+/// The note list.
 class NotesListRoute extends RouteDestination {
   static const String scheme = '${NotesRoutesConfig.route}list';
 
@@ -14,7 +14,7 @@ class NotesListRoute extends RouteDestination {
   String path() => '${NotesRoutesConfig.moduleRoute}list';
 }
 
-/// Екран створення записки.
+/// The note creation screen.
 class NoteCreateRoute extends RouteDestination {
   static const String scheme = '${NotesRoutesConfig.route}create';
 

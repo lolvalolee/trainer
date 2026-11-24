@@ -1,6 +1,6 @@
 part of 'notes_cubit.dart';
 
-/// `sealed` — компілятор простежить, щоб `switch` обробив усі стани.
+/// `sealed` — the compiler makes sure a `switch` handles every state..
 sealed class NotesState extends Equatable {
   const NotesState();
 

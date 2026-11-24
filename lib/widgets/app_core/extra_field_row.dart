@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 
 import '../../domain/models/extra_field.dart';
 
-/// Рядок вводу одного довільного поля `extra_data`.
+/// The input row of one `extra_data` field.
 ///
-/// Три елементи в один рядок: назва, тип і значення. Поле значення
-/// відображається за обраним [ExtraFieldType] (текст / число / дата-час).
-/// Переиспользується всюди, де користувач формує `extra_data`.
+/// Three elements in one row: the name, the type and the value. The value
+/// field is rendered by the chosen [ExtraFieldType] (text / number /
+/// date-time). Reused everywhere the user composes `extra_data`.
 class ExtraFieldRow extends StatefulWidget {
   const ExtraFieldRow({
     super.key,
@@ -25,14 +25,14 @@ class ExtraFieldRow extends StatefulWidget {
 }
 
 class _ExtraFieldRowState extends State<ExtraFieldRow> {
-  /// Контролер значення; для `datetime` не використовується як ввід вручну.
+  /// The value controller; for `datetime` it is not used as manual input.
   late final TextEditingController _value =
       TextEditingController(text: widget.field.rawValue);
 
   @override
   void didUpdateWidget(covariant ExtraFieldRow oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // Зовні могли скинути значення (напр. змінили тип) — синхронізуємо.
+    // The value may have been reset outside (a type change, say) — sync it.
     if (widget.field.rawValue != _value.text) {
       _value.text = widget.field.rawValue;
     }
@@ -89,7 +89,8 @@ class _ExtraFieldRowState extends State<ExtraFieldRow> {
                 labelText: 'extraData.name'.tr(),
                 isDense: true,
               ),
-              onChanged: (v) => widget.onChanged(widget.field.copyWith(name: v)),
+              onChanged: (v) =>
+                  widget.onChanged(widget.field.copyWith(name: v)),
             ),
           ),
           const SizedBox(width: 8),
@@ -108,7 +109,7 @@ class _ExtraFieldRowState extends State<ExtraFieldRow> {
               ],
               onChanged: (type) {
                 if (type == null) return;
-                // Зміна типу скидає значення — старі дані не мають сенсу.
+                // A type change resets the value — the old data makes no sense.
                 widget.onChanged(
                   widget.field.copyWith(type: type, rawValue: ''),
                 );
@@ -127,7 +128,7 @@ class _ExtraFieldRowState extends State<ExtraFieldRow> {
     );
   }
 
-  /// Поле значення, вигляд якого залежить від обраного типу.
+  /// The value field, whose look depends on the chosen type.
   Widget _valueInput(BuildContext context) {
     switch (widget.field.type) {
       case ExtraFieldType.string:
@@ -137,7 +138,8 @@ class _ExtraFieldRowState extends State<ExtraFieldRow> {
             labelText: 'extraData.value'.tr(),
             isDense: true,
           ),
-          onChanged: (v) => widget.onChanged(widget.field.copyWith(rawValue: v)),
+          onChanged: (v) =>
+              widget.onChanged(widget.field.copyWith(rawValue: v)),
         );
       case ExtraFieldType.integer:
         return TextFormField(
@@ -147,10 +149,11 @@ class _ExtraFieldRowState extends State<ExtraFieldRow> {
             labelText: 'extraData.value'.tr(),
             isDense: true,
           ),
-          onChanged: (v) => widget.onChanged(widget.field.copyWith(rawValue: v)),
+          onChanged: (v) =>
+              widget.onChanged(widget.field.copyWith(rawValue: v)),
         );
       case ExtraFieldType.datetime:
-        // Тільки для читання — значення обирають у діалозі дати/часу.
+        // Read-only — the value is picked in the date/time dialog.
         return InkWell(
           onTap: _pickDateTime,
           child: InputDecorator(
