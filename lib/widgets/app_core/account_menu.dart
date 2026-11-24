@@ -13,16 +13,16 @@ import '../../modules/messages_module/messages_routes_config.dart';
 import '../../modules/notes_module/notes_routes_config.dart';
 import '../../modules/settings_module/settings_routes_config.dart';
 
-/// Випадаюче меню акаунта у правій частині верхньої панелі.
+/// The account dropdown in the right part of the top bar.
 ///
-/// Ліворуч від іконки акаунта стоїть індикатор ключів шифрування: замкнений,
-/// якщо в користувача є хоч один ключ, і відкритий — якщо ключів немає.
+/// Left of the account icon sits the encryption keys indicator: locked when the
+/// user has at least one key, unlocked when there are none.
 ///
-/// Саме меню не володіє ні профілем, ні навігацією: вихід робить через
-/// [AuthCubit], а інші пункти — звичайним переходом. Тримаємо це тут,
-/// щоб панель була однаковою на всіх екранах, а не збиралась щоразу заново.
-/// Навігаційні розділи (у т.ч. «Інструменти») живуть у боковому меню
-/// ([AppDrawer]); у меню акаунта — лише профіль, нотатки й вихід.
+/// The menu itself owns neither the profile nor navigation: signing out goes
+/// through [AuthCubit], the other items are plain navigations. It lives here so
+/// the bar looks the same on every screen instead of being rebuilt each time.
+/// Navigation sections (including "tools") live in the side menu
+/// (`AppDrawer`); the account menu has only the profile, notes and sign-out.
 class AccountMenu extends StatelessWidget {
   const AccountMenu({super.key});
 
@@ -37,18 +37,19 @@ class AccountMenu extends StatelessWidget {
       );
 }
 
-/// Кнопка переходу до списку повідомлень із бейджем непрочитаних.
+/// A button leading to the message list with an unread badge.
 ///
-/// Кількість бере зі стану [MessagesCubit] (його вантажить dashboard на старті).
-/// Самі повідомлення тягне екран — тут лише перехід і лічильник.
+/// The count comes from the [MessagesCubit] state (the dashboard loads it at
+/// start). The messages themselves are pulled by the screen — here only the
+/// navigation and the counter.
 class _MessagesIcon extends StatelessWidget {
   const _MessagesIcon();
 
   @override
   Widget build(BuildContext context) {
-    // Бин може бути ще не зареєстрований — напр. при холодному перезапуску
-    // (F5), коли спільна шапка будується раніше за модуль повідомлень.
-    // `tryGet` тоді поверне `null`: показуємо іконку без бейджа, не падаємо.
+    // The bind may not be registered yet — e.g. on a cold reload (F5), when the
+    // shared header builds before the messages module. `tryGet` then returns
+    // `null`: the icon is shown without a badge instead of crashing.
     final cubit = Modular.tryGet<MessagesCubit>();
     if (cubit == null) {
       return IconButton(
@@ -65,7 +66,7 @@ class _MessagesIcon extends StatelessWidget {
         const icon = Icon(Icons.mail_outline);
         return IconButton(
           tooltip: 'messages.title'.tr(),
-          // Бейдж лише коли є непрочитані.
+          // The badge appears only when there are unread messages.
           icon: count > 0
               ? Badge(label: Text('$count'), child: icon)
               : icon,
@@ -76,19 +77,19 @@ class _MessagesIcon extends StatelessWidget {
   }
 }
 
-/// Індикатор наявності ключів шифрування.
+/// The encryption keys presence indicator.
 ///
-/// Іконка лише показує стан [EncryptionKeysCubit] і веде на список ключів;
-/// сам список вантажиться на старті (див. dashboard), тож тут нічого не
-/// запитуємо — менше зайвих запитів.
+/// The icon only reflects the [EncryptionKeysCubit] state and leads to the key
+/// list; the list itself loads at start (see the dashboard), so nothing is
+/// requested here — fewer needless requests.
 class _KeysStatusIcon extends StatelessWidget {
   const _KeysStatusIcon();
 
   @override
   Widget build(BuildContext context) {
-    // Див. [_MessagesIcon]: шапка спільна для всіх екранів і може будуватись
-    // до реєстрації бинів — тоді `tryGet` дає `null` і показуємо нейтральний
-    // стан (відкритий замок), не падаючи.
+    // See [_MessagesIcon]: the header is shared by all screens and may build
+    // before the binds are registered — `tryGet` then gives `null` and a neutral
+    // state (an open lock) is shown instead of crashing.
     final cubit = Modular.tryGet<EncryptionKeysCubit>();
     if (cubit == null) {
       return IconButton(
@@ -115,10 +116,10 @@ class _KeysStatusIcon extends StatelessWidget {
   }
 }
 
-/// Кнопка, що відкриває меню акаунта.
+/// The button that opens the account menu.
 ///
-/// Пункти пласкі: профіль, нотатки, вихід. «Інструменти» живуть у боковому
-/// меню (`AppDrawer`), щоб не дублювати навігацію.
+/// The items are flat: profile, notes, sign-out. "Tools" live in the side menu
+/// (`AppDrawer`) so navigation is not duplicated.
 class _AccountMenuButton extends StatelessWidget {
   const _AccountMenuButton();
 
@@ -153,12 +154,13 @@ class _AccountMenuButton extends StatelessWidget {
 }
 
 Future<void> _signOut() async {
-  // Спершу затираємо збережені ключі-паролі: вони належать саме цьому
-  // користувачу, і після виходу лишатися на пристрої не повинні.
+  // The stored key passwords are wiped first: they belong to this user and
+  // must not stay on the device after signing out.
   await Modular.get<KeyVaultRepository>().clear();
-  // І скидаємо кеш розшифровок — без паролів старі значення показувати не можна.
+  // The decryption cache is reset too — old values cannot be shown without the
+  // passwords.
   DecryptedCache.instance.clear();
   await Modular.get<AuthCubit>().signOut();
-  // Після виходу заставка знову покаже екран входу.
+  // After signing out the splash screen shows the login screen again.
   Modular.to.navigate('/');
 }
