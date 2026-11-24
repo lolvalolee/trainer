@@ -4,21 +4,21 @@ import 'package:flutter_starter/data/services/base_api.dart';
 import 'package:flutter_starter/data/services/version_api.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Ответ 401 обязан доходить до [AuthGuard] — на нём держится весь переход
-/// на экран «сессия истекла».
+/// A 401 response must reach [AuthGuard] — the whole switch to the "session
+/// expired" screen rests on it.
 ///
-/// Тест важен именно тем, что ловит **ветку обработчика**: Dio по умолчанию
-/// (`validateStatus` пропускает только 2xx) превращает 401 в
-/// `DioException.badResponse`, и перехват только в `onResponse` не срабатывает.
-/// Такой отказ по токену раньше не ловился вообще.
+/// The test matters precisely because it pins the **error handler branch**:
+/// with the default Dio settings (`validateStatus` passes 2xx only) a 401 turns
+/// into `DioException.badResponse`, and a handler in `onResponse` alone never
+/// fires. A token rejection used to go unnoticed altogether.
 void main() {
-  /// Код последнего сигнала «токен не принят», `null` — сигнала не было.
+  /// The signals of "token rejected"; empty means none arrived.
   late List<String> signals;
 
   setUp(() => signals = []);
   tearDown(() => signals = []);
 
-  /// `BaseApi` — абстрактный, для теста нужен конкретный наследник.
+  /// `BaseApi` is abstract, so a concrete subclass is needed for the test.
   Dio dioWithStatus(int statusCode) {
     final dio = Dio();
     dio.httpClientAdapter = _FakeAdapter(statusCode);
@@ -26,7 +26,7 @@ void main() {
     return api.dio;
   }
 
-  test('401 в ответе — сигнал о потери доступа', () async {
+  test('a 401 response is a signal of lost access', () async {
     final sub = AuthGuard.expiredChanges.listen(signals.add);
     addTearDown(sub.cancel);
 
@@ -34,17 +34,17 @@ void main() {
       dioWithStatus(401).get<void>('/api/anything/'),
       throwsA(isA<DioException>()),
     );
-    // Сигнал приходит синхронно в перехватчике, но подписка асинхронна.
+    // The interceptor emits synchronously, but the subscription is async.
     await Future<void>.delayed(Duration.zero);
 
     expect(
       signals,
       isNotEmpty,
-      reason: '401 должен поднимать сигнал AuthGuard',
+      reason: 'a 401 must raise the AuthGuard signal',
     );
   });
 
-  test('403 не считается потерей доступа (сейчас только 401)', () async {
+  test('a 403 is not lost access (only 401 is, for now)', () async {
     final sub = AuthGuard.expiredChanges.listen(signals.add);
     addTearDown(sub.cancel);
 
@@ -54,10 +54,10 @@ void main() {
     );
     await Future<void>.delayed(Duration.zero);
 
-    expect(signals, isEmpty, reason: '403 в expiredCodes пока не входит');
+    expect(signals, isEmpty, reason: '403 is not in expiredCodes yet');
   });
 
-  test('500 не считается потерей доступа', () async {
+  test('a 500 is not lost access', () async {
     final sub = AuthGuard.expiredChanges.listen(signals.add);
     addTearDown(sub.cancel);
 
@@ -70,7 +70,7 @@ void main() {
     expect(signals, isEmpty);
   });
 
-  test('успешный ответ сигнала не даёт', () async {
+  test('a successful response raises no signal', () async {
     final sub = AuthGuard.expiredChanges.listen(signals.add);
     addTearDown(sub.cancel);
 
@@ -80,7 +80,7 @@ void main() {
     expect(signals, isEmpty);
   });
 
-  test('401 от /api/version/ не трогает сессию', () async {
+  test('a 401 from /api/version/ does not touch the session', () async {
     final sub = AuthGuard.expiredChanges.listen(signals.add);
     addTearDown(sub.cancel);
 
@@ -96,17 +96,17 @@ void main() {
     expect(
       signals,
       isEmpty,
-      reason: 'версия не требует авторизации — 401 от неё не сигнал',
+      reason: 'the version needs no authorisation — its 401 is no signal',
     );
   });
 }
 
-/// Конкретный наследник [BaseApi] — сам по себе он абстрактный.
+/// A concrete [BaseApi] subclass — the base itself is abstract.
 class _TestApi extends BaseApi {
   _TestApi({required super.dio, required super.baseUrl});
 }
 
-/// Адаптер, отдающий заданный код без сети.
+/// An adapter that returns a given status code without the network.
 class _FakeAdapter implements HttpClientAdapter {
   _FakeAdapter(this.statusCode);
 

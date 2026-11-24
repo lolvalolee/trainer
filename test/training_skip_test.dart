@@ -1,16 +1,16 @@
-// Літерали JSON у тесті навмисно не робимо const: вони імітують обʼєкти,
-// які приходить з `json.decode`, а той const не дає.
+// The JSON literals in the test are deliberately not const: they imitate the
+// objects `json.decode` returns, and it cannot produce const ones.
 // ignore_for_file: prefer_const_literals_to_create_immutables
 import 'package:flutter_starter/domain/models/training.dart';
 import 'package:flutter_starter/utils/json.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Перевіряє, що `extra_data.skipped` доходить до моделі.
+/// Checks that `extra_data.skipped` reaches the model.
 ///
-/// Саме на web-збірці ця перевірка раніше ламалась: `is Map<String, dynamic>`
-/// хибно давав `false`, і пропущені вправи лишались у списку.
+/// It is the web build where this used to break: `is Map<String, dynamic>`
+/// wrongly returned `false` and skipped exercises stayed in the list.
 void main() {
-  test('isSkipped == true, коли extra_data.skipped = "on"', () {
+  test('isSkipped == true when extra_data.skipped = "on"', () {
     final exercise = TrainingExercise.fromJson({
       'id': 45,
       'count': 8,
@@ -18,13 +18,16 @@ void main() {
       'count_done': 0,
       'done': false,
       'extra_data': asMap(const {'skipped': 'on'}),
-      'user_exercise': {'id': 1, 'name': {'value': 'приседания'}},
+      'user_exercise': {
+        'id': 1,
+        'name': {'value': 'squats'}
+      },
     });
 
     expect(exercise.isSkipped, isTrue);
   });
 
-  test('isSkipped == false без extra_data', () {
+  test('isSkipped == false without extra_data', () {
     final exercise = TrainingExercise.fromJson({
       'id': 46,
       'count': 4,
@@ -32,13 +35,16 @@ void main() {
       'count_done': 0,
       'done': false,
       'extra_data': null,
-      'user_exercise': {'id': 7, 'name': {'value': 'test1'}},
+      'user_exercise': {
+        'id': 7,
+        'name': {'value': 'test1'}
+      },
     });
 
     expect(exercise.isSkipped, isFalse);
   });
 
-  test('extraDataWithSkipped не стирає наявні ключі', () {
+  test('extraDataWithSkipped does not wipe the existing keys', () {
     final exercise = TrainingExercise.fromJson(<String, dynamic>{
       'id': 47,
       'user_exercise': <String, dynamic>{

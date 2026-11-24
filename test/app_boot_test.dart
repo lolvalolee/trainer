@@ -6,18 +6,18 @@ import 'package:flutter_starter/modules/app_module/app_module.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Найцінніший тест у проєкті: піднімає застосунок цілком.
+/// The most valuable test in the project: it brings the whole app up.
 ///
-/// `flutter analyze` не бачить помилок звʼязування — забутий bind падає лише
-/// в рантаймі, `BindNotFoundException`, вже на пристрої. Цей тест ловить це
-/// за секунди й проходить увесь шлях: заставка → екран входу.
+/// `flutter analyze` does not see wiring errors — a forgotten bind fails only
+/// at runtime, with `BindNotFoundException`, already on the device. This test
+/// catches that in seconds and walks the whole path: splash → login screen.
 void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     await EasyLocalization.ensureInitialized();
   });
 
-  testWidgets('застосунок стартує і доходить до екрана входу', (tester) async {
+  testWidgets('the app starts and reaches the login screen', (tester) async {
     await tester.pumpWidget(
       ModularApp(
         module: AppModule(),
@@ -26,8 +26,8 @@ void main() {
           fallbackLocale: const Locale('en'),
           useFallbackTranslations: true,
           useOnlyLangCode: true,
-          // Локаль тестового середовища — en-US. Фіксуємо явно, щоб тест не
-          // залежав від того, якою мовою його запустили.
+          // The test environment's locale is en-US. Fixed explicitly so the
+          // test does not depend on the language it was launched in.
           startLocale: const Locale('uk'),
           path: 'assets/translations',
           child: const App(),
@@ -35,13 +35,13 @@ void main() {
       ),
     );
 
-    // pumpAndSettle прокручує таймери й анімації, поки дерево не заспокоїться:
-    // заставка встигає доініціалізуватися й піти на екран входу (токена немає).
+    // pumpAndSettle runs timers and animations until the tree settles: the
+    // splash gets to finish initialising and go to the login screen (there is
+    // no token).
     await tester.pumpAndSettle(const Duration(seconds: 2));
 
-    // startLocale — uk, тож перевіряємо українські рядки з uk.json.
+    // startLocale is uk, so the Ukrainian strings from uk.json are checked.
     expect(find.text('Вхід'), findsOneWidget);
     expect(find.text('Увійти'), findsOneWidget);
   });
 }
-

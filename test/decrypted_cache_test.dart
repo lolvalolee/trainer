@@ -3,60 +3,66 @@ import 'package:flutter_starter/utils/cryptojs_aes.dart';
 import 'package:flutter_starter/utils/decrypted_cache.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Регресійні тести на кеш розшифровок.
+/// Regression tests for the decryption cache.
 ///
-/// Охороняють два конкретні баги:
+/// They guard two concrete bugs:
 ///
-/// 1. **Кеш не враховував пароль.** Запис прив'язувався лише до `(value, keys)`.
-///    Після зміни пароля (ключ перешифровано, ключ видалено й створено заново
-///    з тією ж назвою) `deciphered()` віддавав старий текст із кеша, навіть не
-///    заглядаючи в `passwordFor`. Тепер паролі входять у підпис запису.
+/// 1. **The cache ignored the password.** An entry was keyed by
+///    `(value, keys)` only. After a password change (the key re-encrypted, the
+///    key deleted and re-created under the same name) `deciphered()` returned
+///    the old text from the cache without even looking at `passwordFor`. Now
+///    the passwords are part of the entry's signature.
 ///
-/// 2. **Хибний пароль міг закешувати сміття.** Перевірялося лише те, що
-///    `decrypt` не кинув винятку. Поки `_pkcs7Unpad` не перевіряв доповнення
-///    повністю, у ~1/256 випадків «розшифровка» хибним паролем проходила
-///    без помилки, і випадкові байти запамʼятовувались як справжній текст —
-///    замість «not decrypted» до кінця сеансу.
+/// 2. **A wrong password could cache garbage.** Only the absence of an
+///    exception from `decrypt` was checked. While `_pkcs7Unpad` did not verify
+///    the padding fully, in ~1/256 cases a "decryption" with a wrong password
+///    passed without an error and the random bytes were stored as real text —
+///    instead of "not decrypted" until the end of the session.
 void main() {
   setUp(() {
-    // Синглтон живе весь прогін — інакше тести протікали б один в одного.
+    // The singleton lives for the whole run — otherwise tests would leak into
+    // each other.
     DecryptedCache.instance.clear();
   });
 
-  group('кеш враховує пароль', () {
-    test('той самий шифротекст із новим паролем не береться з кеша', () {
-      const plain = 'секретний текст';
+  group('the cache takes the password into account', () {
+    test('the same ciphertext with a new password is not taken from the cache',
+        () {
+      const plain = 'secret text';
       final cipher = CryptoJsAes.encrypt(plain, 'old-password');
       final value = LocalizedValue(value: cipher, keys: const ['main']);
 
-      // Перший пароль — розшифровка кешується.
+      // The first password — the decryption is cached.
       expect(value.deciphered((_) => 'old-password'), plain);
 
-      // Пароль змінився (ключ перешифрували) — старий текст із кеша
-      // повертати не можна. Хибний пароль дає заглушку, а не `plain`.
+      // The password changed (the key was re-encrypted) — the old text must
+      // not come back from the cache. A wrong password gives the placeholder,
+      // not `plain`.
       expect(value.deciphered((_) => 'new-password'), 'not decrypted');
     });
 
-    test('той самий пароль береться з кеша (повторний виклик)', () {
-      final cipher = CryptoJsAes.encrypt('привіт', 'k');
+    test('the same password is taken from the cache (second call)', () {
+      final cipher = CryptoJsAes.encrypt('hello', 'k');
       final value = LocalizedValue(value: cipher, keys: const ['main']);
 
       final first = value.deciphered((_) => 'k');
-      // Кеш уже має відповідь — друга розшифровка не потрібна.
+      // The cache already holds the answer — a second decryption is not
+      // needed.
       final cached = DecryptedCache.instance.get(
         cipher,
         const ['main'],
         const ['k'],
       );
 
-      expect(first, 'привіт');
-      expect(cached, 'привіт');
+      expect(first, 'hello');
+      expect(cached, 'hello');
     });
 
-    test('clear() стирає і різні паролі, і різні ключі', () {
+    test('clear() wipes both different passwords and different keys', () {
       final cipher = CryptoJsAes.encrypt('x', 'k');
       DecryptedCache.instance.put(cipher, const ['a'], const ['k'], 'x');
-      expect(DecryptedCache.instance.get(cipher, const ['a'], const ['k']), 'x');
+      expect(
+          DecryptedCache.instance.get(cipher, const ['a'], const ['k']), 'x');
 
       DecryptedCache.instance.clear();
       expect(
@@ -66,27 +72,27 @@ void main() {
     });
   });
 
-  group('хибний пароль не потрапляє в кеш', () {
-    test('хибний пароль дає заглушку й нічого не кешує', () {
-      final cipher = CryptoJsAes.encrypt('правильний текст', 'right');
+  group('a wrong password does not reach the cache', () {
+    test('a wrong password gives the placeholder and caches nothing', () {
+      final cipher = CryptoJsAes.encrypt('correct text', 'right');
       final value = LocalizedValue(value: cipher, keys: const ['main']);
 
       expect(value.deciphered((_) => 'wrong'), 'not decrypted');
 
-      // Нічого не запамʼятано — правильний пароль ще зможе розшифрувати.
+      // Nothing was remembered — the right password can still decipher it.
       expect(
         DecryptedCache.instance.get(cipher, const ['main'], const ['wrong']),
         isNull,
       );
-      expect(value.deciphered((_) => 'right'), 'правильний текст');
+      expect(value.deciphered((_) => 'right'), 'correct text');
     });
 
-    test('послідовні хибні паролі завжди дають заглушку', () {
-      // Кожна спроба — своя сіль, тож сміття від хибного пароля щоразу нове,
-      // і кеш з `(value, keys)` його б не приховував. Перевіряємо, що жодна
-      // зі спроб не проходить як успішна розшифровка.
+    test('consecutive wrong passwords always give the placeholder', () {
+      // Every attempt has its own salt, so the garbage from a wrong password
+      // is new each time and a `(value, keys)` cache would not hide it. Check
+      // that none of the attempts passes as a successful decryption.
       final value = LocalizedValue(
-        value: CryptoJsAes.encrypt('таємниця', 'correct'),
+        value: CryptoJsAes.encrypt('a secret', 'correct'),
         keys: const ['main'],
       );
 

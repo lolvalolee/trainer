@@ -6,13 +6,13 @@ import 'package:flutter_starter/utils/cryptojs_aes.dart';
 import 'package:flutter_starter/widgets/app_core/deciphered_text.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Перевіряє, що [DecipheredText] сам перебудовується, коли вводять пароль.
+/// Checks that [DecipheredText] rebuilds itself when a password is entered.
 ///
-/// Причина, чому це варто тримати в тесті: `EncryptionKeysCubit` на введення
-/// пароля нічого не емітить (він знає лише список ключів), тож подія йде від
-/// `KeyVaultRepository`. Якщо хтось прибере звідти `notifyListeners()` або
-/// підписку у віджеті — заглушка «not decrypted» так і лишиться на екрані, і
-/// жодна інша перевірка цього не помітить.
+/// The reason this belongs in a test: `EncryptionKeysCubit` emits nothing when
+/// a password is typed (it only knows the key list), so the event comes from
+/// `KeyVaultRepository`. If someone removes `notifyListeners()` there or the
+/// subscription in the widget, the "not decrypted" placeholder stays on screen
+/// and no other check would notice.
 void main() {
   setUpAll(() {
     Modular.init(_TestModule());
@@ -20,13 +20,15 @@ void main() {
 
   tearDownAll(Modular.dispose);
 
-  // Кожен тест — з чистим сховищем: пароль з попереднього не має впливати.
+  // Every test starts with an empty vault: a password from the previous one
+  // must not leak in.
   setUp(() => Modular.get<KeyVaultRepository>().clear());
 
-  testWidgets('текст розшифровується після збереження пароля', (tester) async {
+  testWidgets('the text is deciphered after the password is saved',
+      (tester) async {
     final vault = Modular.get<KeyVaultRepository>();
     final value = LocalizedValue(
-      value: CryptoJsAes.encrypt('Секрет', 'пароль'),
+      value: CryptoJsAes.encrypt('Secret', 'password'),
       keys: const ['k'],
     );
 
@@ -36,42 +38,42 @@ void main() {
       ),
     );
 
-    // Пароля ще немає — заглушка, а не текст.
+    // No password yet — the placeholder, not the text.
     expect(find.text('not decrypted'), findsOneWidget);
-    expect(find.text('Секрет'), findsNothing);
+    expect(find.text('Secret'), findsNothing);
 
-    // Ввели пароль: подія йде від сховища, екран не перемальовується цілком.
-    await vault.save('k', 'пароль');
+    // A password was entered: the event comes from the vault, the screen is
+    // not rebuilt as a whole.
+    await vault.save('k', 'password');
     await tester.pump();
 
-    expect(find.text('Секрет'), findsOneWidget);
+    expect(find.text('Secret'), findsOneWidget);
     expect(find.text('not decrypted'), findsNothing);
   });
 
-  testWidgets('emptyText показується замість порожнього результату',
-      (tester) async {
+  testWidgets('emptyText is shown instead of an empty result', (tester) async {
     final vault = Modular.get<KeyVaultRepository>();
     final value = LocalizedValue(
-      value: CryptoJsAes.encrypt('   ', 'пароль'),
+      value: CryptoJsAes.encrypt('   ', 'password'),
       keys: const ['k'],
     );
 
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: DecipheredText(value: value, emptyText: 'без назви'),
+          body: DecipheredText(value: value, emptyText: 'no name'),
         ),
       ),
     );
 
-    await vault.save('k', 'пароль');
+    await vault.save('k', 'password');
     await tester.pump();
 
-    expect(find.text('без назви'), findsOneWidget);
+    expect(find.text('no name'), findsOneWidget);
   });
 }
 
-/// Модуль-заглушка: тільки сховище паролів, більше віджіту нічого не треба.
+/// A stub module: the password vault only, the widget needs nothing else.
 class _TestModule extends Module {
   @override
   void binds(i) => i.addSingleton(KeyVaultRepository.new);

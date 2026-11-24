@@ -2,14 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_starter/widgets/app_core/duration_field.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Перевіряє, що `DurationField` збирає дні, години й хвилини в один
+/// Checks that `DurationField` assembles days, hours and minutes into one
 /// `Duration`.
 ///
-/// Чому це варто тримати в тесті: форми умов надсилають `Duration.inSeconds`
-/// у `extra_data.duration`, і помилка «години як дні» тут не видна очима —
-/// число все одно ціле, сервер його прийме.
+/// The reason this belongs in a test: the condition forms send
+/// `Duration.inSeconds` in `extra_data.duration`, and a "hours as days" mistake
+/// is invisible to the eye here — the number is an integer either way and the
+/// server accepts it.
 void main() {
-  testWidgets('дні, години й хвилини складаються в Duration', (tester) async {
+  testWidgets('days, hours and minutes add up into a Duration', (tester) async {
     Duration? last;
 
     await tester.pumpWidget(
@@ -17,7 +18,7 @@ void main() {
         home: Scaffold(
           body: StatefulBuilder(
             builder: (context, setState) => DurationField(
-              label: 'Тривалість',
+              label: 'Duration',
               onChanged: (value) => last = value,
             ),
           ),
@@ -33,27 +34,28 @@ void main() {
     );
     await tester.pump();
 
-    // 2 доби + 5 годин + 30 хвилин = 2 * 24 * 60 + 5 * 60 + 30 = 3210 хвилин.
+    // 2 days + 5 hours + 30 minutes = 2 * 24 * 60 + 5 * 60 + 30 = 3210
+    // minutes.
     expect(last, const Duration(days: 2, hours: 5, minutes: 30));
     expect(last!.inMinutes, 2 * 24 * 60 + 5 * 60 + 30);
   });
 
-  testWidgets('години обрізаються до 23, хвилини — до 59', (tester) async {
+  testWidgets('hours are clipped to 23, minutes to 59', (tester) async {
     Duration? last;
 
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
           body: DurationField(
-            label: 'Тривалість',
+            label: 'Duration',
             onChanged: (value) => last = value,
           ),
         ),
       ),
     );
 
-    // У полі годин не може опинитись «24»: інакше дві години можна записати
-    // двома способами, і різниця мовчки поїде в сервер.
+    // The hours field must never hold "24": otherwise an hour and a day can be
+    // written two ways and the difference silently reaches the server.
     await tester.enterText(find.byKey(const ValueKey('duration-hours')), '24');
     await tester.enterText(
       find.byKey(const ValueKey('duration-minutes')),

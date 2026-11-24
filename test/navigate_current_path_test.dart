@@ -7,15 +7,16 @@ import 'package:flutter_starter/utils/navigate_mixin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// `currentRoutePath()` — единый источник «где мы». Если он вернёт не полный
-/// путь, `App` начнёт уводить на экран входа, находясь уже на нём.
+/// `currentRoutePath()` is the single source of "where we are". If it returns
+/// an incomplete path, `App` starts redirecting to the login screen while
+/// already on it.
 void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     await EasyLocalization.ensureInitialized();
   });
 
-  testWidgets('после старта путь равен маршруту входа', (tester) async {
+  testWidgets('after start-up the path equals the login route', (tester) async {
     await tester.pumpWidget(
       ModularApp(
         module: AppModule(),
