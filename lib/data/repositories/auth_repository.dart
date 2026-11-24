@@ -7,30 +7,31 @@ import '../../domain/models/user.dart';
 import '../services/auth_api.dart';
 import '../services/auth_guard.dart';
 
-/// Єдине місце, яке знає, як вхід робиться і де лежать токени.
+/// The single place that knows how signing in works and where tokens live.
 ///
-/// Кубіти не звертаються ні до `SharedPreferences`, ні до [AuthApi] напряму —
-/// вони говорять лише з репозиторієм. Тому логіку екрана можна тестувати,
-/// підсунувши фейковий репозиторій.
+/// Cubits touch neither `SharedPreferences` nor [AuthApi] directly — they talk
+/// to the repository only. That makes screen logic testable by passing a fake
+/// repository.
 class AuthRepository {
   AuthRepository({required AuthApi api}) : _api = api {
-    // Сервер не принял токен ([AuthGuard.isExpired], сейчас — 401 от любого
-    // api): токены больше не годятся, стираем их и снимаем сессию.
+    // The server rejected the token ([AuthGuard.isExpired], currently a 401
+    // from any api): the tokens are no good any more, so they are wiped and the
+    // session is dropped.
     //
-    // Куда уводить пользователя, репозиторий **не** решает — он лишь
-    // публикует новую сессию через [changes]. Навигацию делает `App`, а
-    // экраном для этого случая служит `SessionExpiredScreen`.
+    // Where to send the user is **not** decided here — the repository only
+    // publishes the new session through [changes]. Navigation belongs to `App`,
+    // and `SessionExpiredScreen` is the screen for this case.
     //
-    // Флаг хранится до тех пор, пока сессию не восстановят, — на него
-    // смотрит `App`, чтобы отличить отказ токена от обычного выхода.
+    // The flag stays set until the session is restored — `App` reads it to tell
+    // a token rejection from a normal sign-out.
     AuthGuard.expiredChanges.listen((_) {
       _sessionExpired = true;
       signOut();
     });
   }
 
-  /// `true`, если сессия была снята из-за отказа сервера по токену, а не
-  /// из-за ручного выхода. Сбрасывается при следующем успешном входе.
+  /// `true` when the session was dropped because the server rejected the token
+  /// rather than by a manual sign-out. Reset on the next successful sign-in.
   bool get sessionExpired => _sessionExpired;
   bool _sessionExpired = false;
 
@@ -46,27 +47,28 @@ class AuthRepository {
 
 
 
-  /// Останній відомий стан сесії. Читати безпечно ще до [load].
+  /// The last known session state. Safe to read even before [load].
   AuthSession get current => _current;
 
   Stream<AuthSession> get changes => _controller.stream;
 
-  /// Базова адреса сервера — щоб назовні можна було зібрати повний URL медіа.
+  /// The server base address — so a full media URL can be built outside.
   String get baseUrl => _api.baseUrl;
 
-  /// `access`-токен для запитів; кидає [StateError], якщо користувач не ввійшов.
+  /// The `access` token for requests; throws [StateError] when nobody is
+  /// signed in.
   ///
-  /// Одна копія на всі репозиторії: раніше цей геттер був у кожному з 17.
-  /// Кубіти ловлять [StateError] поряд з `AuthApiException` — поведінка та сама.
+  /// One copy for every repository: this getter used to live in each of the 17.
+  /// Cubits catch [StateError] alongside `AuthApiException` — same behaviour.
   String get tokenOrThrow {
     final token = _current.access;
     if (token == null || token.isEmpty) {
-      throw StateError('Немає токена доступу — спершу потрібен вхід');
+      throw StateError('No access token — sign in first');
     }
     return token;
   }
 
-  /// Читає збережені токени з диска. Викликається під час старту.
+  /// Reads the stored tokens from disk. Called at start-up.
   Future<void> load() async {
     final prefs = _prefs ??= await SharedPreferences.getInstance();
     _publish(
@@ -77,15 +79,15 @@ class AuthRepository {
     );
   }
 
-  /// Входить і зберігає токени. Кидає [AuthApiException] при невдачі — стан
-  /// не змінюється, тож користувач лишається на екрані входу.
+  /// Signs in and stores the tokens. Throws [AuthApiException] on failure — the
+  /// state does not change, so the user stays on the login screen.
   Future<void> signIn({
     required String email,
     required String password,
   }) async {
     final session = await _api.signIn(email: email, password: password);
 
-    // Вход состоялся — прошлый отказ по токену больше не актуален.
+    // Signed in — the previous token rejection no longer applies.
     _sessionExpired = false;
 
     final prefs = _prefs ??= await SharedPreferences.getInstance();
@@ -95,18 +97,19 @@ class AuthRepository {
     _publish(session);
   }
 
-  /// Завантажує профіль поточного користувача за збереженим `access`.
+  /// Loads the current user's profile with the stored `access`.
   ///
-  /// Кидає [StateError], якщо входу немає (немає токена), і [AuthApiException],
-  /// якщо сервер відмовив, — кубіт розрізняє ці випадки.
+  /// Throws [StateError] when nobody is signed in (no token) and
+  /// [AuthApiException] when the server refuses — the cubit tells these cases
+  /// apart.
   Future<User> loadProfile() async {
     return _api.fetchProfile(accessToken: tokenOrThrow);
   }
 
-  /// Оновлює профіль поточного користувача за збереженим `access`.
+  /// Updates the current user's profile with the stored `access`.
   ///
-  /// Кидає [StateError], якщо входу немає, і [AuthApiException], якщо сервер
-  /// відмовив.
+  /// Throws [StateError] when nobody is signed in and [AuthApiException] when
+  /// the server refuses.
   Future<User> updateProfile({
     String? firstName,
     String? lastName,
@@ -128,7 +131,7 @@ class AuthRepository {
     );
   }
 
-  /// Виходить і затирає токени з диска.
+  /// Signs out and wipes the tokens from disk.
   Future<void> signOut() async {
     final prefs = _prefs ??= await SharedPreferences.getInstance();
     await prefs.remove(_kAccess);
