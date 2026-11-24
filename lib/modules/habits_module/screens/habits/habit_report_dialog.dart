@@ -3,14 +3,14 @@ import 'package:flutter/material.dart';
 
 import '../../../../domain/models/habit.dart';
 
-/// Модальне вікно звіту про виконання привычки.
+/// The dialog reporting a habit's completion.
 ///
-/// Показує три варіанти — «Виконано», «Пропущено», «Провалено» — і крестик,
-/// щоб закрити без вибору. Повертає обраний [HabitReportStatus] або `null`,
-/// якщо вікно закрили (крестиком, тапом поза ним чи кнопкою «назад»).
+/// Three options — completed, skipped, failed — plus a close icon that dismisses
+/// it without a choice. Returns the chosen [HabitReportStatus], or `null` when
+/// the dialog was dismissed (the icon, a tap outside, the back button).
 ///
-/// Сам запит не робить: це справа того, хто відкрив вікно, — щоб кубіт і
-/// навігація лишались в екрані, а вікно було лише про вибір.
+/// It sends no request itself: that is up to whoever opened it, so the cubit and
+/// the navigation stay in the screen and the dialog is only about the choice.
 class HabitReportDialog extends StatelessWidget {
   const HabitReportDialog({super.key});
 
@@ -22,7 +22,7 @@ class HabitReportDialog extends StatelessWidget {
       title: Row(
         children: [
           Expanded(child: Text('habits.reportTitle'.tr())),
-          // Крестик: закриває вікно без звіту.
+          // The close icon: dismisses the dialog without a report.
           IconButton(
             icon: const Icon(Icons.close),
             tooltip: 'common.close'.tr(),
@@ -57,8 +57,8 @@ class HabitReportDialog extends StatelessWidget {
   }
 }
 
-/// Кнопка одного статусу: підпис і іконка. При натисканні закриває вікно,
-/// повертаючи обраний [status].
+/// A single status button: a label and an icon. A tap closes the dialog,
+/// returning the chosen [status].
 class _ReportButton extends StatelessWidget {
   const _ReportButton({
     required this.status,

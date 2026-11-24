@@ -217,5 +217,32 @@
     "durationRequired": "Enter a duration",
     "scriptRequired": "Pick a script from the list",
     "applyPoints": "Apply points"
+  },
+  "habits": {
+    "title": "Habits",
+    "empty": "No habits yet",
+    "createTitle": "New habit",
+    "name": "Name",
+    "countPerDay": "Times a day",
+    "created": "Habit created",
+    "createError": "Could not create the habit",
+    "reportTitle": "Report the habit",
+    "reportCompleted": "Completed",
+    "reportSkipped": "Skipped",
+    "reportFailed": "Failed",
+    "reportSent": "Report sent",
+    "notReportedTill": "Not reported until",
+    "tabResults": "Results",
+    "tabConditions": "Conditions",
+    "tabComments": "Notes",
+    "conditionsEmpty": "No conditions yet",
+    "conditionCreateTitle": "New condition",
+    "conditionCase": "Event",
+    "conditionAction": "Action",
+    "conditionMessage": "Notification text",
+    "conditionScript": "Script",
+    "conditionCreated": "Condition created",
+    "conditionCreateError": "Could not create the condition",
+    "conditionScriptRequired": "Pick a script from the list"
   }
 }

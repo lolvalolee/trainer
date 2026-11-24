@@ -15,10 +15,10 @@ import 'screens/habit_create/habit_form_screen.dart';
 import 'screens/habit_detail/habit_detail_screen.dart';
 import 'screens/habits/habits_screen.dart';
 
-/// Фіча «привычки»: свій api, репозиторій, кубіт і екран.
+/// The habits feature: its own api, repository, cubits and screens.
 ///
-/// Залежить від [CoreModule] — заради `AuthRepository` (щоб брати токен) і
-/// `ContentTypeRepository` (щоб знайти `content_type` привычки для умов).
+/// It depends on [CoreModule] for `AuthRepository` (the token) and
+/// `ContentTypeRepository` (the habit's `content_type` for the conditions).
 class HabitsModule extends Module {
   @override
   List<Module> get imports => [CoreModule()];

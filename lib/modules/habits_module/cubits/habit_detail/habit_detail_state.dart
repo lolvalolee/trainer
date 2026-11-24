@@ -1,6 +1,6 @@
 part of 'habit_detail_cubit.dart';
 
-/// `sealed` — компілятор простежить, щоб `switch` обробив усі стани.
+/// `sealed` — the compiler checks that a `switch` handles every state.
 sealed class HabitDetailState extends Equatable {
   const HabitDetailState();
 
@@ -20,8 +20,8 @@ class HabitDetailReady extends HabitDetailState {
 
   final Habit habit;
 
-  /// Стан умов таба «Умови» — окремо від самої привычки, щоб помилка
-  /// завантаження умов не ховала весь екран.
+  /// The state of the conditions tab — separate from the habit itself, so a
+  /// conditions loading error does not hide the whole screen.
   final HabitConditionsState conditions;
 
   HabitDetailReady copyWith({HabitConditionsState? conditions}) =>
@@ -40,10 +40,10 @@ class HabitDetailFailed extends HabitDetailState {
   List<Object?> get props => [message];
 }
 
-/// Стан списку умов у табі «Умови».
+/// The state of the condition list on the conditions tab.
 ///
-/// `sealed` — той самий підхід, що й для інших станів: компілятор стежить,
-/// щоб `switch` у UI обробив усе.
+/// `sealed` like every other state: the compiler makes sure a `switch` in the UI
+/// handles all of it.
 sealed class HabitConditionsState extends Equatable {
   const HabitConditionsState();
 

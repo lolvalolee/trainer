@@ -217,5 +217,32 @@
     "durationRequired": "Введіть тривалість",
     "scriptRequired": "Виберіть скрипт зі списку",
     "applyPoints": "Нарахувати бали"
+  },
+  "habits": {
+    "title": "Звички",
+    "empty": "Звичок поки немає",
+    "createTitle": "Нова звичка",
+    "name": "Назва",
+    "countPerDay": "Разів на день",
+    "created": "Звичку створено",
+    "createError": "Не вдалося створити звичку",
+    "reportTitle": "Звіт про звичку",
+    "reportCompleted": "Виконано",
+    "reportSkipped": "Пропущено",
+    "reportFailed": "Провалено",
+    "reportSent": "Звіт надіслано",
+    "notReportedTill": "Немає звіту до",
+    "tabResults": "Результати",
+    "tabConditions": "Умови",
+    "tabComments": "Нотатки",
+    "conditionsEmpty": "Умов поки немає",
+    "conditionCreateTitle": "Нова умова",
+    "conditionCase": "Подія",
+    "conditionAction": "Дія",
+    "conditionMessage": "Текст сповіщення",
+    "conditionScript": "Скрипт",
+    "conditionCreated": "Умову створено",
+    "conditionCreateError": "Не вдалося створити умову",
+    "conditionScriptRequired": "Виберіть скрипт зі списку"
   }
 }

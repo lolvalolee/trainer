@@ -217,5 +217,32 @@
     "durationRequired": "Введите длительность",
     "scriptRequired": "Выберите скрипт из списка",
     "applyPoints": "Начислить баллы"
+  },
+  "habits": {
+    "title": "Привычки",
+    "empty": "Привычек пока нет",
+    "createTitle": "Новая привычка",
+    "name": "Название",
+    "countPerDay": "Раз в день",
+    "created": "Привычка создана",
+    "createError": "Не удалось создать привычку",
+    "reportTitle": "Отчёт о привычке",
+    "reportCompleted": "Выполнено",
+    "reportSkipped": "Пропущено",
+    "reportFailed": "Провалено",
+    "reportSent": "Отчёт отправлен",
+    "notReportedTill": "Нет отчёта до",
+    "tabResults": "Результаты",
+    "tabConditions": "Условия",
+    "tabComments": "Заметки",
+    "conditionsEmpty": "Условий пока нет",
+    "conditionCreateTitle": "Новое условие",
+    "conditionCase": "Событие",
+    "conditionAction": "Действие",
+    "conditionMessage": "Текст уведомления",
+    "conditionScript": "Скрипт",
+    "conditionCreated": "Условие создано",
+    "conditionCreateError": "Не удалось создать условие",
+    "conditionScriptRequired": "Выберите скрипт из списка"
   }
 }

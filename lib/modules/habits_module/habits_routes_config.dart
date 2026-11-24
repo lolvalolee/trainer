@@ -1,12 +1,12 @@
 import '../routes_interface.dart';
 
-/// Маршрути модуля привычок.
+/// The routes of the habits module.
 class HabitsRoutesConfig {
   static const String route = '/';
   static const String moduleRoute = '/habitsModule/';
 }
 
-/// Список привычок.
+/// The habit list.
 class HabitsListRoute extends RouteDestination {
   static const String scheme = '${HabitsRoutesConfig.route}list';
 
@@ -14,7 +14,7 @@ class HabitsListRoute extends RouteDestination {
   String path() => '${HabitsRoutesConfig.moduleRoute}list';
 }
 
-/// Екран створення привычки.
+/// The habit creation screen.
 class HabitCreateRoute extends RouteDestination {
   static const String scheme = '${HabitsRoutesConfig.route}create';
 
@@ -22,11 +22,11 @@ class HabitCreateRoute extends RouteDestination {
   String path() => '${HabitsRoutesConfig.moduleRoute}create';
 }
 
-/// Екран деталей привычки. Id передається як параметр шляху (`:id`).
+/// The habit details screen. The id travels as a path parameter (`:id`).
 ///
-/// Саме шлях, а не `arguments`: Modular очікує в `arguments` мапу, тож число
-/// туди не доїжджає. Параметр у шляху завжди приходить рядком — його й
-/// розбираємо в роутері.
+/// A path, not `arguments`: Modular expects a map in `arguments`, so a number
+/// never arrives there. A path parameter always comes as a string — it is parsed
+/// in the router.
 class HabitDetailRoute extends RouteDestination {
   HabitDetailRoute(this.habitId);
 
@@ -41,7 +41,7 @@ class HabitDetailRoute extends RouteDestination {
   Object? args() => null;
 }
 
-/// Екран створення умови для привычки. Id привычки — параметром шляху.
+/// The condition form for a habit. The habit id travels as a path parameter.
 class ConditionCreateRoute extends RouteDestination {
   ConditionCreateRoute(this.habitId);
 

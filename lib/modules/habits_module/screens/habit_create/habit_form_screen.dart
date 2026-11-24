@@ -9,10 +9,11 @@ import '../../../../widgets/app_core/encrypted_text_field.dart';
 import '../../cubits/habits/habits_cubit.dart';
 import '../../../../widgets/app_core/submit_button.dart';
 
-/// Форма створення привычки: назва (з шифруванням) і кількість на день.
+/// The habit form: the name (encrypted) and the count per day.
 ///
-/// Шифрування — вся логіка в [EncryptedTextField] (вибір ключів, disabled без
-/// пароля, зашифроване значення). Форма лише збирає результат і шле в кубіт.
+/// All the encryption logic lives in [EncryptedTextField] (picking keys,
+/// disabled without a password, the encrypted value). The form only collects the
+/// result and hands it to the cubit.
 class HabitFormScreen extends StatefulWidget {
   const HabitFormScreen({super.key});
 
@@ -25,7 +26,7 @@ class _HabitFormScreenState extends State<HabitFormScreen> {
 
   final TextEditingController _count = TextEditingController();
 
-  /// Что поле отправит в `name`: не трогали / очистили / поменяли.
+  /// What the field sends as `name`: not touched, cleared or changed.
   EncryptedFieldValue _name = const EncryptedValueUnchanged();
 
   bool _saving = false;
@@ -37,11 +38,11 @@ class _HabitFormScreenState extends State<HabitFormScreen> {
   }
 
   Future<void> _save() async {
-    // Здесь только создание: «не трогали» = пусто, отправлять нечего.
+    // Creating only, here: "not touched" means empty — nothing to send.
     final name = _name;
     if (name is! EncryptedValueChanged || _saving) return;
 
-    // Порожнє поле — `countPerDay` лишається `null` (не задаємо значення).
+    // An empty field leaves `countPerDay` as `null` (the value is not set).
     final rawCount = _count.text.trim();
     final countPerDay = rawCount.isEmpty ? null : int.tryParse(rawCount);
 
@@ -73,7 +74,7 @@ class _HabitFormScreenState extends State<HabitFormScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Шифроване поле + вибір ключів — разом, як один блок.
+                    // The encrypted field and the key choice — one block.
                     EncryptedTextField(
                       label: 'habits.name'.tr(),
                       autofocus: true,
@@ -97,7 +98,7 @@ class _HabitFormScreenState extends State<HabitFormScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            // Кнопка збереження — спільна, внизу.
+            // The shared save button, at the bottom.
             SubmitButton(
               label: 'common.save'.tr(),
               saving: _saving,

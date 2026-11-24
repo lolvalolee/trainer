@@ -14,7 +14,7 @@ import '../../cubits/habits/habits_cubit.dart';
 import '../../habits_routes_config.dart';
 import 'habit_report_dialog.dart';
 
-/// Список привычок: поки лише назви.
+/// The habit list (names only for now).
 class HabitsScreen extends StatefulWidget {
   const HabitsScreen({super.key});
 
@@ -28,8 +28,8 @@ class _HabitsScreenState extends State<HabitsScreen> {
   @override
   void initState() {
     super.initState();
-    // Кубіт — singleton: показуємо вже завантажений список і тихо
-    // перечитуємо його при повторному відкритті екрана.
+    // The cubit is a singleton: an already loaded list is shown and silently
+    // reloaded when the screen is opened again.
     if (_cubit.state is! HabitsReady) {
       _cubit.load();
     } else {
@@ -76,10 +76,10 @@ class _HabitsScreenState extends State<HabitsScreen> {
         ),
       );
 
-  /// Відкриває вікно звіту й надсилає вибір на сервер.
+  /// Opens the report dialog and sends the choice to the server.
   ///
-  /// Дату формує кубіт за зоною профілю. Повідомляємо результат лише коли
-  /// вибір справді зроблено (крестик — тихе закриття).
+  /// The cubit builds the date from the profile timezone. The result is reported
+  /// only when a choice was actually made (closing the dialog is silent).
   Future<void> _report(Habit habit) async {
     final status = await showDialog<HabitReportStatus>(
       context: context,
@@ -101,7 +101,7 @@ class _HabitsScreenState extends State<HabitsScreen> {
   }
 }
 
-/// Список назв привычок.
+/// The list of habit names.
 class _HabitsList extends StatelessWidget {
   const _HabitsList({
     required this.habits,
@@ -110,7 +110,7 @@ class _HabitsList extends StatelessWidget {
 
   final List<Habit> habits;
 
-  /// Відкрити вікно звіту для цієї привычки.
+  /// Open the report dialog for this habit.
   final ValueChanged<Habit> onReport;
 
   @override

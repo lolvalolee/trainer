@@ -9,12 +9,13 @@ import '../../../../domain/models/habit.dart';
 
 part 'habit_detail_state.dart';
 
-/// Стан екрана деталей привычки.
+/// The state of the habit details screen.
 ///
-/// Кубіт самодостатній: отримує id і тягне саму привычку окремим запитом, а
-/// також її умови (`/api/condition/` з фільтром за `object_id` +
-/// `content_type`). `content_type` привычки беремо зі спільного довідника за
-/// [Habit.verboseName]. Екран не знає, звідки беруться дані, — лише малює стан.
+/// The cubit is self-contained: it takes an id and pulls the habit itself with a
+/// request of its own, together with its conditions (`/api/condition/` filtered
+/// by `object_id` and `content_type`). The habit's `content_type` comes from the
+/// shared reference by [Habit.verboseName]. The screen does not know where the
+/// data comes from — it only draws the state.
 class HabitDetailCubit extends Cubit<HabitDetailState> {
   HabitDetailCubit({
     required HabitRepository repository,
@@ -42,8 +43,8 @@ class HabitDetailCubit extends Cubit<HabitDetailState> {
     await loadConditions(id);
   }
 
-  /// Тягне умови для привычки [id]. Стан умов — окремо від самої привычки:
-  /// невдача тут не має ховати вже завантажений екран.
+  /// Pulls the conditions of the habit [id]. Their state is separate from the
+  /// habit itself: a failure here must not hide an already loaded screen.
   Future<void> loadConditions(int id) async {
     final current = state;
     if (current is! HabitDetailReady) return;
@@ -51,7 +52,8 @@ class HabitDetailCubit extends Cubit<HabitDetailState> {
 
     final contentType = _contentTypes.idByName(Habit.verboseName);
     if (contentType == null) {
-      // Довідник не завантажено або типу немає — умов не показати.
+      // The reference is not loaded or has no such type — no conditions to
+      // show.
       if (!isClosed) _emitConditions(const HabitConditionsFailed(''));
       return;
     }
@@ -70,7 +72,8 @@ class HabitDetailCubit extends Cubit<HabitDetailState> {
     }
   }
 
-  /// Кладе стан умов у поточний `HabitDetailReady`, якщо екран ще на місці.
+  /// Puts the conditions state into the current `HabitDetailReady` when the
+  /// screen is still there.
   void _emitConditions(HabitConditionsState conditions) {
     final current = state;
     if (current is HabitDetailReady) {
@@ -78,10 +81,11 @@ class HabitDetailCubit extends Cubit<HabitDetailState> {
     }
   }
 
-  /// Створює умову для привычки [objectId] і перечитує список умов.
+  /// Creates a condition for the habit [objectId] and reloads the condition
+  /// list.
   ///
-  /// Секція — завжди `SECTION_HABIT`, `content_type` беремо зі спільного
-  /// довідника. Повертає `true` при успіху.
+  /// The section is always `SECTION_HABIT`; `content_type` comes from the shared
+  /// reference. Returns `true` on success.
   Future<bool> createCondition({
     required int objectId,
     required String caseValue,

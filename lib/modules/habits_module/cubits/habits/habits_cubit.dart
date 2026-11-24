@@ -8,9 +8,9 @@ import '../../../../utils/timezone_iso.dart';
 
 part 'habits_state.dart';
 
-/// Стан списку привычок.
+/// The state of the habit list.
 ///
-/// Лише тягне список із репозиторію й перекладає результат у стан.
+/// It only pulls the list from the repository and turns the result into state.
 class HabitsCubit extends Cubit<HabitsState> {
   HabitsCubit({required HabitRepository repository})
       : _repository = repository,
@@ -23,15 +23,15 @@ class HabitsCubit extends Cubit<HabitsState> {
     await _fetch(showLoading: true);
   }
 
-  /// Тихо перечитує список: без [HabitsLoading] і без [HabitsFailed].
+  /// Reloads the list silently: no [HabitsLoading], no [HabitsFailed].
   ///
-  /// Потрібен при повторному відкритті екрана: кубіт — singleton, тож у стані
-  /// уже лежить попередня копія. Показуємо її одразу, а свіжу підміняємо, коли
-  /// прийде відповідь. Помилку не показуємо: краще лишити старі дані, ніж
-  /// сховати їх за екраном помилки.
+  /// Needed when the screen is opened again: the cubit is a singleton, so the
+  /// state already holds the previous copy. It is shown at once and swapped for
+  /// the fresh one when the response arrives. The error is not shown: keeping
+  /// the old data is better than hiding it behind an error screen.
   Future<void> refresh() => _fetch(showLoading: false);
 
-  /// Спільний запит для [load] і [refresh].
+  /// The shared request for [load] and [refresh].
   Future<void> _fetch({required bool showLoading}) async {
     if (showLoading) emit(const HabitsLoading());
     try {
@@ -45,11 +45,11 @@ class HabitsCubit extends Cubit<HabitsState> {
     }
   }
 
-  /// Створює привычку і перечитує список. Повертає `true` при успіху.
+  /// Creates a habit and reloads the list. Returns `true` on success.
   ///
-  /// [value] — назва (за потреби вже зашифрована), [keys] — назви вибраних
-  /// ключів (порожній список, якщо ключів не вибрано). [countPerDay] — скільки
-  /// разів на день; `null`, якщо не задано.
+  /// [value] is the name (already encrypted when needed), [keys] are the chosen
+  /// key names (an empty list when no key is chosen). [countPerDay] is how many
+  /// times a day; `null` when it is not set.
   Future<bool> add({
     required String value,
     required List<String> keys,
@@ -72,11 +72,12 @@ class HabitsCubit extends Cubit<HabitsState> {
     return true;
   }
 
-  /// Надсилає звіт про виконання привычки [id] зі статусом [status].
+  /// Sends a report on the habit [id] with the status [status].
   ///
-  /// [timezone] — назва зони профілю (напр. `Europe/Kyiv`): нею формуємо дату
-  /// з офсетом, який чекає сервер. Повертає `true` при успіху; список не
-  /// перечитуємо, бо звіт не змінює самі привычки.
+  /// [timezone] is the profile timezone name (e.g. `Europe/Kyiv`): it builds the
+  /// date with the offset the server expects. Returns `true` on success; the
+  /// list is not reloaded, because a report does not change the habits
+  /// themselves.
   Future<bool> report({
     required int id,
     required HabitReportStatus status,
