@@ -2,15 +2,15 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-/// Показує, скільки часу вже минуло від старту події.
+/// Shows how much time has passed since the event started.
 ///
-/// Якщо [startedAt] порожній — нічого не малює. Інакше щосекунди перераховує
-/// різницю між «зараз» і часом старту та показує її як `HH:MM:SS`
-/// (години можуть перевищувати 24).
+/// When [startedAt] is empty nothing is drawn. Otherwise the difference between
+/// the start time and "now" is recomputed every second and drawn as `HH:MM:SS`
+/// (the hours may exceed 24).
 class ElapsedSinceStart extends StatefulWidget {
   const ElapsedSinceStart({super.key, required this.startedAt});
 
-  /// Час старту (ISO-рядок, як прийшов з сервера) або `null`.
+  /// The start time (an ISO string as it came from the server) or `null`.
   final String? startedAt;
 
   @override
@@ -29,7 +29,8 @@ class _ElapsedSinceStartState extends State<ElapsedSinceStart> {
   @override
   void didUpdateWidget(covariant ElapsedSinceStart old) {
     super.didUpdateWidget(old);
-    // Час старту міг з'явитися/зникнути — перезапускаємо таймер за потреби.
+    // The start time may have appeared or gone — restart the timer when
+    // needed.
     if (old.startedAt != widget.startedAt) {
       _timer?.cancel();
       _timer = null;
@@ -68,7 +69,7 @@ class _ElapsedSinceStartState extends State<ElapsedSinceStart> {
     );
   }
 
-  /// `HH:MM:SS` без обмеження на кількість годин.
+  /// `HH:MM:SS` without a limit on the number of hours.
   String _format(Duration elapsed) {
     final seconds = elapsed.isNegative ? Duration.zero : elapsed;
     final h = seconds.inHours.toString().padLeft(2, '0');

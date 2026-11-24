@@ -96,29 +96,29 @@ class _RegularEventsScreenState extends State<RegularEventsScreen> {
       actions: [
         // "Start" and "end" are mutually exclusive: only one is shown.
         if (isRunning)
-          const DialogAction(
-            label: 'Закончить',
+          DialogAction(
+            label: 'regularEvents.end'.tr(),
             icon: Icons.stop,
             value: _EventAction.end,
           )
         else
-          const DialogAction(
-            label: 'Начать',
+          DialogAction(
+            label: 'regularEvents.start'.tr(),
             icon: Icons.play_arrow,
             value: _EventAction.start,
           ),
-        const DialogAction(
-          label: 'Редактировать',
+        DialogAction(
+          label: 'common.edit'.tr(),
           icon: Icons.edit_outlined,
           value: _EventAction.edit,
         ),
-        const DialogAction(
-          label: 'Добавить на главную',
+        DialogAction(
+          label: 'dashboard.addToHome'.tr(),
           icon: Icons.dashboard_customize_outlined,
           value: _EventAction.assign,
         ),
-        const DialogAction(
-          label: 'Удалить',
+        DialogAction(
+          label: 'common.delete'.tr(),
           icon: Icons.delete_outline,
           destructive: true,
           value: _EventAction.delete,
@@ -157,7 +157,7 @@ class _RegularEventsScreenState extends State<RegularEventsScreen> {
         objectId: event.id,
       );
       if (!mounted) return;
-      AppNotice.success('Додано на головну');
+      AppNotice.success('dashboard.addedToHome'.tr());
     } catch (e) {
       if (!mounted) return;
       // The cause text (the server, or a type missing from the reference).
@@ -170,7 +170,7 @@ class _RegularEventsScreenState extends State<RegularEventsScreen> {
     final ok = await _cubit.delete(event.id);
     if (!mounted) return;
     if (ok) {
-      AppNotice.success('Видалено');
+      AppNotice.success('common.deleted'.tr());
     } else {
       AppNotice.error('common.unknownError'.tr());
     }
@@ -226,8 +226,6 @@ class _EventsList extends StatelessWidget {
   });
 
   final List<RegularEvent> events;
-
-  /// Пароль ключа за назвою — щоб розшифрувати назву події.
 
   /// Open the action dialog for an event (the settings icon).
   final ValueChanged<RegularEvent> onActions;
@@ -286,7 +284,7 @@ class _EventsList extends StatelessWidget {
                     // Actions on the event: a dialog with buttons.
                     IconButton(
                       icon: const Icon(Icons.settings_outlined),
-                      tooltip: 'Налаштування',
+                      tooltip: 'common.edit'.tr(),
                       onPressed: () => onActions(event),
                     ),
                   ],
