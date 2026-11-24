@@ -32,7 +32,9 @@
     "language": "Мова",
     "telegram": "Telegram",
     "todoTrainingName": "Створити назву",
-    "addTraining": "Додати тренування"
+    "addTraining": "Додати тренування",
+    "addToHome": "Додати на головну",
+    "addedToHome": "Додано на головну"
   },
   "exercises": {
     "title": "Вправи",
@@ -154,6 +156,15 @@
     "priceLabel": "Ціна (бали)",
     "pointTypeLabel": "Тип нагороди",
     "createTitle": "Нова нагорода",
-    "editTitle": "Редагувати нагороду"
+    "editTitle": "Редагувати нагороду",
+    "editPointTypeTitle": "Редагувати тип нагороди",
+    "newPointTypeTitle": "Новий тип нагороди",
+    "customFormLabel": "Довільна форма",
+    "pickForm": "Виберіть форму",
+    "pointTypeDeleted": "Тип нагороди видалено",
+    "pointTypeTitle": "Типи нагород",
+    "pointTypesEmpty": "Типів нагород поки немає",
+    "pointsLeft": "Залишок: {}",
+    "pointsLeftEmpty": "Залишок: —"
   }
 }

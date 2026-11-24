@@ -32,7 +32,9 @@
     "language": "Language",
     "telegram": "Telegram",
     "todoTrainingName": "Create name",
-    "addTraining": "Add training"
+    "addTraining": "Add training",
+    "addToHome": "Add to home page",
+    "addedToHome": "Added to the home page"
   },
   "exercises": {
     "title": "Exercises",
@@ -154,6 +156,15 @@
     "priceLabel": "Price (points)",
     "pointTypeLabel": "Reward type",
     "createTitle": "New reward",
-    "editTitle": "Edit reward"
+    "editTitle": "Edit reward",
+    "editPointTypeTitle": "Edit reward type",
+    "newPointTypeTitle": "New reward type",
+    "customFormLabel": "Custom form",
+    "pickForm": "Choose a form",
+    "pointTypeDeleted": "Reward type deleted",
+    "pointTypeTitle": "Reward types",
+    "pointTypesEmpty": "No reward types yet",
+    "pointsLeft": "Left: {}",
+    "pointsLeftEmpty": "Left: —"
   }
 }

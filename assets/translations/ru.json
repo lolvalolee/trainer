@@ -32,7 +32,9 @@
     "language": "Язык",
     "telegram": "Telegram",
     "todoTrainingName": "Создать название",
-    "addTraining": "Добавить тренировку"
+    "addTraining": "Добавить тренировку",
+    "addToHome": "Добавить на главную",
+    "addedToHome": "Добавлено на главную"
   },
   "exercises": {
     "title": "Упражнения",
@@ -154,6 +156,15 @@
     "priceLabel": "Цена (баллы)",
     "pointTypeLabel": "Тип награды",
     "createTitle": "Новая награда",
-    "editTitle": "Редактировать награду"
+    "editTitle": "Редактировать награду",
+    "editPointTypeTitle": "Редактировать тип награды",
+    "newPointTypeTitle": "Новый тип награды",
+    "customFormLabel": "Произвольная форма",
+    "pickForm": "Выберите форму",
+    "pointTypeDeleted": "Тип награды удалён",
+    "pointTypeTitle": "Типы наград",
+    "pointTypesEmpty": "Типов наград пока нет",
+    "pointsLeft": "Остаток: {}",
+    "pointsLeftEmpty": "Остаток: —"
   }
 }

@@ -163,7 +163,7 @@ class _PointTypeFormScreenState extends State<PointTypeFormScreen> {
       Modular.to.pop();
     } else {
       // The error text is the one the server returned (`detail`).
-      AppNotice.error(_cubit.takeError() ?? 'Помилка збереження');
+      AppNotice.error(_cubit.takeError() ?? 'common.saveError'.tr());
     }
   }
 
@@ -171,7 +171,9 @@ class _PointTypeFormScreenState extends State<PointTypeFormScreen> {
   Widget build(BuildContext context) => DefaultTabController(
         length: 2,
         child: AppPage(
-          title: _isEdit ? 'Редагувати тип нагороди' : 'Новий тип нагороди',
+          title: _isEdit
+              ? 'rewards.editPointTypeTitle'.tr()
+              : 'rewards.newPointTypeTitle'.tr(),
           bottom: TabBar(
             tabs: [
               Tab(text: 'exercises.tabBasic'.tr()),
@@ -208,7 +210,7 @@ class _PointTypeFormScreenState extends State<PointTypeFormScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             EncryptedTextField(
-              label: 'Назва',
+              label: 'common.name'.tr(),
               initialValue: _initialName,
               autofocus: !_isEdit,
               enabled: !_saving,
@@ -278,12 +280,12 @@ class _FormPicker extends StatelessWidget {
     return DropdownButtonFormField<int>(
       initialValue: hasForms ? selectedId : null,
       isDense: true,
-      decoration: const InputDecoration(
-        labelText: 'Довільна форма',
+      decoration: InputDecoration(
+        labelText: 'rewards.customFormLabel'.tr(),
         isDense: true,
       ),
       hint: Text(
-        hasForms ? 'Виберіть форму' : 'Форм поки немає',
+        hasForms ? 'rewards.pickForm'.tr() : 'customForms.empty'.tr(),
       ),
       items: [
         for (final form in forms)

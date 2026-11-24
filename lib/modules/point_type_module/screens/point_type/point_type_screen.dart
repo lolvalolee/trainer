@@ -13,12 +13,12 @@ import '../../../../widgets/app_core/deciphered_text.dart';
 import '../../cubits/point_type_cubit.dart';
 import '../../point_type_routes_config.dart';
 
-/// Список типів нагород (`GET /api/point-type/`).
+/// The point type list (`GET /api/point-type/`).
 ///
-/// Кожен рядок: назва (шифроване поле), `total_amount` і шестерінка.
-/// Шестерінка відкриває модальне вікно з трьома діями — «Редактировать»,
-/// «Добавить на главную» і «Удалить». `total_amount` обчислює сервер — у формі
-/// цього поля немає.
+/// Every row has a name (an encrypted field), `total_amount` and an action icon.
+/// The icon opens an action dialog with three items: edit, add to the home page
+/// and delete. `total_amount` is computed by the server — the form has no such
+/// field.
 class PointTypeScreen extends StatefulWidget {
   const PointTypeScreen({super.key});
 
@@ -37,15 +37,15 @@ class _PointTypeScreenState extends State<PointTypeScreen> {
     _cubit.load();
   }
 
-  /// Відкриває форму створення або редагування ([pointType] порожній —
-  /// створення). Список перечитує кубіт після збереження.
+  /// Opens the create or edit form ([pointType] empty means create). The list is
+  /// reloaded by the cubit after saving.
   Future<void> _openForm([PointType? pointType]) async {
     await Modular.to.pushNamed(
       PointTypeFormRoute(pointTypeId: pointType?.id).path(),
     );
   }
 
-  /// Додає тип нагороди [pointType] на головну
+  /// Adds the point type [pointType] to the home page
   /// (`POST /api/dashboard/assign/`).
   Future<void> _assign(PointType pointType) async {
     try {
@@ -54,31 +54,31 @@ class _PointTypeScreenState extends State<PointTypeScreen> {
         objectId: pointType.id,
       );
       if (!mounted) return;
-      AppNotice.success('Додано на головну');
+      AppNotice.success('dashboard.addedToHome'.tr());
     } catch (e) {
       if (!mounted) return;
-      // Текст причины (сервер или отсутствие типа в довіднику).
+      // The reason text (the server, or the type missing from the reference).
       AppNotice.error('$e'.replaceFirst('Bad state: ', ''));
     }
   }
 
-  /// Модальне вікно дій над типом нагороди.
+  /// The action dialog for a point type.
   Future<void> _openActions(PointType pointType) async {
     final action = await showActionsDialog<_PointTypeAction>(
       context,
-      actions: const [
+      actions: [
         DialogAction(
-          label: 'Редактировать',
+          label: 'common.edit'.tr(),
           icon: Icons.edit_outlined,
           value: _PointTypeAction.edit,
         ),
         DialogAction(
-          label: 'Добавить на главную',
+          label: 'dashboard.addToHome'.tr(),
           icon: Icons.dashboard_customize_outlined,
           value: _PointTypeAction.assign,
         ),
         DialogAction(
-          label: 'Удалить',
+          label: 'common.delete'.tr(),
           icon: Icons.delete_outline,
           destructive: true,
           value: _PointTypeAction.delete,
@@ -96,14 +96,14 @@ class _PointTypeScreenState extends State<PointTypeScreen> {
         final ok = await _cubit.delete(pointType.id);
         if (!mounted) return;
         if (ok) {
-          AppNotice.success('Тип награди удалён');
+          AppNotice.success('rewards.pointTypeDeleted'.tr());
         } else {
           _showError();
         }
     }
   }
 
-  /// Показує текст останньої помилки — той, що повернув сервер (`detail`).
+  /// Shows the last error text — the one the server returned (`detail`).
   void _showError() {
     final error = _cubit.takeError();
     if (error != null) AppNotice.error(error);
@@ -111,7 +111,7 @@ class _PointTypeScreenState extends State<PointTypeScreen> {
 
   @override
   Widget build(BuildContext context) => AppPage(
-        title: 'Point type',
+        title: 'rewards.pointTypeTitle'.tr(),
         floatingActionButton: FloatingActionButton.extended(
           onPressed: _openForm,
           icon: const Icon(Icons.add),
@@ -125,15 +125,15 @@ class _PointTypeScreenState extends State<PointTypeScreen> {
               ),
             PointTypeFailed(:final message) => AppMessage(
                 icon: Icons.error_outline,
-                title: 'Помилка',
+                title: 'common.unknownError'.tr(),
                 subtitle: message,
-                actionLabel: 'Повторити',
+                actionLabel: 'common.retry'.tr(),
                 onAction: _cubit.load,
               ),
             PointTypeReady(:final pointTypes) => pointTypes.isEmpty
-                ? const AppMessage(
+                ? AppMessage(
                     icon: Icons.card_giftcard,
-                    title: 'Типів нагород поки немає',
+                    title: 'rewards.pointTypesEmpty'.tr(),
                   )
                 : RefreshIndicator(
                     onRefresh: _cubit.load,
@@ -152,10 +152,10 @@ class _PointTypeScreenState extends State<PointTypeScreen> {
       );
 }
 
-/// Що вибрали в модальному вікні дій.
+/// What was chosen in the action dialog.
 enum _PointTypeAction { edit, assign, delete }
 
-/// Картка одного типу нагороди: назва, залишок балів і шестерінка.
+/// A single point type card: the name, the points left and the action icon.
 class _PointTypeCard extends StatelessWidget {
   const _PointTypeCard({
     required this.pointType,
@@ -186,11 +186,14 @@ class _PointTypeCard extends StatelessWidget {
                   DecipheredText(
                     value: pointType.name,
                     style: theme.textTheme.titleSmall,
-                    emptyText: 'Тип #${pointType.id}',
+                    emptyText:
+                        'rewards.pointTypeById'.tr(args: ['${pointType.id}']),
                   ),
-                  // `total_amount` рахує сервер; поки не порахував — прочерк.
+                  // `total_amount` is computed by the server; a dash until it
+                  // has been computed.
                   Text(
-                    'Залишок: ${pointType.totalAmount ?? '—'}',
+                    'rewards.pointsLeft'
+                    .tr(args: ['${pointType.totalAmount ?? '—'}']),
                     style: theme.textTheme.bodySmall,
                   ),
                 ],
@@ -198,7 +201,7 @@ class _PointTypeCard extends StatelessWidget {
             ),
             IconButton(
               icon: const Icon(Icons.settings_outlined),
-              tooltip: 'Налаштування',
+              tooltip: 'common.edit'.tr(),
               onPressed: onActions,
             ),
           ],
