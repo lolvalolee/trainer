@@ -1,12 +1,12 @@
 import '../routes_interface.dart';
 
-/// Маршрути модуля ключів шифрування.
+/// The routes of the encryption keys module.
 class EncryptionKeysRoutesConfig {
   static const String route = '/';
   static const String moduleRoute = '/encryptionKeysModule/';
 }
 
-/// Список ключів шифрування. Сюди веде пункт меню на dashboard.
+/// The encryption key list. A menu item on the dashboard leads here.
 class EncryptionKeysListRoute extends RouteDestination {
   static const String scheme = '${EncryptionKeysRoutesConfig.route}list';
 
@@ -14,7 +14,7 @@ class EncryptionKeysListRoute extends RouteDestination {
   String path() => '${EncryptionKeysRoutesConfig.moduleRoute}list';
 }
 
-/// Екран створення ключа. Відкривається кнопкою «Додати» зі списку.
+/// The key creation screen. Opened by the "Add" button from the list.
 class EncryptionKeyFormRoute extends RouteDestination {
   static const String scheme = '${EncryptionKeysRoutesConfig.route}form';
 

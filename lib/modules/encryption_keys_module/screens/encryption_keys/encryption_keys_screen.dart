@@ -13,10 +13,11 @@ import '../../../../widgets/app_core/decrypt_key_dialog.dart';
 import '../../cubits/encryption_keys_cubit.dart';
 import '../../encryption_keys_routes_config.dart';
 
-/// CRUD-екран ключів шифрування: список, додавання, видалення.
+/// The CRUD screen of the encryption keys: the list, adding, deleting.
 ///
-/// Редагування не передбачено. Після додавання чи видалення кубіт сам
-/// перечитує список, тож екран лише малює стан і кличе методи кубіта.
+/// Editing is not provided. After adding or deleting the cubit re-reads the
+/// list itself, so the screen only renders the state and calls the cubit's
+/// methods.
 class EncryptionKeysScreen extends StatefulWidget {
   const EncryptionKeysScreen({super.key});
 
@@ -28,9 +29,9 @@ class _EncryptionKeysScreenState extends State<EncryptionKeysScreen> {
   final EncryptionKeysCubit _cubit = Modular.get<EncryptionKeysCubit>();
   final KeyVaultRepository _keyVault = Modular.get<KeyVaultRepository>();
 
-  /// Id ключів, які вже успішно розшифрували на цьому екрані.
+  /// The ids of the keys already successfully deciphered on this screen.
   ///
-  /// Лише стан відображення: замок стає відкритим після вдалої спроби.
+  /// A rendering state only: the lock opens after a successful attempt.
   final Set<int> _decrypted = {};
 
   @override
@@ -41,14 +42,14 @@ class _EncryptionKeysScreenState extends State<EncryptionKeysScreen> {
 
   Future<void> _openCreateForm() async {
     await Modular.to.pushNamed(EncryptionKeyFormRoute().path());
-    // Форма могла додати ключ — перечитуємо список, щоб він був актуальний.
+    // The form may have added a key — re-read the list to keep it current.
     if (mounted) _cubit.load();
   }
 
-  /// Просить ввести ключ і пробує розшифрувати ним `check_phrase`.
+  /// Asks for a key and tries to decipher `check_phrase` with it.
   ///
-  /// Діалог закривається лише на успіху й повертає введений пароль. Вдалий
-  /// пароль зберігаємо у сховищі, щоб надалі використати його без вводу.
+  /// The dialog closes only on success and returns the entered password. A
+  /// good password is saved in the vault to be used later without typing it.
   Future<void> _decryptKey(EncryptionKey key) async {
     final phrase = key.checkPhrase;
     if (phrase == null || phrase.isEmpty) return;
@@ -134,7 +135,7 @@ class _EncryptionKeysScreenState extends State<EncryptionKeysScreen> {
       );
 }
 
-/// Список ключів: рядок з назвою та кнопками розшифрування й видалення.
+/// The key list: a row with the name and the decipher and delete buttons.
 class _KeysList extends StatelessWidget {
   const _KeysList({
     required this.keys,
@@ -145,7 +146,7 @@ class _KeysList extends StatelessWidget {
 
   final List<EncryptionKey> keys;
 
-  /// Id уже розшифрованих ключів — щоб намалювати відкритий замок.
+  /// The ids of the deciphered keys — to draw an open lock.
   final Set<int> decryptedIds;
   final ValueChanged<EncryptionKey> onDelete;
   final ValueChanged<EncryptionKey> onDecrypt;
@@ -176,12 +177,10 @@ class _KeysList extends StatelessWidget {
                 ),
               ),
               IconButton(
-                // Закритий червоний замок — ключ ще не розшифровано.
-                // Після вдалого розшифрування стає відкритим і зеленим.
+                // A closed red lock — the key is not deciphered yet. After a
+                // successful decipher it turns open and green.
                 icon: Icon(
-                  decryptedIds.contains(key.id)
-                      ? Icons.lock_open
-                      : Icons.lock,
+                  decryptedIds.contains(key.id) ? Icons.lock_open : Icons.lock,
                 ),
                 color: decryptedIds.contains(key.id)
                     ? AppColors.success
@@ -202,7 +201,3 @@ class _KeysList extends StatelessWidget {
     );
   }
 }
-
-
-
-

@@ -5,11 +5,11 @@ import 'encryption_keys_routes_config.dart';
 import 'screens/encryption_key_form/encryption_key_form_screen.dart';
 import 'screens/encryption_keys/encryption_keys_screen.dart';
 
-/// Фіча «ключі шифрування»: екран і форма.
+/// The "encryption keys" feature: the screen and the form.
 ///
-/// Api, репозиторій і [EncryptionKeysCubit] живуть у [CoreModule]: список
-/// ключів вантажиться на старті застосунку й потрібен ще й шифрованому полю
-/// та іконці замка в панелі.
+/// The api, the repository and [EncryptionKeysCubit] live in [CoreModule]: the
+/// key list is loaded at app start-up and is needed by the encrypted field and
+/// by the lock icon in the app bar as well.
 class EncryptionKeysModule extends Module {
   @override
   List<Module> get imports => [CoreModule()];

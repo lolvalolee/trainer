@@ -7,10 +7,11 @@ import '../../../domain/models/encryption_key.dart';
 
 part 'encryption_keys_state.dart';
 
-/// Стан списку ключів шифрування.
+/// The state of the encryption key list.
 ///
-/// Тягне список із репозиторію. Після створення чи видалення перечитує список
-/// цілком — джерело правди лишається сервер, як і в інших кубітах.
+/// It pulls the list from the repository. After creating or deleting it
+/// re-reads the whole list — the server stays the source of truth, as in the
+/// other cubits.
 class EncryptionKeysCubit extends Cubit<EncryptionKeysState> {
   EncryptionKeysCubit({required EncryptionKeyRepository repository})
       : _repository = repository,
@@ -23,7 +24,7 @@ class EncryptionKeysCubit extends Cubit<EncryptionKeysState> {
     await _reload();
   }
 
-  /// Створює ключ. Повертає `false`, якщо сервер відмовив.
+  /// Creates a key. Returns `false` when the server refuses.
   Future<bool> add({required String name, String? checkPhrase}) async {
     try {
       await _repository.createKey(name: name, checkPhrase: checkPhrase);
@@ -37,7 +38,7 @@ class EncryptionKeysCubit extends Cubit<EncryptionKeysState> {
     }
   }
 
-  /// Видаляє ключ. Повертає `false`, якщо сервер відмовив.
+  /// Deletes a key. Returns `false` when the server refuses.
   Future<bool> delete(int id) async {
     try {
       await _repository.deleteKey(id);
@@ -51,8 +52,9 @@ class EncryptionKeysCubit extends Cubit<EncryptionKeysState> {
     }
   }
 
-  /// Тихо перечитує ключі: без [EncryptionKeysLoading] і без
-  /// [EncryptionKeysFailed] — інакше після помилки форми лишились би без ключів.
+  /// Silently re-reads the keys: without [EncryptionKeysLoading] and without
+  /// [EncryptionKeysFailed] — otherwise a form would be left without keys after
+  /// an error.
   Future<void> refresh() => _reload(emitFailure: false);
 
   Future<void> _reload({bool emitFailure = true}) async {

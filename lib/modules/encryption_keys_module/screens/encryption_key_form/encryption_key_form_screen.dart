@@ -8,10 +8,11 @@ import '../../../../widgets/app_core/app_button.dart';
 import '../../../../widgets/app_core/app_page.dart';
 import '../../cubits/encryption_keys_cubit.dart';
 
-/// Екран створення ключа шифрування.
+/// The encryption key creation screen.
 ///
-/// Поля: назва й перевірочна фраза (їх приймає сервер) та ключ — він
-/// використовується лише для шифрування фрази й на сервер не надсилається.
+/// The fields: the name and the check phrase (the server accepts them) and the
+/// key — it is used only to encrypt the phrase and is never sent to the
+/// server.
 class EncryptionKeyFormScreen extends StatefulWidget {
   const EncryptionKeyFormScreen({super.key});
 
@@ -38,11 +39,11 @@ class _EncryptionKeyFormScreenState extends State<EncryptionKeyFormScreen> {
     super.dispose();
   }
 
-  /// Зберігає ключ: перевірочну фразу шифрує введеним ключем (як
-  /// `CryptoJS.AES.encrypt`) і відправляє зашифрований рядок на сервер.
+  /// Saves the key: the check phrase is encrypted with the entered key (like
+  /// `CryptoJS.AES.encrypt`) and the ciphertext is sent to the server.
   ///
-  /// Введений ключ-пароль запам'ятовуємо у сховищі за назвою — щоб надалі
-  /// шифрувати й розшифровувати ним без повторного вводу.
+  /// The entered key password is remembered in the vault by name — to encrypt
+  /// and decipher with it later without typing it again.
   Future<void> _submit() async {
     if (_busy) return;
     final name = _name.text.trim();
@@ -110,4 +111,3 @@ class _EncryptionKeyFormScreenState extends State<EncryptionKeyFormScreen> {
         ),
       );
 }
-
