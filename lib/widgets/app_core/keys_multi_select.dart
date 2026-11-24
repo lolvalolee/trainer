@@ -8,17 +8,18 @@ import '../../modules/encryption_keys_module/cubits/encryption_keys_cubit.dart';
 import '../../resources/constants.dart';
 import '../../data/repositories/key_vault_repository.dart';
 
-/// Мультивибір ключів шифрування у вигляді випадаючого списку.
+/// The encryption keys multi-select as a dropdown.
 ///
-/// Поле показує вибрані ключі чіпами **в порядку вибору**; тап розкриває
-/// список ключів униз. Список не закривається після вибору — можна набрати
-/// кілька поспіль; закривається тапом поза ним.
+/// The field shows the chosen keys as chips **in selection order**; a tap opens
+/// the key list downwards. The list does not close after a pick — several can be
+/// chosen in a row; it closes on a tap outside.
 ///
-/// Ключ, пароль якого не введено ([passwordFor] віддає `null`), показуємо
-/// **червоним**: ним не зашифрувати, і поле, яке він охороняє, — недоступне.
+/// A key whose password is not entered ([passwordFor] returns `null`) is shown
+/// **in red**: it cannot encrypt, and the field it guards is disabled.
 ///
-/// Сам вибір і розшифровку обробляє батько через [onToggle] — тут лише показ.
-/// Спільний для форми вправи й форми произвольной форми.
+/// The pick itself and the decryption are handled by the parent through
+/// [onToggle] — this is display only. Shared by the exercise form and the
+/// custom form.
 class KeysMultiSelect extends StatefulWidget {
   const KeysMultiSelect({
     super.key,
@@ -30,12 +31,13 @@ class KeysMultiSelect extends StatefulWidget {
 
   final EncryptionKeysCubit cubit;
 
-  /// Вибрані id у порядку вибору.
+  /// The chosen ids in selection order.
   final List<int> selected;
   final ValueChanged<EncryptionKey> onToggle;
 
-  /// Пароль для ключа за назвою (`null` — не введено). Якщо не передано,
-  /// беремо з [KeyVaultRepository] — саме там живуть паролі.
+  /// The password for the key named as given (`null` — not entered). When not
+  /// passed it comes from [KeyVaultRepository] — that is where the passwords
+  /// live.
   final String? Function(String name)? passwordFor;
 
   @override
@@ -48,7 +50,8 @@ class _KeysMultiSelectState extends State<KeysMultiSelect> {
 
   late final KeyVaultRepository _vault = Modular.get<KeyVaultRepository>();
 
-  /// Чи є пароль для ключа [key] — від цього залежить червона підсвітка.
+  /// Whether there is a password for the key [key] — the red highlight depends
+  /// on it.
   bool _isDecrypted(EncryptionKey key) {
     final password = (widget.passwordFor ?? _vault.passwordFor)(key.name);
     return password != null && password.isNotEmpty;
@@ -65,7 +68,7 @@ class _KeysMultiSelectState extends State<KeysMultiSelect> {
 
           return OverlayPortal(
             controller: _overlay,
-            // Тап поза списком закриває його.
+            // A tap outside closes the list.
             overlayChildBuilder: (context) => Positioned(
               width: 280,
               child: CompositedTransformFollower(
@@ -123,9 +126,10 @@ class _KeysMultiSelectState extends State<KeysMultiSelect> {
       );
 }
 
-/// Чіпи вибраних ключів у порядку вибору. Порожній вибір — заглушка.
+/// The chips of the chosen keys in selection order. An empty pick is a
+/// placeholder.
 ///
-/// Нерасшифрований ключ (без пароля) — червоний: підписати ним неможливо.
+/// A key that cannot be decrypted (no password) is red: it cannot sign.
 class _SelectedChips extends StatelessWidget {
   const _SelectedChips({
     required this.keys,
@@ -146,7 +150,8 @@ class _SelectedChips extends StatelessWidget {
     }
 
     final theme = Theme.of(context);
-    // Мапимо id у ключі, тримаючи порядок вибору з `selected`.
+    // Ids are mapped to keys while keeping the selection order from
+    // `selected`.
     final byId = {for (final key in keys) key.id: key};
     return Wrap(
       spacing: 6,
@@ -168,10 +173,11 @@ class _SelectedChips extends StatelessWidget {
     );
   }
 
-  /// Перефарбовує весь чіп у [color] (або лишає як є, якщо `null`).
+  /// Repaints the whole chip in [color] (or leaves it as is for `null`).
   ///
-  /// `Chip` не має параметра кольору тексту, тож підпис і рамку задаємо
-  /// через `labelStyle`/`shape`, а фон — через `backgroundColor`.
+  /// `Chip` has no text colour parameter, so the label is coloured through a
+  /// merged text style, the border through `side`/`shape`, and the background
+  /// through `backgroundColor`.
   Widget _colorize(Widget chip, Color? color) {
     if (color == null) return chip;
     final source = chip as Chip;
@@ -190,10 +196,10 @@ class _SelectedChips extends StatelessWidget {
   }
 }
 
-/// Розкритий список ключів під полем.
+/// The opened key list under the field.
 ///
-/// Вибране позначене галочкою; тап перемикає вибір, список лишається відкритим.
-/// Нерасшифрований ключ — червоним.
+/// The chosen ones are ticked; a tap toggles the choice and the list stays open.
+/// A key that cannot be decrypted is red.
 class _Dropdown extends StatelessWidget {
   const _Dropdown({
     required this.keys,

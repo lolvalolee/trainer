@@ -6,20 +6,21 @@ import 'api_error.dart';
 import 'auth_api.dart';
 import 'base_api.dart';
 
-/// Обгортка над `GET /api/user-training/`.
+/// A wrapper over `GET /api/user-training/`.
 ///
-/// Ендпоінт захищений — потрібен `access`-токен у заголовку `Authorization`.
-/// Токен приходить готовим аргументом, щоб api-шар не знав про сховище.
+/// The endpoint is protected — an `access` token is required in the
+/// `Authorization` header. The token arrives as a ready argument, so the api
+/// layer knows nothing about the storage.
 class TrainingApi extends BaseApi {
   TrainingApi({super.dio, super.baseUrl});
 
   static const String _path = '/api/user-training/';
   static const String _exercisePath = '/api/user-training-exercise/';
 
-  /// Завантажує першу сторінку списку тренувань.
+  /// Loads the first page of the training list.
   ///
-  /// Пагінацію поки не проходимо: беремо лише `results` першої сторінки.
-  /// Кидає [AuthApiException] при будь-якій невдачі.
+  /// Pagination is not walked yet: only the `results` of the first page are
+  /// used. Throws [AuthApiException] on any failure.
   Future<List<Training>> fetchTrainings({required String accessToken}) async {
     try {
       final response = await dio.get<Map<String, dynamic>>(
@@ -33,14 +34,14 @@ class TrainingApi extends BaseApi {
           .map(Training.fromJson)
           .toList();
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося завантажити тренування');
+      throw apiException(e, what: 'Could not load the training');
     }
   }
 
-  /// Завантажує одне тренування за id (`GET /api/user-training/{id}/`).
+  /// Loads a single training by id (`GET /api/user-training/{id}/`).
   ///
-  /// Детальний ендпоінт повертає сам обʼєкт (без пагінації). Слеш у кінці
-  /// обовʼязковий — без нього сервер відповідає редиректом.
+  /// The detail endpoint returns the object itself (no pagination). The trailing
+  /// slash is required — without it the server answers with a redirect.
   Future<Training> fetchTraining({
     required String accessToken,
     required int id,
@@ -54,21 +55,21 @@ class TrainingApi extends BaseApi {
       );
       final data = response.data;
       if (data == null) {
-        throw const AuthApiException('Порожня відповідь тренування');
+        throw const AuthApiException('Empty training response');
       }
       return Training.fromJson(data);
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося завантажити тренування');
+      throw apiException(e, what: 'Could not load the training');
     }
   }
 
-  /// Створює тренування (`POST /api/user-training/`).
+  /// Creates a training (`POST /api/user-training/`).
   ///
-  /// `exercises` — список призначень `{ user_exercise, count, position }`.
-  /// `event` — обʼєкт події (`{ title: {value, keys}, start, end }`) або `null`.
-  /// `mainPageDisplay` — межі показу на головній
-  /// (`{ display_from, display_to }`) або `null`, якщо час не задано.
-  /// Слеш у кінці обовʼязковий. Кидає [AuthApiException] при невдачі.
+  /// `exercises` is a list of assignments `{ user_exercise, count, position }`.
+  /// `event` is the event object (`{ title: {value, keys}, start, end }`) or
+  /// `null`. `mainPageDisplay` is the home page visibility window
+  /// (`{ display_from, display_to }`) or `null` when no time is set.
+  /// The trailing slash is required. Throws [AuthApiException] on failure.
   Future<Training> createTraining({
     required String accessToken,
     required List<Map<String, dynamic>> exercises,
@@ -89,19 +90,19 @@ class TrainingApi extends BaseApi {
       );
       final data = response.data;
       if (data == null) {
-        throw const AuthApiException('Порожня відповідь сервера');
+        throw const AuthApiException('Empty server response');
       }
       return Training.fromJson(data);
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося завантажити тренування');
+      throw apiException(e, what: 'Could not load the training');
     }
   }
 
-  /// Позначає призначення вправи виконаним.
+  /// Marks an exercise assignment as done.
   ///
-  /// `PATCH /api/user-training-exercise/{id}/` з `done: true` і
-  /// `count_done`, рівним плану `count`. Слеш у кінці обовʼязковий.
-  /// Відповідь не розбираємо: UI все одно перезавантажить тренування.
+  /// `PATCH /api/user-training-exercise/{id}/` with `done: true` and
+  /// `count_done` equal to the planned `count`. The trailing slash is required.
+  /// The response is not parsed: the UI reloads the training anyway.
   Future<void> markExerciseDone({
     required String accessToken,
     required int exerciseId,
@@ -116,15 +117,16 @@ class TrainingApi extends BaseApi {
         ),
       );
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося завантажити тренування');
+      throw apiException(e, what: 'Could not load the training');
     }
   }
 
-  /// Позначає призначення вправи пропущеним.
+  /// Marks an exercise assignment as skipped.
   ///
-  /// `PATCH /api/user-training-exercise/{id}/` з `extra_data`, де до наявних
-  /// ключів додано `skipped: 'on'`. Наявні дані не затираються — інакше кожен
-  /// пропуск стирав би все, що сервер зберіг раніше.
+  /// `PATCH /api/user-training-exercise/{id}/` with `extra_data` where
+  /// `skipped: 'on'` is added to the existing keys. Existing data is not
+  /// overwritten — otherwise every skip would wipe everything the server kept
+  /// before.
   Future<void> markExerciseSkipped({
     required String accessToken,
     required int exerciseId,
@@ -139,7 +141,7 @@ class TrainingApi extends BaseApi {
         ),
       );
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося завантажити тренування');
+      throw apiException(e, what: 'Could not load the training');
     }
   }
 
