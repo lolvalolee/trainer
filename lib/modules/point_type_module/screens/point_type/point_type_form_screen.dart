@@ -16,18 +16,20 @@ import '../../../custom_form_module/cubits/custom_forms/custom_forms_cubit.dart'
 import '../../cubits/point_type_cubit.dart';
 import '../../../../widgets/app_core/submit_button.dart';
 
-/// Форма типу нагороди — окремий екран, спільний для створення й редагування.
+/// The point type form — a separate screen shared by creation and editing.
 ///
-/// Зберігає сама: по «Зберегти» кличе кубіт, при успіху закривається, при
-/// помилці лишається й показує текст. [pointTypeId] порожній — створення,
-/// інакше — редагування (тип беремо зі стану кубіта за id).
+/// It saves by itself: "Save" calls the cubit, the screen closes on success and
+/// stays with the server's text on failure. An empty [pointTypeId] means
+/// creation; otherwise it is editing (the type is taken from the cubit state by
+/// id).
 ///
-/// Два таби, як у формі вправи:
-/// - **Основне** — назва (шифроване поле).
-/// - **Додаткові дані** — довільні поля `extra_data` (окремий таб, за
-///   правилом із `AGENTS.md`).
+/// Two tabs, as in the exercise form:
+/// - **Basic** — the name (an encrypted field).
+/// - **Extra data** — free-form `extra_data` fields (a separate tab, per the
+///   rule in `AGENTS.md`).
 ///
-/// `total_amount` сервер обчислює сам і у формі його немає — не надсилаємо.
+/// `total_amount` is computed by the server and has no field here — it is never
+/// sent.
 class PointTypeFormScreen extends StatefulWidget {
   const PointTypeFormScreen({super.key, this.pointTypeId});
 
@@ -41,17 +43,17 @@ class _PointTypeFormScreenState extends State<PointTypeFormScreen> {
   final PointTypeCubit _cubit = Modular.get<PointTypeCubit>();
   final CustomFormsCubit _formsCubit = Modular.get<CustomFormsCubit>();
 
-  /// Готове до відправки значення (або `null`, якщо поле не заповнили).
+  /// The value ready to send (or `null` when the field was not filled in).
   LocalizedValue? _name;
 
-  /// Початкова назва (для редагування) — `EncryptedTextField` показує її сам.
+  /// The initial name (for editing) — `EncryptedTextField` renders it itself.
   LocalizedValue? _initialName;
 
-  /// Довільні поля `extra_data` з унікальним id для стабільних ключів.
+  /// Free-form `extra_data` fields with a unique id for stable keys.
   final List<_ExtraEntry> _extraFields = [];
   int _nextExtraId = 0;
 
-  /// Вибрана произвольная форма — з неї підставляємо поля.
+  /// The chosen custom form — its fields are inserted from it.
   int? _selectedFormId;
 
   bool _saving = false;
@@ -62,7 +64,7 @@ class _PointTypeFormScreenState extends State<PointTypeFormScreen> {
   void initState() {
     super.initState();
     final pointType = _findPointType();
-    // Заповнюємо назву й extra_data, якщо редагуємо наявний тип.
+    // Fill in the name and extra_data when editing an existing type.
     _initialName = pointType?.name;
     final extra = pointType?.extraData;
     if (extra != null) {
@@ -79,21 +81,22 @@ class _PointTypeFormScreenState extends State<PointTypeFormScreen> {
         );
       }
     }
-    // Форми потрібні для вибору на табі extra_data. Вантажимо самі, якщо
-    // даних ще немає — не сподіваємось на попередні екрани.
+    // The forms are needed for the picker on the extra_data tab. They are
+    // loaded here when missing — previous screens are not relied on.
     if (_formsCubit.state is! CustomFormsReady) _formsCubit.load();
-    // Ключі вже завантажені на старті застосунку (`App._initialise`), тож
-    // тут їх не тягнемо повторно.
+    // The keys are already loaded at app start (`App._initialise`), so they are
+    // not pulled again here.
   }
 
-  /// Дістає тип нагороди зі стану кубіта за id (список уже завантажено).
+  /// Finds the point type in the cubit state by id (the list is already
+  /// loaded).
   PointType? _findPointType() {
     final id = widget.pointTypeId;
     if (id == null) return null;
     return _cubit.findById(id);
   }
 
-  /// Орієнтовний тип значення з `extra_data` (для відображення в редакторі).
+  /// A rough type of an `extra_data` value (for display in the editor).
   ExtraFieldType _inferType(Object? value) {
     if (value is int) return ExtraFieldType.integer;
     if (value is DateTime) return ExtraFieldType.datetime;
@@ -103,7 +106,7 @@ class _PointTypeFormScreenState extends State<PointTypeFormScreen> {
     return ExtraFieldType.string;
   }
 
-  /// Поле змінилось: шифроване значення, «очищено» або «не трогали».
+  /// The field changed: an encrypted value, "cleared" or "not touched".
   void _onNameChanged(EncryptedFieldValue value) {
     setState(() {
       _name = switch (value) {
@@ -113,7 +116,8 @@ class _PointTypeFormScreenState extends State<PointTypeFormScreen> {
     });
   }
 
-  /// Підставляє поля вибраної произвольной форми, не затираючи вже додані.
+  /// Inserts the chosen custom form's fields without overwriting the existing
+  /// ones.
   void _applyForm(CustomForm form) {
     final existing = {for (final entry in _extraFields) entry.field.name};
     setState(() {
@@ -139,7 +143,7 @@ class _PointTypeFormScreenState extends State<PointTypeFormScreen> {
     final name = _name;
     if (name == null || name.value.trim().isEmpty) return;
 
-    // Лише заповнені поля — порожні рядки у словник не додаємо.
+    // Filled fields only — empty rows are not added to the map.
     final extraData = <String, dynamic>{
       for (final entry in _extraFields)
         if (entry.field.isFilled)
@@ -158,7 +162,7 @@ class _PointTypeFormScreenState extends State<PointTypeFormScreen> {
     if (ok) {
       Modular.to.pop();
     } else {
-      // Текст помилки — той, що повернув сервер (`detail`).
+      // The error text is the one the server returned (`detail`).
       AppNotice.error(_cubit.takeError() ?? 'Помилка збереження');
     }
   }
@@ -185,7 +189,7 @@ class _PointTypeFormScreenState extends State<PointTypeFormScreen> {
                 ),
               ),
               const SizedBox(height: 12),
-              // Кнопка збереження — спільна, внизу, поза табами.
+              // The save button is shared, at the bottom, outside the tabs.
               SubmitButton(
                 label: 'common.save'.tr(),
                 saving: _saving,
@@ -197,7 +201,7 @@ class _PointTypeFormScreenState extends State<PointTypeFormScreen> {
         ),
       );
 
-  /// Перший таб — назва (шифроване поле).
+  /// The first tab — the name (an encrypted field).
   Widget _basicTab() => SingleChildScrollView(
         padding: const EdgeInsets.symmetric(vertical: 16),
         child: Column(
@@ -211,19 +215,19 @@ class _PointTypeFormScreenState extends State<PointTypeFormScreen> {
               onChanged: _onNameChanged,
             ),
             const SizedBox(height: 16),
-            // `total_amount` обчислює сервер — у формі його немає.
+            // `total_amount` is computed by the server — there is no field.
           ],
         ),
       );
 
-  /// Другий таб — довільні дані `extra_data`.
+  /// The second tab — free-form `extra_data`.
   Widget _extraTab() => SingleChildScrollView(
         padding: const EdgeInsets.symmetric(vertical: 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Селектор стежить за станом кубіта: форми вантажаться в initState
-            // цього екрана, тож щойно прийдуть — список одразу зʼявиться.
+            // The picker watches the cubit state: the forms load in this
+            // screen's initState, so the list appears as soon as they arrive.
             BlocBuilder<CustomFormsCubit, CustomFormsState>(
               bloc: _formsCubit,
               builder: (context, state) {
@@ -255,7 +259,7 @@ class _PointTypeFormScreenState extends State<PointTypeFormScreen> {
       );
 }
 
-/// Вибір произвольной форми — першим полем таба «Додаткові дані».
+/// The custom form picker — the first field of the extra data tab.
 class _FormPicker extends StatelessWidget {
   const _FormPicker({
     required this.forms,
@@ -307,7 +311,7 @@ class _FormPicker extends StatelessWidget {
   }
 }
 
-/// Рядок `extra_data` з унікальним id для стабільного ключа у списку.
+/// An `extra_data` row with a unique id for a stable list key.
 class _ExtraEntry {
   const _ExtraEntry(this.uid, this.field);
 
@@ -318,7 +322,7 @@ class _ExtraEntry {
       _ExtraEntry(uid, field ?? this.field);
 }
 
-/// Редактор довільних даних `extra_data`.
+/// The editor for free-form `extra_data`.
 class _ExtraFieldsEditor extends StatelessWidget {
   const _ExtraFieldsEditor({
     required this.entries,
