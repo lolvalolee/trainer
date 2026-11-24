@@ -186,7 +186,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
   @override
   Widget build(BuildContext context) => AppPage(
-        title: 'События',
+        title: 'calendar.title'.tr(),
         floatingActionButton: FloatingActionButton.extended(
           onPressed: _openCreate,
           icon: const Icon(Icons.add),
@@ -196,12 +196,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
           _ModeSwitcher(mode: _mode, onChanged: _setMode),
           IconButton(
             icon: const Icon(Icons.chevron_left),
-            tooltip: 'Назад',
+            tooltip: 'calendar.back'.tr(),
             onPressed: () => _shift(-1),
           ),
           IconButton(
             icon: const Icon(Icons.today_outlined),
-            tooltip: 'Сьогодні',
+            tooltip: 'calendar.today'.tr(),
             onPressed: () {
               final today = _today();
               setState(() => _anchor = today);
@@ -210,7 +210,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
           ),
           IconButton(
             icon: const Icon(Icons.chevron_right),
-            tooltip: 'Вперед',
+            tooltip: 'calendar.forward'.tr(),
             onPressed: () => _shift(1),
           ),
           const SizedBox(width: 8),
@@ -363,10 +363,19 @@ class _ModeSwitcher extends StatelessWidget {
           visualDensity: VisualDensity.compact,
           minimumSize: WidgetStatePropertyAll(Size(0, 32)),
         ),
-        segments: const [
-          ButtonSegment(value: _CalendarMode.day, label: Text('День')),
-          ButtonSegment(value: _CalendarMode.week, label: Text('Тиждень')),
-          ButtonSegment(value: _CalendarMode.month, label: Text('Місяць')),
+        segments: [
+          ButtonSegment(
+            value: _CalendarMode.day,
+            label: Text('calendar.day'.tr()),
+          ),
+          ButtonSegment(
+            value: _CalendarMode.week,
+            label: Text('calendar.week'.tr()),
+          ),
+          ButtonSegment(
+            value: _CalendarMode.month,
+            label: Text('calendar.month'.tr()),
+          ),
         ],
         selected: {mode},
         onSelectionChanged: (selection) => onChanged(selection.first),

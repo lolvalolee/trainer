@@ -87,7 +87,7 @@
     }
   },
   "extraData": {
-    "title": "Extra data",
+    "title": "Additional data (extra_data)",
     "name": "Name",
     "type": "Type",
     "value": "Value",
@@ -244,5 +244,24 @@
     "conditionCreated": "Condition created",
     "conditionCreateError": "Could not create the condition",
     "conditionScriptRequired": "Pick a script from the list"
+  },
+  "calendar": {
+    "title": "Events",
+    "day": "Day",
+    "week": "Week",
+    "month": "Month",
+    "back": "Back",
+    "forward": "Forward",
+    "today": "Today",
+    "createTitle": "New event",
+    "editTitle": "Edit event",
+    "start": "Start",
+    "end": "Finish",
+    "regularEvent": "Regular event",
+    "notLinked": "— not linked —",
+    "created": "Event created",
+    "updated": "Event updated",
+    "pickStart": "Pick a start time",
+    "endBeforeStart": "The finish is earlier than the start"
   }
 }

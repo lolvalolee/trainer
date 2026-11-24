@@ -1,12 +1,12 @@
 import '../routes_interface.dart';
 
-/// Маршрути модуля «Календар».
+/// The routes of the calendar module.
 class CalendarRoutesConfig {
   static const String route = '/';
   static const String moduleRoute = '/calendarModule/';
 }
 
-/// Календар: сітка місяця з подіями.
+/// The calendar: a month grid with the events.
 class CalendarRoute extends RouteDestination {
   static const String scheme = '${CalendarRoutesConfig.route}calendar';
 
@@ -14,8 +14,8 @@ class CalendarRoute extends RouteDestination {
   String path() => '${CalendarRoutesConfig.moduleRoute}calendar';
 }
 
-/// Створення события. Id регулярной події — необовʼязковий аргумент шляху:
-/// якщо прийшли з її екрана, поле `regular_event` буде заповнене.
+/// Creating an event. The regular event id is an optional path query: when the
+/// form is opened from that event's screen, `regular_event` is prefilled.
 class EventCreateRoute extends RouteDestination {
   EventCreateRoute({this.regularEventId});
 
@@ -29,8 +29,8 @@ class EventCreateRoute extends RouteDestination {
       : '${CalendarRoutesConfig.moduleRoute}event/create?regular_event=$regularEventId';
 }
 
-/// Редагування события. Id — `:id` у маршруті, а событие форма довантажує сама
-/// (`GET /api/event/<id>/`), бо з календаря прилітає лише id.
+/// Editing an event. The id is `:id` in the route; the form loads the event
+/// itself (`GET /api/event/<id>/`), because the calendar only carries the id.
 class EventEditRoute extends RouteDestination {
   EventEditRoute(this.id);
 

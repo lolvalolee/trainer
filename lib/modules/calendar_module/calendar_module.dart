@@ -14,9 +14,10 @@ import 'cubits/event_form/event_form_cubit.dart';
 import 'screens/calendar/calendar_screen.dart';
 import 'screens/event_form/event_form_screen.dart';
 
-/// Фіча «Календар»: сітка з подіями й форма события.
+/// The calendar feature: the grid with the events and the event form.
 ///
-/// Залежить від [CoreModule] — заради `AuthRepository` (токен і зона профілю).
+/// It depends on [CoreModule] for `AuthRepository` (the token and the profile
+/// timezone).
 class CalendarModule extends Module {
   @override
   List<Module> get imports => [CoreModule()];
@@ -37,10 +38,11 @@ class CalendarModule extends Module {
       () => EventFormCubit(repository: i<CurrentEventRepository>()),
     );
 
-    // Список регулярних подій потрібен лише як варіанти поля `regular_event`.
-    // Репозиторій тут власний (той самий `/api/regular-event/`), щоб не тягти
-    // залежність від модуля регулярних подій. Умови й обробники формі не
-    // потрібні — конструктор вимагає їх, тож даємо справжні api.
+    // The regular event list is needed only as the options of the
+    // `regular_event` field. The repository is a local one (the same
+    // `/api/regular-event/`), so no dependency on the regular events module is
+    // pulled in. The form needs neither conditions nor handlers — the
+    // constructor requires them, so real apis are given.
     i.addLazySingleton(RegularEventApi.new);
     i.addLazySingleton(ConditionApi.new);
     i.addLazySingleton(HandlerApi.new);

@@ -87,7 +87,7 @@
     }
   },
   "extraData": {
-    "title": "Доп. данные",
+    "title": "Дополнительные данные (extra_data)",
     "name": "Название",
     "type": "Тип",
     "value": "Значение",
@@ -244,5 +244,24 @@
     "conditionCreated": "Условие создано",
     "conditionCreateError": "Не удалось создать условие",
     "conditionScriptRequired": "Выберите скрипт из списка"
+  },
+  "calendar": {
+    "title": "События",
+    "day": "День",
+    "week": "Неделя",
+    "month": "Месяц",
+    "back": "Назад",
+    "forward": "Вперёд",
+    "today": "Сегодня",
+    "createTitle": "Создать событие",
+    "editTitle": "Редактировать событие",
+    "start": "Начало",
+    "end": "Завершение",
+    "regularEvent": "Регулярное событие",
+    "notLinked": "— не привязано —",
+    "created": "Событие создано",
+    "updated": "Событие обновлено",
+    "pickStart": "Выберите время начала",
+    "endBeforeStart": "Время завершения раньше начала"
   }
 }

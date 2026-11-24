@@ -9,11 +9,12 @@ import '../../../../utils/timezone_iso.dart';
 
 part 'calendar_state.dart';
 
-/// Стан екрана «Календар».
+/// The state of the calendar screen.
 ///
-/// Тримає події завантаженого діапазону (день / тиждень / місяць) і не знає,
-/// як їх малювати: віджет сам кладе їх у `EventController` пакета
-/// `calendar_view`. Вантажиться рівно видимий діапазон, не вся історія.
+/// Holds the events of the loaded range (day / week / month) and knows nothing
+/// about drawing them: the widget puts them into the `calendar_view` package's
+/// `EventController`. Exactly the visible range is loaded, not the whole
+/// history.
 class CalendarCubit extends Cubit<CalendarState> {
   CalendarCubit({
     required CurrentEventRepository repository,
@@ -22,16 +23,17 @@ class CalendarCubit extends Cubit<CalendarState> {
 
   final CurrentEventRepository _repository;
 
-  /// Діапазон, який завантажений зараз (початок включно, кінець — ні).
+  /// The range loaded now (the start is inclusive, the end is not).
   DateTimeRange _loadedRange = _todayRange();
 
-  /// Захист від паралельних запитів (швидкі свайпи між тижнями/місяцями).
+  /// A guard against concurrent requests (quick swipes between weeks and
+  /// months).
   bool _loading = false;
 
-  /// Завантажує події діапазону [from]…[until].
+  /// Loads the events of the [from]…[until] range.
   ///
-  /// [timezone] — зона профілю: межі діапазону йдуть саме з її офсетом,
-  /// інакше події на межі дня/тижня поїдуть на години.
+  /// [timezone] is the profile timezone: the range bounds go out with its offset,
+  /// otherwise events on a day or week boundary shift by hours.
   Future<void> loadRange(
     DateTime from,
     DateTime until, {
@@ -58,13 +60,13 @@ class CalendarCubit extends Cubit<CalendarState> {
     }
   }
 
-  /// Перезавантажує той самий діапазон, що й минулого разу.
+  /// Reloads the same range as last time.
   Future<void> reload({String? timezone}) {
     final range = _loadedRange;
     return loadRange(range.start, range.end, timezone: timezone);
   }
 
-  /// Діапазон «сьогодні о 00:00» — «завтра о 00:00».
+  /// The range "today 00:00" … "tomorrow 00:00".
   static DateTimeRange _todayRange() {
     final now = DateTime.now();
     return DateTimeRange(

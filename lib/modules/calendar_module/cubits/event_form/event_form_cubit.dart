@@ -7,10 +7,10 @@ import '../../../../domain/models/event.dart';
 
 part 'event_form_state.dart';
 
-/// Стан форми события.
+/// The state of the event form.
 ///
-/// Форма живе окремо від кубіта календаря: їй потрібне одне событие (для
-/// редагування) або нічого (для створення), і свої методи запису.
+/// The form lives apart from the calendar cubit: it needs one event (to edit) or
+/// nothing (to create), and it has its own write methods.
 class EventFormCubit extends Cubit<EventFormState> {
   EventFormCubit({required CurrentEventRepository repository})
       : _repository = repository,
@@ -18,7 +18,7 @@ class EventFormCubit extends Cubit<EventFormState> {
 
   final CurrentEventRepository _repository;
 
-  /// Довантажує событие [id] для редагування.
+  /// Loads the event [id] for editing.
   Future<void> load(int id) async {
     emit(const EventFormLoading());
     try {
@@ -32,10 +32,10 @@ class EventFormCubit extends Cubit<EventFormState> {
     }
   }
 
-  /// Створює событие. Повертає створене або `null` при помилці
-  /// (текст помилки лягає в стан).
+  /// Creates an event. Returns the created one, or `null` on failure (the error
+  /// text goes into the state).
   Future<Event?> create({
-    /// `null` — назву очищено; на сервер іде `"title": null`.
+    /// `null` means the title was cleared; the server receives `"title": null`.
     required Map<String, dynamic>? title,
     required String start,
     String? end,
@@ -59,11 +59,11 @@ class EventFormCubit extends Cubit<EventFormState> {
     }
   }
 
-  /// Оновлює событие [id]. Повертає оновлене або `null` при помилці.
+  /// Updates the event [id]. Returns the updated one, or `null` on failure.
   ///
-  /// `PATCH` — це диф: поля, які не чіпали, передаємо `null` і вони **не
-  /// входять** у тіло. `extraData` шлемо завжди (порожній словник =
-  /// очистити). [clearTitle] — назву свідомо очищено (`"title": null`).
+  /// `PATCH` is a diff: an untouched field is passed as `null` and is **not** in
+  /// the body. `extraData` is always sent (an empty map clears it).
+  /// [clearTitle] means the title was cleared on purpose (`"title": null`).
   Future<Event?> update({
     required int id,
     Map<String, dynamic>? title,
@@ -92,7 +92,7 @@ class EventFormCubit extends Cubit<EventFormState> {
     }
   }
 
-  /// Текст последней ошибки (если была) — для сообщения в форме.
+  /// The last error text, if any — for the message in the form.
   String? get error {
     final state = this.state;
     return state is EventFormFailed ? state.message : null;

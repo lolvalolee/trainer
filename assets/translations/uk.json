@@ -87,7 +87,7 @@
     }
   },
   "extraData": {
-    "title": "Додаткові дані",
+    "title": "Додаткові дані (extra_data)",
     "name": "Назва",
     "type": "Тип",
     "value": "Значення",
@@ -244,5 +244,24 @@
     "conditionCreated": "Умову створено",
     "conditionCreateError": "Не вдалося створити умову",
     "conditionScriptRequired": "Виберіть скрипт зі списку"
+  },
+  "calendar": {
+    "title": "Події",
+    "day": "День",
+    "week": "Тиждень",
+    "month": "Місяць",
+    "back": "Назад",
+    "forward": "Вперед",
+    "today": "Сьогодні",
+    "createTitle": "Створити подію",
+    "editTitle": "Редагувати подію",
+    "start": "Початок",
+    "end": "Завершення",
+    "regularEvent": "Регулярна подія",
+    "notLinked": "— не привʼязане —",
+    "created": "Подію створено",
+    "updated": "Подію оновлено",
+    "pickStart": "Виберіть час початку",
+    "endBeforeStart": "Час завершення раніше за початок"
   }
 }

@@ -168,12 +168,12 @@ class _EventFormScreenState extends State<EventFormScreen> {
         titleValue is EncryptedValueChanged ? titleValue.value.toJson() : null;
 
     if (_start == null) {
-      AppNotice.error('Оберіть час початку');
+      AppNotice.error('calendar.pickStart'.tr());
       return;
     }
     final end = _end;
     if (end != null && end.isBefore(_start!)) {
-      AppNotice.error('Час завершення раніше за початок');
+      AppNotice.error('calendar.endBeforeStart'.tr());
       return;
     }
 
@@ -215,7 +215,9 @@ class _EventFormScreenState extends State<EventFormScreen> {
     if (!mounted) return;
     setState(() => _saving = false);
     if (saved != null) {
-      AppNotice.success(_isEdit ? 'Событие обновлено' : 'Событие создано');
+      AppNotice.success(
+        (_isEdit ? 'calendar.updated' : 'calendar.created').tr(),
+      );
       Navigator.of(context).pop(saved);
     } else {
       AppNotice.error(_cubit.error ?? 'common.unknownError'.tr());
@@ -229,7 +231,9 @@ class _EventFormScreenState extends State<EventFormScreen> {
           if (state is EventFormReady) _fillFrom(state.event);
 
           return AppPage(
-            title: _isEdit ? 'Редагувати событие' : 'Створити событие',
+            title: _isEdit
+                ? 'calendar.editTitle'.tr()
+                : 'calendar.createTitle'.tr(),
             child: switch (state) {
               EventFormLoading() => const Center(child: CircularProgressIndicator()),
               EventFormFailed(:final message) => AppMessage(
@@ -257,7 +261,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
                   // `EncryptedTextField` (disabled without a password, no
                   // placeholder written, diffing).
                   EncryptedTextField(
-                    label: 'Назва',
+                    label: 'common.name'.tr(),
                     initialValue: _initialTitle,
                     autofocus: !_isEdit,
                     enabled: !_saving,
@@ -265,13 +269,13 @@ class _EventFormScreenState extends State<EventFormScreen> {
                   ),
                   const SizedBox(height: 16),
                   DateTimeField(
-                    label: 'Початок',
+                    label: 'calendar.start'.tr(),
                     value: _start?.toIso8601String() ?? '',
                     onChanged: (v) => setState(() => _start = _parse(v)),
                   ),
                   const SizedBox(height: 16),
                   DateTimeField(
-                    label: 'Завершення',
+                    label: 'calendar.end'.tr(),
                     value: _end?.toIso8601String() ?? '',
                     onChanged: (v) => setState(() => _end = _parse(v)),
                   ),
@@ -332,14 +336,14 @@ class _RegularEventPicker extends StatelessWidget {
   Widget build(BuildContext context) => DropdownButtonFormField<int?>(
         initialValue: selectedId,
         isExpanded: true,
-        decoration: const InputDecoration(
-          labelText: 'Регулярна подія',
+        decoration: InputDecoration(
+          labelText: 'calendar.regularEvent'.tr(),
           isDense: true,
         ),
         items: [
-          const DropdownMenuItem<int?>(
+          DropdownMenuItem<int?>(
             value: null,
-            child: Text('— не привʼязане —'),
+            child: Text('calendar.notLinked'.tr()),
           ),
           for (final event in events)
             DropdownMenuItem<int?>(
@@ -388,7 +392,7 @@ class _ExtraFieldsEditor extends StatelessWidget {
         Row(
           children: [
             Text(
-              'Додаткові дані (extra_data)',
+              'extraData.title'.tr(),
               style: Theme.of(context).textTheme.labelSmall,
             ),
             IconButton(

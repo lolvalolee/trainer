@@ -1,6 +1,6 @@
 part of 'event_form_cubit.dart';
 
-/// `sealed` — компілятор простежить, щоб `switch` обробив усі стани.
+/// `sealed` — the compiler checks that a `switch` handles every state.
 sealed class EventFormState extends Equatable {
   const EventFormState();
 
@@ -8,7 +8,7 @@ sealed class EventFormState extends Equatable {
   List<Object?> get props => const [];
 }
 
-/// Створення: завантажувати нічого не треба.
+/// Creating: there is nothing to load.
 class EventFormIdle extends EventFormState {
   const EventFormIdle();
 }
@@ -17,7 +17,7 @@ class EventFormLoading extends EventFormState {
   const EventFormLoading();
 }
 
-/// Событие завантажене (режим редагування) або вже збережене.
+/// The event is loaded (the edit mode) or has just been saved.
 class EventFormReady extends EventFormState {
   const EventFormReady(this.event);
 

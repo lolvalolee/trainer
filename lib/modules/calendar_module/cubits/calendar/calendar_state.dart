@@ -1,6 +1,6 @@
 part of 'calendar_cubit.dart';
 
-/// `sealed` — компілятор простежить, щоб `switch` обробив усі стани.
+/// `sealed` — the compiler checks that a `switch` handles every state.
 sealed class CalendarState extends Equatable {
   const CalendarState();
 
@@ -15,7 +15,7 @@ class CalendarLoading extends CalendarState {
 class CalendarReady extends CalendarState {
   const CalendarReady(this.events);
 
-  /// Події завантаженого діапазону — як прийшли із сервера.
+  /// The events of the loaded range — as they came from the server.
   final List<Event> events;
 
   @override
