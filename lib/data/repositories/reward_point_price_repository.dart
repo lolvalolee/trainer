@@ -2,9 +2,9 @@ import '../../domain/models/reward_point_price.dart';
 import '../services/reward_point_price_api.dart';
 import 'auth_repository.dart';
 
-/// Джерело цін нагород (`/api/reward-point-price/`).
+/// The reward price source (`/api/reward-point-price/`).
 ///
-/// Токен бере з [AuthRepository] перед кожним запитом.
+/// The token is taken from [AuthRepository] before every request.
 class RewardPointPriceRepository {
   RewardPointPriceRepository({
     required RewardPointPriceApi api,
@@ -15,7 +15,7 @@ class RewardPointPriceRepository {
   final RewardPointPriceApi _api;
   final AuthRepository _auth;
 
-  /// Ціни нагороди [rewardId] (фільтр `?reward=`).
+  /// The prices of the reward [rewardId] (the `?reward=` filter).
   Future<List<RewardPointPrice>> fetchForReward(int rewardId) =>
       _api.fetchPrices(
         accessToken: _auth.tokenOrThrow,

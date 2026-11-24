@@ -8,10 +8,11 @@ import '../../../domain/models/reward_point_price.dart';
 
 part 'reward_point_price_state.dart';
 
-/// Ціни **однієї** нагороди (`GET /api/reward-point-price/?reward=<id>`).
+/// The prices of **one** reward (`GET /api/reward-point-price/?reward=<id>`).
 ///
-/// Кубіт привʼязаний до конкретної нагороди: список вантажимо фільтром, а не
-/// тягнемо всі ціни застосунку. Живе разом з екраном перегляду нагороди.
+/// The cubit is bound to a specific reward: the list is loaded with a filter
+/// rather than pulling every price in the app. It lives with the reward details
+/// screen.
 class RewardPointPriceCubit extends Cubit<RewardPointPriceState> {
   RewardPointPriceCubit({
     required RewardPointPriceRepository repository,
@@ -24,7 +25,7 @@ class RewardPointPriceCubit extends Cubit<RewardPointPriceState> {
   final RewardPointPriceRepository _repository;
   final PointRecordRepository _records;
 
-  /// Нагорода, ціни якої показуємо.
+  /// The reward whose prices are shown.
   final int rewardId;
 
   Future<void> load() async {
@@ -32,7 +33,7 @@ class RewardPointPriceCubit extends Cubit<RewardPointPriceState> {
     await _reload();
   }
 
-  /// Текст останньої невдалої дії. Екран забирає його **один раз**.
+  /// The last failed action's text. The screen takes it **once**.
   String? takeError() {
     final current = state;
     if (current is! RewardPointPriceReady || current.error == null) return null;
@@ -56,7 +57,8 @@ class RewardPointPriceCubit extends Cubit<RewardPointPriceState> {
     return null;
   }
 
-  /// Створює ([pk] == `null`) або оновлює ціну. `false`, якщо сервер відмовив.
+  /// Creates (`pk == null`) or updates a price. `false` when the server
+  /// refused.
   Future<bool> save({
     int? pk,
     required int pointTypeId,
@@ -92,10 +94,11 @@ class RewardPointPriceCubit extends Cubit<RewardPointPriceState> {
     return true;
   }
 
-  /// Списує [record] балів типу [pointTypeId] (`POST /api/point-record/`).
+  /// Writes off [record] points of the type [pointTypeId]
+  /// (`POST /api/point-record/`).
   ///
-  /// Це й є погашення награди: окремого ендпоінту немає, рух балів — і є
-  /// покупка. `false`, якщо сервер відмовив.
+  /// That is what claiming a reward is: there is no separate endpoint, the
+  /// points movement *is* the purchase. `false` when the server refused.
   Future<bool> claim({
     required int pointTypeId,
     required double record,
@@ -112,7 +115,7 @@ class RewardPointPriceCubit extends Cubit<RewardPointPriceState> {
     return true;
   }
 
-  /// Видаляє ціну [id]. `false`, якщо сервер відмовив.
+  /// Deletes the price [id]. `false` when the server refused.
   Future<bool> delete(int id) async {
     try {
       await _repository.delete(id);
@@ -145,7 +148,8 @@ class RewardPointPriceCubit extends Cubit<RewardPointPriceState> {
         emit(RewardPointPriceFailed(e.message, isAuthProblem: e.isAuthProblem));
       }
     } on StateError catch (e) {
-      // `tokenOrThrow` кидає `StateError`, коли токена немає — теж про доступ.
+      // `tokenOrThrow` throws `StateError` when there is no token — also an
+      // access problem.
       if (!isClosed) {
         emit(RewardPointPriceFailed(e.message, isAuthProblem: true));
       }

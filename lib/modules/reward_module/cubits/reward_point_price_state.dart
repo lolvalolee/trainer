@@ -1,6 +1,6 @@
 part of 'reward_point_price_cubit.dart';
 
-/// `sealed` — компілятор простежить, щоб `switch` обробив усі стани.
+/// `sealed` — the compiler checks that a `switch` handles every state.
 sealed class RewardPointPriceState extends Equatable {
   const RewardPointPriceState();
 
@@ -17,7 +17,7 @@ class RewardPointPriceReady extends RewardPointPriceState {
 
   final List<RewardPointPrice> prices;
 
-  /// Текст останньої невдалої дії. `null` — помилок немає.
+  /// The last failed action's text. `null` means no errors.
   final String? error;
 
   RewardPointPriceReady withError(String? error) =>
@@ -32,7 +32,7 @@ class RewardPointPriceFailed extends RewardPointPriceState {
 
   final String message;
 
-  /// Помилка доступу (401/403 або немає токена) — екран запропонує вхід.
+  /// An access problem (401/403 or no token) — the screen offers signing in.
   final bool isAuthProblem;
 
   @override
