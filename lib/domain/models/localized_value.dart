@@ -43,10 +43,6 @@ class LocalizedValue extends Equatable {
   String deciphered(String? Function(String name) passwordFor) {
     if (!isEncrypted) return value;
 
-    // Раніше вже розшифровували це саме значення тими самими ключами?
-    final cached = DecryptedCache.instance.get(value, keys!);
-    if (cached != null) return cached;
-
     // Паролі для всіх ключів; будь-який відсутній — не розшифровуємо.
     final passwords = <String>[];
     for (final name in keys!) {
@@ -54,6 +50,12 @@ class LocalizedValue extends Equatable {
       if (password == null || password.isEmpty) return 'not decrypted';
       passwords.add(password);
     }
+
+    // Раніше вже розшифровували це саме значення тими самими ключами
+    // **і паролями**? Паролі в підписі — щоб зміна пароля не повертала
+    // старий текст зі кеша (див. `DecryptedCache`).
+    final cached = DecryptedCache.instance.get(value, keys!, passwords);
+    if (cached != null) return cached;
 
     var result = value;
     for (final password in passwords.reversed) {
@@ -66,7 +68,7 @@ class LocalizedValue extends Equatable {
     }
 
     // Запамʼятовуємо лише успішну розшифровку.
-    DecryptedCache.instance.put(value, keys!, result);
+    DecryptedCache.instance.put(value, keys!, passwords, result);
     return result;
   }
 

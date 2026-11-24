@@ -139,12 +139,27 @@ abstract final class CryptoJsAes {
     return padded;
   }
 
-  /// Знімає PKCS#7-доповнення.
+  /// Знімає PKCS#7-доповнення і **перевіряє його повністю**.
+  ///
+  /// Перевіряти лише довжину недостатньо: з хибним паролем AES дає випадкові
+  /// байти, і приблизно в 1 випадку з 256 останній байт виглядає як законне
+  /// доповнення. Тоді `decrypt` повертав би сміття **без винятку**, а
+  /// [LocalizedValue.deciphered] кешував би його як справжній текст — і показував
+  /// би замість «not decrypted» до кінця сеансу. Тож вимагаємо, щоб усі байти
+  /// доповнення дорівнювали його довжині.
   static Uint8List _pkcs7Unpad(Uint8List data) {
-    if (data.isEmpty) return data;
+    if (data.isEmpty) {
+      throw const FormatException('Порожній шифротекст');
+    }
     final padding = data.last;
     if (padding < 1 || padding > data.length) {
       throw const FormatException('Некоректне доповнення');
+    }
+    for (var i = data.length - padding; i < data.length; i++) {
+      if (data[i] != padding) {
+        // Не наше доповнення: майже напевно хибний пароль.
+        throw const FormatException('Некоректне доповнення');
+      }
     }
     return Uint8List.sublistView(data, 0, data.length - padding);
   }

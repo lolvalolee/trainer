@@ -31,4 +31,43 @@ void main() {
     final b = CryptoJsAes.encrypt('same', 'key');
     expect(a, isNot(b));
   });
+
+  group('хибний пароль кидає виняток, а не повертає сміття', () {
+    // Регресія: раніше `_pkcs7Unpad` перевіряв лише, що байт доповнення в
+    // межах 1..16. З хибним паролем AES дає випадкові байти, і приблизно в
+    // 16 випадках із 256 (6%) така «розшифровка» проходила без винятку —
+    // `decrypt` повертав сміття, і `LocalizedValue` кешував його як справжній
+    // текст замість «not decrypted». Тепер усі байти доповнення мусять
+    // дорівнювати його довжині.
+    //
+    // Нижче — **конкретна пара зі старого бага**: цей шифротекст із паролем
+    // `wrong` старий код розшифровував у сміття `[127, 32]` **без винятку**.
+    // Сіль випадкова, тож випадкова генерація ловила б баг лише ймовірно;
+    // фіксований приклад робить тест детермінованим.
+    const slippingCipher = 'U2FsdGVkX1/rP28ElrkoQKE3BE1o6NS3EAtoO6QCunA=';
+
+    test('відомий приклад зі старого бага тепер кидає FormatException', () {
+      expect(
+        () => CryptoJsAes.decrypt(slippingCipher, 'wrong'),
+        throwsA(isA<FormatException>()),
+      );
+    });
+
+    test('decrypt із хибним паролем кидає FormatException', () {
+      final cipher = CryptoJsAes.encrypt('hello world', 'correct');
+
+      expect(
+        () => CryptoJsAes.decrypt(cipher, 'wrong'),
+          throwsA(isA<FormatException>()),
+        );
+    });
+
+    test('рядок без префікса Salted__ кидає FormatException', () {
+      expect(
+        () => CryptoJsAes.decrypt('AAAAAAAAAAAAAAAAAAAAAA==', 'k'),
+        throwsA(isA<FormatException>()),
+      );
+    });
+  });
 }
+

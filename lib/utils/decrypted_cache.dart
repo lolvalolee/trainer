@@ -9,6 +9,12 @@
 /// немає, значення не запамʼятовується. Тож щойно користувач уводить пароль,
 /// наступний виклик спробує знову й закешує — окремої інвалідації не треба.
 ///
+/// **Пароль для ключа змінюється — і кеш теж.** Раніше запис прив'язувався
+/// лише до назв ключів, і після зміни пароля (ключ перешифровано на сервері,
+/// ключ видалено й створено заново з тією ж назвою) повертався старий текст:
+/// `deciphered()` діставав його з кеша, навіть не заглядаючи в [passwordFor].
+/// Тому в підпису запису є й **паролі** — див. [get].
+///
 /// Живе як синглтон, бо модель [LocalizedValue] не має доступу до DI, а кеш
 /// має бути спільним для всіх екранів.
 class DecryptedCache {
@@ -20,19 +26,31 @@ class DecryptedCache {
   final Map<String, String> _values = {};
 
   /// Дістає раніше розшифроване значення або `null`, якщо такого немає.
-  String? get(String value, List<String> keys) => _values[_keyOf(value, keys)];
+  ///
+  /// [passwords] — паролі саме в порядку [keys]. Вони входять у підпис запису:
+  /// той самий шифротекст, розшифрований іншим паролем, — це вже інший
+  /// результат, і старий віддавати не можна.
+  String? get(String value, List<String> keys, List<String> passwords) =>
+      _values[_keyOf(value, keys, passwords)];
 
-  /// Запамʼятовує розшифроване значення під ключем `(value, keys)`.
-  void put(String value, List<String> keys, String decrypted) {
-    _values[_keyOf(value, keys)] = decrypted;
+  /// Запамʼятовує розшифроване значення під ключем `(value, keys, passwords)`.
+  void put(
+    String value,
+    List<String> keys,
+    List<String> passwords,
+    String decrypted,
+  ) {
+    _values[_keyOf(value, keys, passwords)] = decrypted;
   }
 
   /// Стирає кеш. Потрібно після виходу з акаунта: паролі зникають,
   /// тож старі розшифровки показувати не можна.
   void clear() => _values.clear();
 
-  /// Складає стабільний ключ із [value] і [keys]. Розділювач `\u0000`
-  /// не зустрічається ні в base64, ні в назвах ключів, тож колізій немає.
-  String _keyOf(String value, List<String> keys) =>
-      '$value\u0000${keys.join('\u0000')}';
+  /// Складає стабільний ключ із [value], [keys] і [passwords]. Розділювач
+  /// `\u0000` не зустрічається ні в base64, ні в назвах ключів, тож колізій
+  /// немає. Паролі йдуть останніми — щоб зміна пароля змінювала ключ.
+  String _keyOf(String value, List<String> keys, List<String> passwords) =>
+      '$value\u0000${keys.join('\u0000')}\u0000${passwords.join('\u0000')}';
 }
+
