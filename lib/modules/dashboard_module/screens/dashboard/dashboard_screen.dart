@@ -29,11 +29,11 @@ import '../../../training_module/training_routes_config.dart';
 import '../../cubits/current_events/current_events_cubit.dart';
 import '../../cubits/main_page_display/main_page_display_cubit.dart';
 
-/// Головний екран застосунку.
+/// The app's main screen.
 ///
-/// Показує закріплене «на головній» (`GET /api/main-page-display/`).
-/// Підтримуємо тренування і типи нагород — інші записи пропускаємо
-/// (див. модель запису).
+/// Shows what is pinned to the home page (`GET /api/main-page-display/`).
+/// Trainings and point types are the ones with their own cards; the rest fall
+/// back to a title-only card (see the item model).
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
 
@@ -52,15 +52,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   void initState() {
     super.initState();
-    // Профіль уже міг бути завантажений після входу — тоді не дублюємо запит.
+    // The profile may already be loaded after login — do not repeat the call.
     if (_auth.state.user == null) _auth.loadProfile();
-    // Ключі потрібні іконці в панелі на всіх екранах — вантажимо одразу.
+    // The keys are needed by the panel icon on every screen — load right away.
     _keys.load();
-    // Непрочитані повідомлення — для бейджа в панелі на всіх екранах.
+    // Unread messages — for the panel badge on every screen.
     _messages.load();
-    // Закріплене на головній.
+    // What is pinned to the home page.
     _mainPageDisplay.load();
-    // Поточні событія (що відбуваються зараз).
+    // Current events (happening right now).
     _currentEvents.load();
   }
 
@@ -70,12 +70,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
         child: ListView(
           padding: const EdgeInsets.symmetric(vertical: 16),
           children: [
-            // Поточні событія — зверху, бо це те, що відбувається зараз.
+            // Current events on top, because that is what is happening now.
             BlocBuilder<CurrentEventsCubit, CurrentEventsState>(
               bloc: _currentEvents,
               builder: (context, state) => _currentEventsView(state),
             ),
-            // Закріплене «на головній» (тренування).
+            // What is pinned to the home page.
             BlocBuilder<MainPageDisplayCubit, MainPageDisplayState>(
               bloc: _mainPageDisplay,
               builder: (context, state) => _mainPageDisplayView(state),
@@ -84,20 +84,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
       );
 
-  /// Секція поточних событий.
+  /// The current-events section.
   Widget _currentEventsView(CurrentEventsState state) => switch (state) {
         CurrentEventsLoading() => const Padding(
             padding: EdgeInsets.only(bottom: 16),
             child: Center(child: CircularProgressIndicator()),
           ),
-        // Помилка читання поточних событий не повинна ламати головну —
-        // просто ховаємо секцію.
+        // A read error for current events must not break the home screen —
+        // the section is simply hidden.
         CurrentEventsFailed() => const SizedBox.shrink(),
         CurrentEventsReady(:final events) =>
           events.isEmpty ? const SizedBox.shrink() : _eventsList(events),
       };
 
-  /// Список карток текущих событий.
+  /// The list of current-event cards.
   Widget _eventsList(List<Event> events) => Padding(
         padding: const EdgeInsets.only(bottom: 8),
         child: Column(
@@ -124,7 +124,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
       );
 
-  /// Зона профілю — щоб час `end` пішов із правильним офсетом.
+  /// The profile timezone — so the `end` time goes out with the right offset.
   Future<String?> _resolveTimezone() async {
     if (_auth.state.user == null) {
       await _auth.loadProfile();
@@ -132,7 +132,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return _auth.state.user?.timezone;
   }
 
-  /// Відкриває модальне вікно дій над событием (по центру екрана).
+  /// Opens the action dialog for an event (centred on screen).
   Future<void> _openEventActions(Event event) async {
     final action = await showActionsDialog<_EventAction>(
       context,
@@ -167,7 +167,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     }
   }
 
-  /// Завершує событие поточним часом.
+  /// Finishes the event at the current time.
   Future<void> _endNow(Event event) async {
     final timezone = await _resolveTimezone();
     if (!mounted) return;
@@ -176,7 +176,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     _showResult(ok);
   }
 
-  /// Відкриває вибір часу завершення (предустановка — зараз) і завершує событие.
+  /// Opens the end-time picker (defaulting to now) and finishes the event.
   Future<void> _pickEndAndFinish(Event event) async {
     final picked = await showDateTimePicker(
       context: context,
@@ -195,7 +195,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     _showResult(ok);
   }
 
-  /// Видаляє событие.
+  /// Deletes the event.
   Future<void> _deleteEvent(Event event) async {
     final ok = await _currentEvents.delete(event.id);
     if (!mounted) return;
@@ -211,7 +211,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  /// Секція «закріплене на головній» (тренування і типи нагород).
+  /// The "pinned to the home page" section (trainings and point types).
   Widget _mainPageDisplayView(MainPageDisplayState state) => switch (state) {
         MainPageDisplayLoading() => const Center(
             child: CircularProgressIndicator(),
@@ -220,11 +220,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
         MainPageDisplayReady(:final items) => _itemsView(items),
       };
 
-  /// Список карток. Записи, які не вміємо показати, відкидаємо.
+  /// The card list.
   ///
-  /// Порядок — як у відповіді сервера: картки різних типів перемішуються в
-  /// тому порядку, у якому обʼєкти закріпили. Тип визначає `to<Model>()`
-  /// моделі запису, а картка у кожного типу своя.
+  /// The order is the server's: cards of different types intermix in the order
+  /// the objects were pinned. `to<Model>()` on the item model tells the type,
+  /// and each type has its own card.
   Widget _itemsView(List<MainPageDisplayItem> items) {
     final cards = <Widget>[];
     for (final item in items) {
@@ -274,7 +274,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
         );
       } else if (item.toUserStatus() case final UserStatus userStatus?) {
-        // Экрана конкретного статуса нет — только общий список.
+        // There is no screen for a single status — only the shared list.
         cards.add(
           _TitleCard(
             icon: Icons.badge_outlined,
@@ -282,7 +282,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
         );
       } else if (item.toNote() case final Note note?) {
-        // Экрана конкретной записки нет — только список и создание.
+        // There is no screen for a single note — only the list and creation.
         cards.add(
           _TitleCard(
             icon: Icons.sticky_note_2_outlined,
@@ -290,7 +290,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
         );
       } else if (item.toMessage() case final Message message?) {
-        // Экрана одного сообщения нет — только общий список.
+        // There is no screen for a single message — only the shared list.
         cards.add(
           _TitleCard(icon: Icons.message_outlined, title: message.title),
         );
@@ -311,7 +311,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 }
 
-/// Картка одного поточного событія: заголовок, позначка про стан і шестерёнка.
+/// A single current-event card: title, state marker and the settings icon.
 class _EventCard extends StatelessWidget {
   const _EventCard({
     required this.title,
@@ -320,7 +320,7 @@ class _EventCard extends StatelessWidget {
     required this.onSettings,
   });
 
-  /// Зашифрована назва події; показує себе сама (`DecipheredText`).
+  /// The encrypted event title; it renders itself (`DecipheredText`).
   final LocalizedValue title;
   final bool isRunning;
   final bool canceled;
@@ -347,7 +347,7 @@ class _EventCard extends StatelessWidget {
               value: title,
               emptyText: 'common.noName'.tr(),
               style: theme.textTheme.bodyMedium?.copyWith(
-                // Отменённое событие — приглушённым и зачёркнутым.
+                // A cancelled event is muted and struck through.
                 decoration: canceled ? TextDecoration.lineThrough : null,
                 color: canceled ? theme.colorScheme.outline : null,
               ),
@@ -364,10 +364,11 @@ class _EventCard extends StatelessWidget {
   }
 }
 
-/// Дії над событием із модального вікна.
+/// Actions on an event from the dialog.
 enum _EventAction { endNow, endAt, delete }
 
-/// Послідовно питає дату й час. Повертає `null`, якщо будь-який крок скасовано.
+/// Asks for the date and then the time. Returns `null` if either step is
+/// cancelled.
 Future<DateTime?> showDateTimePicker({
   required BuildContext context,
   required DateTime initial,
@@ -395,22 +396,21 @@ Future<DateTime?> showDateTimePicker({
   );
 }
 
-/// Картка одного тренування: лише заголовок, клік веде на екран деталей.
-/// Картка обʼєкта на головній, у якого поки що показуємо лише назву.
+/// A home-page card for an object that so far shows only its title.
 ///
-/// Спільна для всіх типів, окрім тренування і типу нагороди: у них свої
-/// картки з додатковими даними. Коли в типа зʼявиться своє відображення,
-/// він отримує власну картку в `_itemsView`, як `_TrainingCard`.
+/// Shared by every type except trainings and point types: those have their own
+/// cards with extra data. When a type needs its own rendering it gets its own
+/// card in `_itemsView`, like `_TrainingCard`.
 class _TitleCard extends StatelessWidget {
   const _TitleCard({required this.icon, required this.title, this.onTap});
 
   final IconData icon;
 
-  /// Назва: зашифрована з моделі (`LocalizedValue`, показує себе сама) або
-  /// вже готовий рядок — у `Message` він незашифрований. Порожня — «без назви».
+  /// The title: encrypted from the model (`LocalizedValue`, renders itself) or
+  /// a ready string — in `Message` it is not encrypted. Empty means "no name".
   final Object title;
 
-  /// Перехід на екран обʼєкта. `null` — клікати нікуди (екрана немає).
+  /// Navigation to the object's screen. `null` — nothing to tap (no screen).
   final VoidCallback? onTap;
 
   @override
@@ -464,16 +464,16 @@ class _TitleCard extends StatelessWidget {
   }
 }
 
-/// Картка типу нагороди на головній: назва (шифроване поле) і залишок балів.
+/// A home-page point-type card: the name (an encrypted field) and the balance.
 ///
-/// Натиск не веде нікуди — окремого екрана для типу нагороди немає;
-/// змінюється він шестерінкою у списку «Награды → Point type».
+/// A tap leads nowhere — there is no screen for a single point type; it is
+/// edited via the settings icon in the "Rewards -> Point type" list.
 class _PointTypeCard extends StatelessWidget {
   const _PointTypeCard({required this.pointType});
 
   final PointType pointType;
 
-  /// Пароль ключа за назвою — для розшифровки [PointType.name].
+  /// The point type shown by this card.
 
   @override
   Widget build(BuildContext context) {
@@ -499,7 +499,8 @@ class _PointTypeCard extends StatelessWidget {
                   style: theme.textTheme.bodyMedium,
                   emptyText: 'Тип #${pointType.id}',
                 ),
-                // `total_amount` рахує сервер; поки не порахував — прочерк.
+                // `total_amount` is computed by the server; a dash until it
+                // does.
                 Text(
                   'Залишок: ${pointType.totalAmount ?? '—'}',
                   style: theme.textTheme.bodySmall?.copyWith(
