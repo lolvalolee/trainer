@@ -12,11 +12,11 @@ import '../../utils/cryptojs_aes.dart';
 import 'decrypt_key_dialog.dart';
 import 'keys_multi_select.dart';
 
-/// Что произошло с шифрованым полем — то, что форма кладёт в тело запроса.
+/// What happened to an encrypted field — what the form puts into the body.
 ///
-/// Три состояния — ровно те, о которых договорились в AGENTS.md:
-/// «не трогали» → поля нет в `PATCH`; «очистили» → `null`; «поменяли» →
-/// новый `{value, keys}`.
+/// Three states, exactly the ones `AGENTS.md` describes: not touched → the
+/// field is absent from `PATCH`; cleared → `null`; changed → a new
+/// `{value, keys}`.
 sealed class EncryptedFieldValue extends Equatable {
   const EncryptedFieldValue();
 
@@ -24,17 +24,17 @@ sealed class EncryptedFieldValue extends Equatable {
   List<Object?> get props => const [];
 }
 
-/// Поле не трогали (или оно было недоступно): в тело запроса **не входит**.
+/// The field was not touched (or was unavailable): it is **not** in the body.
 class EncryptedValueUnchanged extends EncryptedFieldValue {
   const EncryptedValueUnchanged();
 }
 
-/// Поле очистили (после `trim()` — пусто): на сервер уходит `null`.
+/// The field was cleared (empty after `trim()`): `null` goes to the server.
 class EncryptedValueCleared extends EncryptedFieldValue {
   const EncryptedValueCleared();
 }
 
-/// Поле изменили: готовый к отправке `{value, keys}`.
+/// The field was changed: ready-to-send `{value, keys}`.
 class EncryptedValueChanged extends EncryptedFieldValue {
   const EncryptedValueChanged(this.value);
 
@@ -44,39 +44,40 @@ class EncryptedValueChanged extends EncryptedFieldValue {
   List<Object?> get props => [value];
 }
 
-/// Значение, которое форма подставляет в [EncryptedTextField] программно.
+/// A value the form injects into [EncryptedTextField] programmatically.
 ///
-/// Нужно там, где текст берётся не от пользователя, а из другого объекта
-/// (форма тренировки копирует название регулярной події). Сравнивается по
-/// значению: повтором того же объекта поле не перезаписывается.
+/// Needed where the text comes not from the user but from another object (the
+/// training form copies a regular event's title). Compared by value: repeating
+/// the same object does not overwrite the field.
 class EncryptedFieldPrefill extends Equatable {
   const EncryptedFieldPrefill({required this.text, this.keys = const []});
 
-  /// Текст, уже расшифрованный формой.
+  /// Text already decrypted by the form.
   final String text;
 
-  /// Названия ключей — какие ключи отметить (в порядке выбора).
+  /// Key names — which keys to select (in selection order).
   final List<String> keys;
 
   @override
   List<Object?> get props => [text, ...keys];
 }
 
-/// Шифрованное поле ввода: `TextField` + вибір ключів, всё вместе.
+/// An encrypted input field: `TextField` + key selection, all in one.
 ///
-/// Одноразово для всех форм — здесь живут **все** правила шифрования из
-/// `AGENTS.md`, чтобы формы их не повторяли:
+/// Shared by every form — **all** the encryption rules from `AGENTS.md` live
+/// here so forms do not repeat them:
 ///
-/// - ключи восстанавливаются по [value]`.keys` **по загрузке списка ключей**
-///   (не в `initState`), в порядке выбора;
-/// - если пароля хотя бы для одного ключа нет — поле `disabled`, а заглушка
-///   `«not decrypted»` **не кладётся** в контроллер (остаётся пустым);
-/// - в [onChanged] приходит [EncryptedFieldValue]: не трогали → `_Unchanged`,
-///   очистили → `_Cleared`, поменяли → `_Changed` с зашифрованным значением;
-/// - нерасшифрованный ключ в [KeysMultiSelect] — красным.
+/// - keys are restored from [value]`.keys` **when the key list loads** (not in
+///   `initState`), in selection order;
+/// - if a password is missing for at least one key the field is `disabled`,
+///   and the `"not decrypted"` placeholder is **not** put into the controller
+///   (it stays empty);
+/// - [onChanged] receives an [EncryptedFieldValue]: not touched → `_Unchanged`,
+///   cleared → `_Cleared`, changed → `_Changed` with the encrypted value;
+/// - a key without a password is shown red in [KeysMultiSelect].
 ///
-/// Эталон для «шифрованого поля» — этот виджет; форма события и регулярной
-/// події используют его и ничего о шифровании не знают.
+/// This widget is the reference for an "encrypted field"; the event and
+/// regular event forms use it and know nothing about encryption.
 class EncryptedTextField extends StatefulWidget {
   const EncryptedTextField({
     super.key,
@@ -94,40 +95,40 @@ class EncryptedTextField extends StatefulWidget {
     this.alignLabelWithHint = false,
   });
 
-  /// Підпис поля.
+  /// Field label.
   final String label;
 
-  /// Оригінал з сервера (`value` + `keys`); `null` — створення.
+  /// The original from the server (`value` + `keys`); `null` when creating.
   final LocalizedValue? initialValue;
 
-  /// Вызывается, когда значение поменялось (или его очистили).
-  /// В «не трогали» не вызывается вообще.
+  /// Called when the value changed (or was cleared).
+  /// Never called for "not touched".
   final ValueChanged<EncryptedFieldValue>? onChanged;
 
   final bool autofocus;
 
-  /// Внешний запрет на ввод (напр. форма в режиме `saving`).
+  /// External input lock (e.g. a form in the `saving` state).
   final bool enabled;
 
-  /// Подставить значение извне (напр. «взяти назву з регулярної події»).
+  /// Inject a value from outside (e.g. "take the title from a regular event").
   ///
-  /// Меняется только при смене объекта: `text` + `keys` (названия ключей —
-  /// их ids находим по загруженному списку). Текст подставляется только если
-  /// все ключи расшифрованы — как и при первом заполнении.
+  /// Changes only when the object changes: `text` + `keys` (key names — their
+  /// ids are resolved from the loaded list). The text is injected only when all
+  /// keys are decrypted — same as on first fill.
   final EncryptedFieldPrefill? prefill;
 
   final TextCapitalization textCapitalization;
   final TextInputAction? textInputAction;
 
-  /// Розмір поля: `1` — рядок (типово), `null` — багаторядкове (текст
-  /// заметки). Пробрасывается в `TextField` как есть.
+  /// Field size: `1` — a single line (default), `null` — multiline (a note
+  /// body). Passed to `TextField` as is.
   final int? maxLines;
   final int? minLines;
 
-  /// Рамка поля, якщо форма малює її сама (`OutlineInputBorder`).
+  /// The field border, when the form draws it itself (`OutlineInputBorder`).
   final InputBorder? border;
 
-  /// Підняти підпис над багаторядковим полем.
+  /// Lift the label above a multiline field.
   final bool alignLabelWithHint;
 
   @override
@@ -139,27 +140,27 @@ class _EncryptedTextFieldState extends State<EncryptedTextField> {
   final KeyVaultRepository _keyVault = Modular.get<KeyVaultRepository>();
   final EncryptionKeysCubit _keysCubit = Modular.get<EncryptionKeysCubit>();
 
-  /// Вибрані ключі — списком, бо важливий порядок шифрования.
+  /// Selected keys as a list, because encryption order matters.
   final List<int> _selectedKeys = [];
 
-  /// Исходный текст; `null` — ещё не задан (приходим к заполнению из [value])
-  /// или его нельзя показать (не расшифровано).
+  /// The initial text; `null` when not set yet (we come to fill from [value])
+  /// or when it cannot be shown (not decrypted).
   String? _initialText;
 
-  /// Список ключей уже загружен — тогда можно восстанавливать выбор.
+  /// The key list has loaded — the selection can be restored.
   bool _keysLoaded = false;
 
   bool get _isEdit => widget.initialValue != null;
 
-  /// Есть ли пароль у ключа [name].
+  /// Whether the key [name] has a password.
   bool _hasPassword(String name) {
     final password = _keyVault.passwordFor(name);
     return password != null && password.isNotEmpty;
   }
 
-  /// Можно ли редактировать: все ключи значения расшифрованы.
+  /// Whether editing is allowed: all keys of the value are decrypted.
   ///
-  /// `true`, если поля ещё не заполнили (создание): там ничего не защищено.
+  /// `true` when the field was not filled yet (creating): nothing is protected.
   bool get _canEdit {
     final value = widget.initialValue;
     if (value == null || !value.isEncrypted) return true;
@@ -173,20 +174,20 @@ class _EncryptedTextFieldState extends State<EncryptedTextField> {
   @override
   void initState() {
     super.initState();
-    // Снимок «что было» — с ним сравниваем в `_emit()`.
+    // A snapshot of "what was" — compared in `_emit()`.
     final value = widget.initialValue;
     if (value != null && _canEdit) {
       _initialText = value.deciphered(_keyVault.passwordFor);
       _text.text = _initialText!;
     }
 
-    // Список ключей мог уже прийти раньше — тогда восстанавливаем сразу.
+    // The key list may already be here — restore right away then.
     _keysLoaded = _keysCubit.state is EncryptionKeysReady;
     if (_keysLoaded) _restoreKeysOnReady();
 
     _keysCubit.load();
-    // Не `initState`, а изменение состояния: `load()` асинхронен, и выбор
-    // ключей делаем ровно тогда, когда ключи пришли.
+    // Not `initState` but a state change: `load()` is async, so the key
+    // selection is made exactly when the keys arrive.
     _keysSub = _keysCubit.stream.listen((_) {
       if (!mounted || _keysLoaded) return;
       if (_keysCubit.state is! EncryptionKeysReady) return;
@@ -207,14 +208,14 @@ class _EncryptedTextFieldState extends State<EncryptedTextField> {
     _applyPrefill(prefill);
   }
 
-  /// Подставляет [EncryptedFieldPrefill]: выбирает ключи по названиям и
-  /// кладёт текст. Текст — только когда все ключи доступны, иначе в поле
-  /// попала бы заглушка `«not decrypted»`.
+  /// Applies [EncryptedFieldPrefill]: selects keys by name and sets the text.
+  /// The text only when all keys are available, otherwise the `"not decrypted"`
+  /// placeholder would end up in the field.
   Future<void> _applyPrefill(EncryptedFieldPrefill prefill) async {
     for (final name in prefill.keys) {
       if (_hasPassword(name)) continue;
-      // Пароля нет — окно спроса показываем только по явной просьбе формы;
-      // здесь молча оставляем поле как есть, ключи не выбираем.
+      // No password — the prompt dialog is shown only on an explicit request
+      // from the form; here we silently leave the field as is, no key selected.
       return;
     }
 
@@ -237,17 +238,17 @@ class _EncryptedTextFieldState extends State<EncryptedTextField> {
     _emit();
   }
 
-  /// Восстанавливает выбор ключей и текст названия из [widget.initialValue].
+  /// Restores the key selection and the title text from [widget.initialValue].
   ///
-  /// Текст подставляем только если название расшифровано (иначе в поле
-  /// попала бы заглушка `«not decrypted»`).
+  /// The text is set only when the title is decrypted (otherwise the
+  /// `"not decrypted"` placeholder would end up in the field).
   void _restoreKeysOnReady() {
     final value = widget.initialValue;
     if (value == null) return;
 
     final state = _keysCubit.state;
 
-    // Вибір ключів — один раз, в порядке `keys`.
+    // Key selection — once, in the order of `keys`.
     if (_selectedKeys.isEmpty && value.keys?.isNotEmpty == true) {
       if (state is EncryptionKeysReady) {
         final byName = {for (final key in state.keys) key.name: key.id};
@@ -271,17 +272,18 @@ class _EncryptedTextFieldState extends State<EncryptedTextField> {
     super.dispose();
   }
 
-  /// Сравнивает текст в поле с начальным и собирает результат для формы.
+  /// Compares the field text with the initial one and builds the form result.
   ///
-  /// Если текст не менялся — ничего не сообщаем (поле не идёт в запрос).
+  /// If the text did not change — report nothing (the field is not sent).
   void _emit() {
     final text = _text.text;
 
-    // Создание: начального значения нет и быть не может — значит всё, что
-    // ввели, уже новое. Без этой ветки поле при создании молчало бы всегда
-    // (`_initialText == null`), и форма уходила бы в сохранение ни с чем.
+    // Creating: there is and cannot be an initial value — so whatever was
+    // entered is already new. Without this branch the field would always stay
+    // silent when creating (`_initialText == null`), and the form would save
+    // with nothing.
     if (!_isEdit) {
-      if (text.trim().isEmpty) return; // ещё ничего не ввели
+      if (text.trim().isEmpty) return; // nothing entered yet
       final keys = _keyNames;
       widget.onChanged?.call(
         EncryptedValueChanged(
@@ -291,8 +293,8 @@ class _EncryptedTextFieldState extends State<EncryptedTextField> {
       return;
     }
 
-    // Редактирование, но текст не показать (не расшифровано) — поле
-    // `disabled`, сравнивать нечего.
+    // Editing, but the text cannot be shown (not decrypted) — the field is
+    // `disabled`, there is nothing to compare.
     if (_initialText == null) return;
 
     if (text == _initialText) return;
@@ -310,7 +312,7 @@ class _EncryptedTextFieldState extends State<EncryptedTextField> {
     );
   }
 
-  /// Шифрует паролями вибранних ключей — по очереди, в порядке выбора.
+  /// Encrypts with the passwords of the selected keys — in selection order.
   String _encrypt(String value, List<String> keys) {
     var result = value;
     for (final name in keys) {
@@ -321,7 +323,7 @@ class _EncryptedTextFieldState extends State<EncryptedTextField> {
     return result;
   }
 
-  /// Назви обраних ключів у порядку вибору — саме їх чекає сервер.
+  /// Names of the selected keys in selection order — what the server expects.
   List<String> get _keyNames {
     final state = _keysCubit.state;
     final byId = state is EncryptionKeysReady
@@ -333,7 +335,7 @@ class _EncryptedTextFieldState extends State<EncryptedTextField> {
     ];
   }
 
-  /// Выбор/снятие ключа; нерасшифрованный сперва проводим через окно.
+  /// Toggles a key; an undecrypted one first goes through the dialog.
   Future<void> _toggleKey(EncryptionKey key) async {
     if (_selectedKeys.contains(key.id)) {
       setState(() => _selectedKeys.remove(key.id));
@@ -358,7 +360,7 @@ class _EncryptedTextFieldState extends State<EncryptedTextField> {
     );
     if (password == null) return false;
     await _keyVault.save(key.name, password);
-    // Пароль зʼявився — назва могла стати доступною для редагування.
+    // The password is here — the title may have become editable.
     if (mounted) {
       setState(() {
         if (_initialText == null && _canEdit) {
@@ -372,8 +374,8 @@ class _EncryptedTextFieldState extends State<EncryptedTextField> {
 
   @override
   Widget build(BuildContext context) {
-    // Заглушка «not decrypted» не кладётся в поле: контроллер остаётся
-    // пустым, а недоступность показывается disable-состоянием.
+    // The "not decrypted" placeholder is not put into the field: the
+    // controller stays empty and unavailability shows as the disabled state.
     final canEdit = _canEdit && widget.enabled;
 
     return Column(
