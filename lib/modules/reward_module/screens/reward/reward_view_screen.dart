@@ -18,11 +18,11 @@ import '../../cubits/reward_point_price_cubit.dart';
 import '../../reward_routes_config.dart';
 import 'reward_price_form_screen.dart';
 
-/// Екран перегляду нагороди (`GET /api/reward/`).
+/// The reward details screen (`GET /api/reward/`).
 ///
-/// Зверху — назва (розшифрована), під нею таби. Поки таб один — «Цены»:
-/// список цін нагороди (`?reward=<id>`), у кожного рядка шестерінка з
-/// редагуванням і видаленням, у табі — кнопка «Додати».
+/// The decrypted name is on top, tabs below it. There is one tab so far —
+/// prices: the reward's price list (`?reward=<id>`), with an action icon on
+/// every row for editing and deleting, and a "add" button on the tab.
 class RewardViewScreen extends StatefulWidget {
   const RewardViewScreen({super.key, required this.rewardId});
 
@@ -36,7 +36,7 @@ class _RewardViewScreenState extends State<RewardViewScreen> {
   final RewardCubit _cubit = Modular.get<RewardCubit>();
   final PointTypeCubit _pointTypes = Modular.get<PointTypeCubit>();
 
-  /// Кубіт цін — свій на кожен екран і на кожну нагороду.
+  /// The price cubit — its own per screen and per reward.
   late final RewardPointPriceCubit _pricesCubit = RewardPointPriceCubit(
     repository: Modular.get<RewardPointPriceRepository>(),
     records: Modular.get<PointRecordRepository>(),
@@ -46,10 +46,10 @@ class _RewardViewScreenState extends State<RewardViewScreen> {
   @override
   void initState() {
     super.initState();
-    // Прямий перехід за посиланням (напр. перезавантаження) може відкрити
-    // екран, коли список ще не завантажено — тоді тягнемо його самі.
+    // A direct navigation (a reload, for example) may open the screen before
+    // the list is loaded — then it is pulled here.
     if (_cubit.state is! RewardReady) _cubit.load();
-    // Список типів потрібен, щоб показати назву типу біля кожної ціни.
+    // The type list is needed to show a type name next to every price.
     if (_pointTypes.state is! PointTypeReady) _pointTypes.load();
     _pricesCubit.load();
   }
@@ -60,7 +60,7 @@ class _RewardViewScreenState extends State<RewardViewScreen> {
     super.dispose();
   }
 
-  /// Відкриває форму ціни: без [price] — створення, з ним — редагування.
+  /// Opens the price form: without [price] it creates, with it it edits.
   Future<void> _openPriceForm([RewardPointPrice? price]) async {
     await Modular.to.pushNamed(
       RewardPriceFormRoute(rewardId: widget.rewardId, price: price).path(),
@@ -70,18 +70,18 @@ class _RewardViewScreenState extends State<RewardViewScreen> {
     await _pricesCubit.load();
   }
 
-  /// Відкриває форму погашення (одне поле — сума, з передзаповненою ціною).
+  /// Opens the claim form (one amount field, prefilled from the price).
   Future<void> _openClaim(RewardPointPrice price) async {
     await Modular.to.pushNamed(
       RewardClaimRoute(rewardId: widget.rewardId, price: price).path(),
       arguments: RewardPriceFormArgs(pricesCubit: _pricesCubit, price: price),
     );
     if (!mounted) return;
-    // Після погашення сервер міг змінити ціни — перечитуємо список.
+    // A claim may have changed the prices on the server — reload the list.
     await _pricesCubit.load();
   }
 
-  /// Модальне вікно дій над ціною.
+  /// The action dialog for a price.
   Future<void> _openPriceActions(RewardPointPrice price) async {
     final action = await showActionsDialog<_PriceAction>(
       context,
@@ -147,7 +147,8 @@ class _RewardViewScreenState extends State<RewardViewScreen> {
         ),
       );
 
-  /// Тіло екрана. `null` — нагороди за id немає (напр. її видалили).
+  /// The screen body. `null` means there is no reward with that id (it was
+  /// deleted, for instance).
   Widget _body(Reward? reward) {
     if (reward == null) {
       return const AppMessage(
@@ -161,16 +162,16 @@ class _RewardViewScreenState extends State<RewardViewScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Назва — зверху, над табами.
+        // The name is on top, above the tabs.
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 16),
           child: DecipheredText(
             value: reward.name,
             style: theme.textTheme.headlineSmall,
-            emptyText: 'Нагорода #${reward.id}',
+            emptyText: 'Reward #${reward.id}',
           ),
         ),
-        // Таби — під назвою. Поки один: «Цены».
+        // The tabs sit under the name. One so far: prices.
         const TabBar(
           tabs: [Tab(text: 'Цены')],
         ),
@@ -192,10 +193,10 @@ class _RewardViewScreenState extends State<RewardViewScreen> {
 
 }
 
-/// Що вибрали в модальному вікні дій над ціною.
+/// What was chosen in the price action dialog.
 enum _PriceAction { claim, edit, delete }
 
-/// Таб «Цены»: кнопка «Додати» і список цін нагороди.
+/// The prices tab: an "add" button and the reward's price list.
 class _PricesTab extends StatelessWidget {
   const _PricesTab({
     required this.cubit,
@@ -206,7 +207,7 @@ class _PricesTab extends StatelessWidget {
 
   final RewardPointPriceCubit cubit;
 
-  /// Список типів нагороди — звідти беремо назву для рядка ціни.
+  /// The point type list — the type name for a price row comes from it.
   final PointTypeCubit pointTypes;
   final VoidCallback onAdd;
   final ValueChanged<RewardPointPrice> onActions;
@@ -266,7 +267,7 @@ class _PricesTab extends StatelessWidget {
   );
 }
 
-/// Рядок ціни: тип нагороди, сума і шестерінка.
+/// A price row: the point type, the amount and the action icon.
 class _PriceCard extends StatelessWidget {
   const _PriceCard({
     required this.price,
@@ -295,8 +296,9 @@ class _PriceCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  // Назва типу — зі списку Point type, а не з ціни: у ціні
-                  // приходить лише `id` (навіть коли сервер розгортає обʼєкт).
+                  // The type name comes from the point type list, not from the
+                  // price: the price carries only `id` (even when the server
+                  // expands the object).
                   BlocBuilder<PointTypeCubit, PointTypeState>(
                     bloc: pointTypes,
                     builder: (context, state) => _TypeLabel(
@@ -305,7 +307,7 @@ class _PriceCard extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    'Ціна: ${price.price ?? '—'}',
+                    'Price: ${price.price ?? '—'}',
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.outline,
                     ),
@@ -325,24 +327,24 @@ class _PriceCard extends StatelessWidget {
   }
 
 
-  /// Назва типу нагороди: зі списку Point type, якщо він завантажений.
-  /// `LocalizedValue` (назва типу) або готовий рядок-заглушка.
+  /// The point type name: from the point type list, when loaded.
+  /// A `LocalizedValue` (the type name) or a ready placeholder string.
   Object _typeLabel(PointTypeState state) {
     final id = price.pointTypeId;
-    if (id == null) return 'Тип не вказано';
-    if (state is! PointTypeReady) return 'Тип #$id';
+    if (id == null) return 'Type not specified';
+    if (state is! PointTypeReady) return 'Type #$id';
 
     for (final type in state.pointTypes) {
       if (type.id == id) return type.name;
     }
-    return 'Тип #$id';
+    return 'Type #$id';
   }
 }
 
-/// Назва типу нагороди: шифрована ([LocalizedValue]) або вже готовий рядок.
+/// The point type name: encrypted ([LocalizedValue]) or an already-built string.
 ///
-/// Тип може бути не завантажений або видалений — тоді показуємо `Тип #id`,
-/// і це звичайний рядок, а не значення з моделі.
+/// The type may be not loaded or deleted — then `type #id` is shown, and that is
+/// a plain string rather than a model value.
 class _TypeLabel extends StatelessWidget {
   const _TypeLabel({required this.label, this.style});
 
