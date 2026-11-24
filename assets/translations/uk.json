@@ -120,7 +120,12 @@
     "editTitle": "Редагувати подію",
     "nameRequired": "Введіть назву",
     "updated": "Регулярну подію оновлено",
-    "updateError": "Не вдалося оновити регулярну подію"
+    "updateError": "Не вдалося оновити регулярну подію",
+    "tabEvents": "Події",
+    "tabConditions": "Умови",
+    "tabSubTasks": "Підзадачі",
+    "eventsEmpty": "Подій поки немає",
+    "conditionsEmpty": "Умов поки немає"
   },
   "weekdays": {
     "sunday": "Неділя",

@@ -5,19 +5,21 @@ import '../../../../domain/models/localized_value.dart';
 import '../../../../domain/models/sub_task.dart';
 import '../../../../widgets/app_core/encrypted_text_field.dart';
 
-/// Форма подзадачи в модальном окне — общая для создания и редактирования.
+/// The sub-task form in a dialog — shared by creating and editing.
 ///
-/// Показывает три поля: заголовок и опис (шифрованные — [EncryptedTextField])
-/// и статус (выбор из [SubTask.statuses]). Ничего не отправляет сама:
-/// возвращает `SubTaskDraft` через `Navigator.pop`, а кубит решает, каким
-/// запросом его сохранить. Так форма не знает ни про `create`, ни про `PUT`.
+/// Three fields: the title and the description (encrypted, through
+/// [EncryptedTextField]) and the status (a pick from [SubTask.statuses]). It
+/// sends nothing itself: it returns a `SubTaskDraft` through `Navigator.pop`,
+/// and the cubit decides which request saves it. So the form knows neither about
+/// `create` nor about `PUT`.
 class SubTaskFormDialog extends StatefulWidget {
   const SubTaskFormDialog({super.key, this.initial});
 
-  /// `null` — создание; иначе — редактирование [initial].
+  /// `null` creates; otherwise [initial] is edited.
   final SubTask? initial;
 
-  /// Открывает диалог и возвращает введённое (или `null`, если отменили).
+  /// Opens the dialog and returns what was entered (or `null` when
+  /// cancelled).
   static Future<SubTaskDraft?> show(BuildContext context, {SubTask? initial}) =>
       showDialog<SubTaskDraft>(
         context: context,
@@ -29,16 +31,17 @@ class SubTaskFormDialog extends StatefulWidget {
 }
 
 class _SubTaskFormDialogState extends State<SubTaskFormDialog> {
-  /// «Поле не трогали» — серверу отдаём значение из [SubTaskFormDialog.initial].
+  /// "Not touched" — the value from [SubTaskFormDialog.initial] is sent.
   EncryptedFieldValue? _title;
   EncryptedFieldValue? _description;
 
   late String _status = widget.initial?.status ?? SubTask.statusNew;
 
-  /// `true`, если заголовок в итоге пуст — тогда сохранять нечего.
+  /// `true` when the title ends up empty — then there is nothing to save.
   bool _titleMissing = false;
 
-  /// Итоговое значение поля: изменённое, очищенное (`null`) или прежнее.
+  /// The field's resulting value: changed, cleared (`null`) or the previous
+  /// one.
   LocalizedValue? _resolved(EncryptedFieldValue? changed, LocalizedValue? old) =>
       switch (changed) {
         EncryptedValueChanged(:final value) => value,
@@ -133,7 +136,7 @@ class _SubTaskFormDialogState extends State<SubTaskFormDialog> {
       );
 }
 
-/// То, что ввели в форме подзадачи. Кубит превращает это в запрос.
+/// What was entered in the sub-task form. The cubit turns it into a request.
 class SubTaskDraft {
   const SubTaskDraft({
     required this.title,
@@ -143,7 +146,7 @@ class SubTaskDraft {
 
   final LocalizedValue title;
 
-  /// `null` — описание очистили (или его не было).
+  /// `null` means the description was cleared (or was never there).
   final LocalizedValue? description;
 
   final String status;

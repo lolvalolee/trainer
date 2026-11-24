@@ -120,7 +120,12 @@
     "editTitle": "Edit event",
     "nameRequired": "Enter a name",
     "updated": "Regular event updated",
-    "updateError": "Could not update the regular event"
+    "updateError": "Could not update the regular event",
+    "tabEvents": "Events",
+    "tabConditions": "Conditions",
+    "tabSubTasks": "Sub-tasks",
+    "eventsEmpty": "No events yet",
+    "conditionsEmpty": "No conditions yet"
   },
   "weekdays": {
     "sunday": "Sunday",

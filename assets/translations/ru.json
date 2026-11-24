@@ -120,7 +120,12 @@
     "editTitle": "Редактировать событие",
     "nameRequired": "Введите название",
     "updated": "Регулярное событие обновлено",
-    "updateError": "Не удалось обновить регулярное событие"
+    "updateError": "Не удалось обновить регулярное событие",
+    "tabEvents": "События",
+    "tabConditions": "Условия",
+    "tabSubTasks": "Подзадачи",
+    "eventsEmpty": "Событий пока нет",
+    "conditionsEmpty": "Условий пока нет"
   },
   "weekdays": {
     "sunday": "Воскресенье",

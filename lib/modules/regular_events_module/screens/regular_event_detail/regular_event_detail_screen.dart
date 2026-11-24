@@ -17,18 +17,21 @@ import '../../cubits/sub_tasks/sub_tasks_cubit.dart';
 import '../../regular_events_routes_config.dart';
 import 'sub_tasks_tab.dart';
 
-/// Екран перегляду однієї регулярної події.
+/// The details screen of a single regular event.
 ///
-/// Зверху — назва події, нижче два таби:
-/// - «События» — екземпляри події (`GET /api/event/?regular_event=<id>`);
-/// - «Условия» — правила з `/api/condition/` (так само, як у привычок).
+/// The event name is on top, with three tabs below:
+/// - events — the instances of the event
+///   (`GET /api/event/?regular_event=<id>`);
+/// - conditions — the rules from `/api/condition/` (as for habits);
+/// - sub-tasks — `GET /api/subtask/?regular_event=<id>`.
 ///
-/// Сама подія береться з уже завантаженого списку [RegularEventsCubit]; таби
-/// тягне [RegularEventDetailCubit].
+/// The event itself is taken from the already loaded list of
+/// [RegularEventsCubit]; the tabs are pulled by [RegularEventDetailCubit] and
+/// [SubTasksCubit].
 class RegularEventDetailScreen extends StatefulWidget {
   const RegularEventDetailScreen({super.key, required this.eventId});
 
-  /// Id події з маршруту.
+  /// The event id from the route.
   final int eventId;
 
   @override
@@ -46,7 +49,7 @@ class _RegularEventDetailScreenState extends State<RegularEventDetailScreen> {
   @override
   void initState() {
     super.initState();
-    // Список міг ще не завантажитись — тоді назву події не показати.
+    // The list may not be loaded yet — then the event name cannot be shown.
     if (_listCubit.state is! RegularEventsReady) _listCubit.load();
     _detailCubit.load(widget.eventId);
   }
@@ -73,11 +76,11 @@ class _RegularEventDetailScreenState extends State<RegularEventDetailScreen> {
                         emptyText: 'common.noName'.tr(),
                       ),
                     ),
-                  const TabBar(
+                  TabBar(
                     tabs: [
-                      Tab(text: 'События'),
-                      Tab(text: 'Условия'),
-                      Tab(text: 'Подзадачи'),
+                      Tab(text: 'regularEvents.tabEvents'.tr()),
+                      Tab(text: 'regularEvents.tabConditions'.tr()),
+                      Tab(text: 'regularEvents.tabSubTasks'.tr()),
                     ],
                   ),
                   Expanded(
@@ -133,7 +136,7 @@ class _RegularEventDetailScreenState extends State<RegularEventDetailScreen> {
         ),
       );
 
-  /// Відкриває форму створення умови, після повернення освіжає список.
+  /// Opens the condition form and refreshes the list on the way back.
   Future<void> _openCreateCondition() async {
     await Modular.to.pushNamed(
       RegularEventConditionCreateRoute(widget.eventId).path(),
@@ -141,7 +144,7 @@ class _RegularEventDetailScreenState extends State<RegularEventDetailScreen> {
     if (mounted) _detailCubit.loadConditions(widget.eventId);
   }
 
-  /// Знаходить подію за id у стані списку (або `null`).
+  /// Finds the event by id in the list state (or `null`).
   RegularEvent? _findEvent(RegularEventsState state) {
     if (state is! RegularEventsReady) return null;
     for (final event in state.events) {
@@ -151,7 +154,7 @@ class _RegularEventDetailScreenState extends State<RegularEventDetailScreen> {
   }
 }
 
-/// Таб «События»: список екземплярів регулярної події.
+/// The events tab: the instances of the regular event.
 class _EventsTab extends StatelessWidget {
   const _EventsTab({
     required this.events,
@@ -162,13 +165,13 @@ class _EventsTab extends StatelessWidget {
 
   final List<Event> events;
 
-  /// Помилка завантаження подій (`null`, якщо все гаразд).
+  /// The events loading error (`null` when everything is fine).
   final String? error;
 
-  /// Пароль ключа за назвою — щоб розшифрувати заголовок події.
+  /// The key password by name — to decrypt the event title.
   final String? Function(String name) passwordFor;
 
-  /// Повторити завантаження після помилки.
+  /// Retry the loading after an error.
   final VoidCallback onRetry;
 
   @override
@@ -183,9 +186,9 @@ class _EventsTab extends StatelessWidget {
       );
     }
     if (events.isEmpty) {
-      return const AppMessage(
+      return AppMessage(
         icon: Icons.event_note_outlined,
-        title: 'Событий пока нет',
+        title: 'regularEvents.eventsEmpty'.tr(),
       );
     }
     return ListView.separated(
@@ -200,7 +203,7 @@ class _EventsTab extends StatelessWidget {
   }
 }
 
-/// Картка одного екземпляра події: заголовок, час, статус.
+/// A card of a single event instance: the title, the time, the status.
 class _EventCard extends StatelessWidget {
   const _EventCard(this.event, {required this.passwordFor});
 
@@ -256,7 +259,7 @@ class _EventCard extends StatelessWidget {
     );
   }
 
-  /// `dd.MM.yyyy HH:mm` із ISO-рядка (порожній — прочерк).
+  /// `dd.MM.yyyy HH:mm` from an ISO string (a dash when empty).
   String _formatDateTime(String? value) {
     final parsed = DateTime.tryParse(value ?? '');
     if (parsed == null) return '—';
@@ -267,7 +270,7 @@ class _EventCard extends StatelessWidget {
   }
 }
 
-/// Таб «Условия»: список умов регулярної події зі станами.
+/// The conditions tab: the regular event's conditions with their states.
 class _ConditionsTab extends StatelessWidget {
   const _ConditionsTab({
     required this.conditions,
@@ -278,19 +281,19 @@ class _ConditionsTab extends StatelessWidget {
 
   final RegularEventConditionsState conditions;
 
-  /// Пароль ключа за назвою — щоб розшифрувати назву обʼєкта умови.
+  /// The key password by name — to decrypt the condition's object name.
   final String? Function(String name) passwordFor;
 
   /// Повторити завантаження після помилки.
   final VoidCallback onRetry;
 
-  /// Відкрити форму створення умови.
+  /// Open the condition form.
   final VoidCallback onAdd;
 
   @override
   Widget build(BuildContext context) => Column(
         children: [
-          // Кнопка створення — над списком, доступна в будь-якому стані.
+          // The create button is above the list and available in any state.
           Padding(
             padding: const EdgeInsets.only(top: 16),
             child: SizedBox(
@@ -318,9 +321,9 @@ class _ConditionsTab extends StatelessWidget {
             onAction: onRetry,
           ),
         RegularEventConditionsReady(:final conditions) => conditions.isEmpty
-            ? const AppMessage(
+            ? AppMessage(
                 icon: Icons.rule_folder_outlined,
-                title: 'Условий пока нет',
+                title: 'regularEvents.conditionsEmpty'.tr(),
               )
             : ListView.separated(
                 padding: const EdgeInsets.symmetric(vertical: 16),
@@ -334,7 +337,8 @@ class _ConditionsTab extends StatelessWidget {
       };
 }
 
-/// Картка однієї умови: людиночитний опис (або технічні коди).
+/// A card of a single condition: a human-readable description (or the raw
+/// codes when there is none).
 class _ConditionCard extends StatelessWidget {
   const _ConditionCard(this.condition, {required this.passwordFor});
 
@@ -361,7 +365,7 @@ class _ConditionCard extends StatelessWidget {
   }
 }
 
-/// Один рядок «іконка + текст».
+/// A single "icon + text" row.
 class _InfoRow extends StatelessWidget {
   const _InfoRow({required this.icon, required this.text});
 

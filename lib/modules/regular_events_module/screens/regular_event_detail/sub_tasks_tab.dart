@@ -12,17 +12,14 @@ import '../../../../domain/models/sub_task.dart';
 import '../../cubits/sub_tasks/sub_tasks_cubit.dart';
 import 'sub_task_form_dialog.dart';
 
-/// Что можно сделать с одной подзадачей — из модального окна действий.
+/// What can be done with a single sub-task — from the action dialog.
 enum _SubTaskAction { edit, delete }
 
-/// Таб «Подзадачи» регулярної події.
+/// The sub-tasks tab of a regular event.
 ///
-/// Список тягне [SubTasksCubit] з фільтром `?regular_event=<id>`. Кнопка над
-/// списком створює подзадачу, шестерінка в рядку відкриває дії
-/// («Редактировать» / «Удалить»).
-///
-/// Тексты здесь только локальные: подзадачи — сущность регулярной подїї, и
-/// показываются они только на этом экране.
+/// The list is pulled by [SubTasksCubit] with the `?regular_event=<id>` filter.
+/// The button above the list creates a sub-task; the icon in a row opens the
+/// actions (edit / delete).
 class SubTasksTab extends StatefulWidget {
   const SubTasksTab({
     super.key,
@@ -31,7 +28,7 @@ class SubTasksTab extends StatefulWidget {
     this.cubit,
   });
 
-  /// Id регулярної події — уходит в фильтр и в `create`.
+  /// The regular event id — it goes into the filter and into `create`.
   final int regularEventId;
 
   /// The tab's cubit. When not passed it is taken from the module injector
@@ -40,7 +37,7 @@ class SubTasksTab extends StatefulWidget {
   /// straight from the injector.
   final SubTasksCubit? cubit;
 
-  /// Пароль ключа за назвою — щоб розшифрувати заголовок і опис.
+  /// The key password by name — to decrypt the title and the description.
   final String? Function(String name) passwordFor;
 
   @override
@@ -48,27 +45,29 @@ class SubTasksTab extends StatefulWidget {
 }
 
 class _SubTasksTabState extends State<SubTasksTab> {
-  /// Кубіт живе в модулі регулярних подій; таб лише читає його стан.
+  /// The cubit lives in the regular events module; the tab only reads its
+  /// state.
   late final SubTasksCubit _cubit = widget.cubit ?? Modular.get<SubTasksCubit>();
 
   @override
   void initState() {
     super.initState();
-    // `load` не сбрасывает готовый список в `Loading`, тож повторное
-    // открытие таба показывает старое, пока не придёт свежее.
+    // `load` does not reset a ready list to `Loading`, so reopening the tab
+    // shows the old one until the fresh one arrives.
     _cubit.load(widget.regularEventId);
   }
 
   @override
   void didUpdateWidget(SubTasksTab oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // Переехали на другую регулярную подію — другой список.
+    // Another regular event — another list.
     if (oldWidget.regularEventId != widget.regularEventId) {
       _cubit.load(widget.regularEventId);
     }
   }
 
-  /// Создаёт подзадачу: открывает форму, затем отдаёт введённое кубиту.
+  /// Creates a sub-task: opens the form, then hands what was entered to the
+  /// cubit.
   Future<void> _create() async {
     final draft = await SubTaskFormDialog.show(context);
     if (draft == null || !mounted) return;
@@ -81,7 +80,7 @@ class _SubTasksTabState extends State<SubTasksTab> {
     _report(ok, 'regularEvents.subTasks.created', 'regularEvents.subTasks.createError');
   }
 
-  /// Изменяет существующую подзадачу.
+  /// Updates an existing sub-task.
   Future<void> _edit(SubTask item) async {
     final draft = await SubTaskFormDialog.show(context, initial: item);
     if (draft == null || !mounted) return;
@@ -95,14 +94,14 @@ class _SubTasksTabState extends State<SubTasksTab> {
     _report(ok, 'regularEvents.subTasks.updated', 'regularEvents.subTasks.updateError');
   }
 
-  /// Удаляет подзадачу.
+  /// Deletes a sub-task.
   Future<void> _delete(SubTask item) async {
     final ok = await _cubit.delete(item.id);
     if (!mounted) return;
     _report(ok, 'regularEvents.subTasks.deleted', 'regularEvents.subTasks.deleteError');
   }
 
-  /// Модальное окно действий над подзадачей.
+  /// The action dialog for a sub-task.
   Future<void> _openActions(SubTask item) async {
     final action = await showActionsDialog<_SubTaskAction>(
       context,
@@ -130,8 +129,8 @@ class _SubTasksTabState extends State<SubTasksTab> {
     }
   }
 
-  /// Показывает итог действия: успех — коротким уведомлением, ошибку —
-  /// текстом сервера, а не своей фразой.
+  /// Shows the result of an action: a success notice, or the server's text for
+  /// an error rather than a wording of our own.
   void _report(bool ok, String successKey, String errorKey) {
     if (ok) {
       AppNotice.success(successKey.tr());
@@ -146,7 +145,7 @@ class _SubTasksTabState extends State<SubTasksTab> {
         bloc: _cubit,
         builder: (context, state) => Column(
           children: [
-            // Кнопка создания — над списком, доступна в любом состоянии.
+            // The create button is above the list and available in any state.
             Padding(
               padding: const EdgeInsets.only(top: 16),
               child: SizedBox(
@@ -193,7 +192,8 @@ class _SubTasksTabState extends State<SubTasksTab> {
       };
 }
 
-/// Картка одной подзадачи: заголовок, статус, опис и шестерёнка действий.
+/// A single sub-task card: the title, the status, the description and the
+/// action icon.
 class _SubTaskCard extends StatelessWidget {
   const _SubTaskCard({
     required this.subTask,
@@ -240,8 +240,9 @@ class _SubTaskCard extends StatelessWidget {
                   ),
                   if (model.description != null) ...[
                     const SizedBox(height: 4),
-                    // Заглушка замість опису не показується: якщо пароля немає,
-                    // `emptyText` дає порожній рядок і блок лишається пустим.
+                    // No placeholder instead of the description: without the
+                    // password `emptyText` gives an empty string and the block
+                    // stays empty.
                     DecipheredText(
                       value: model.description!,
                       style: theme.textTheme.bodySmall,
