@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_modular/flutter_modular.dart';
@@ -85,19 +86,19 @@ class _RewardViewScreenState extends State<RewardViewScreen> {
   Future<void> _openPriceActions(RewardPointPrice price) async {
     final action = await showActionsDialog<_PriceAction>(
       context,
-      actions: const [
+      actions: [
         DialogAction(
-          label: 'Получить награду',
+          label: 'rewards.claim'.tr(),
           icon: Icons.shopping_cart_outlined,
           value: _PriceAction.claim,
         ),
         DialogAction(
-          label: 'Редактировать',
+          label: 'common.edit'.tr(),
           icon: Icons.edit_outlined,
           value: _PriceAction.edit,
         ),
         DialogAction(
-          label: 'Удалить',
+          label: 'common.delete'.tr(),
           icon: Icons.delete_outline,
           destructive: true,
           value: _PriceAction.delete,
@@ -115,7 +116,7 @@ class _RewardViewScreenState extends State<RewardViewScreen> {
         final ok = await _pricesCubit.delete(price.id);
         if (!mounted) return;
         if (ok) {
-          AppNotice.success('Цена удалена');
+          AppNotice.success('rewards.priceDeleted'.tr());
         } else {
           final error = _pricesCubit.takeError();
           if (error != null) AppNotice.error(error);
@@ -127,7 +128,7 @@ class _RewardViewScreenState extends State<RewardViewScreen> {
   Widget build(BuildContext context) => DefaultTabController(
         length: 1,
         child: AppPage(
-          title: 'Нагорода',
+          title: 'rewards.title'.tr(),
           child: BlocBuilder<RewardCubit, RewardState>(
             bloc: _cubit,
             builder: (context, state) => switch (state) {
@@ -136,9 +137,9 @@ class _RewardViewScreenState extends State<RewardViewScreen> {
                 ),
               RewardFailed(:final message) => AppMessage(
                 icon: Icons.error_outline,
-                title: 'Помилка',
+                title: 'common.unknownError'.tr(),
                 subtitle: message,
-                actionLabel: 'Повторити',
+                actionLabel: 'common.retry'.tr(),
                 onAction: _cubit.load,
               ),
               RewardReady() => _body(_cubit.findById(widget.rewardId)),
@@ -151,9 +152,9 @@ class _RewardViewScreenState extends State<RewardViewScreen> {
   /// deleted, for instance).
   Widget _body(Reward? reward) {
     if (reward == null) {
-      return const AppMessage(
+      return AppMessage(
         icon: Icons.search_off,
-        title: 'Нагороду не знайдено',
+        title: 'rewards.notFound'.tr(),
       );
     }
 
@@ -172,8 +173,8 @@ class _RewardViewScreenState extends State<RewardViewScreen> {
           ),
         ),
         // The tabs sit under the name. One so far: prices.
-        const TabBar(
-          tabs: [Tab(text: 'Цены')],
+        TabBar(
+          tabs: [Tab(text: 'rewards.pricesTab'.tr())],
         ),
         Expanded(
           child: TabBarView(
@@ -226,7 +227,7 @@ class _PricesTab extends StatelessWidget {
             child: FilledButton.icon(
               onPressed: onAdd,
               icon: const Icon(Icons.add),
-              label: const Text('Додати'),
+              label: Text('common.add'.tr()),
             ),
           ),
         ),
@@ -237,15 +238,15 @@ class _PricesTab extends StatelessWidget {
               ),
             RewardPointPriceFailed(:final message) => AppMessage(
               icon: Icons.error_outline,
-              title: 'Помилка',
+              title: 'common.unknownError'.tr(),
               subtitle: message,
-              actionLabel: 'Повторити',
+              actionLabel: 'common.retry'.tr(),
               onAction: cubit.load,
             ),
             RewardPointPriceReady(:final prices) => prices.isEmpty
-                ? const AppMessage(
+                ? AppMessage(
                     icon: Icons.price_change_outlined,
-                    title: 'Цін поки немає',
+                    title: 'rewards.pricesEmpty'.tr(),
                   )
                 : RefreshIndicator(
                     onRefresh: cubit.load,
@@ -317,7 +318,7 @@ class _PriceCard extends StatelessWidget {
             ),
             IconButton(
               icon: const Icon(Icons.settings_outlined),
-              tooltip: 'Налаштування',
+              tooltip: 'common.edit'.tr(),
               onPressed: onActions,
             ),
           ],

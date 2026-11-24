@@ -125,5 +125,13 @@
     "handlerRepo": "Git-репозиторий",
     "handlerRepoHint": "Формат: владелец/название, напр. octocat/Hello-World",
     "saved": "Сохранено"
+  },
+  "rewards": {
+    "title": "Награда",
+    "notFound": "Награда не найдена",
+    "pricesTab": "Цены",
+    "pricesEmpty": "Цен пока нет",
+    "priceDeleted": "Цена удалена",
+    "claim": "Получить награду"
   }
 }

@@ -125,5 +125,13 @@
     "handlerRepo": "Git repository",
     "handlerRepoHint": "Format: owner/name, e.g. octocat/Hello-World",
     "saved": "Saved"
+  },
+  "rewards": {
+    "title": "Reward",
+    "notFound": "Reward not found",
+    "pricesTab": "Prices",
+    "pricesEmpty": "No prices yet",
+    "priceDeleted": "Price deleted",
+    "claim": "Claim reward"
   }
 }
