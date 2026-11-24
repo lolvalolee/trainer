@@ -14,7 +14,7 @@ import '../../../../widgets/app_core/app_page.dart';
 import '../../../core/auth_cubit.dart';
 import '../../cubits/messages/messages_cubit.dart';
 
-/// Список повідомлень (непрочитані, десктопний канал).
+/// The message list (unread, the desktop channel).
 class MessagesScreen extends StatefulWidget {
   const MessagesScreen({super.key});
 
@@ -64,14 +64,14 @@ class _MessagesScreenState extends State<MessagesScreen> {
       );
 }
 
-/// Картка одного повідомлення. Вигляд залежить від типу повідомлення.
+/// A single message card. The look depends on the message type.
 class _MessageCard extends StatelessWidget {
   const _MessageCard(this.message);
 
   final Message message;
 
-  /// Позначає прочитаним і показує підтвердження. Список сам оновиться:
-  /// кубіт прибирає прочитане з-поміж елементів.
+  /// Marks as read and shows a confirmation. The list updates itself: the
+  /// cubit drops the read message from the items.
   Future<void> _markRead(BuildContext context) async {
     final ok = await Modular.get<MessagesCubit>().markRead(message.id);
     if (!context.mounted) return;
@@ -82,13 +82,13 @@ class _MessageCard extends StatelessWidget {
     }
   }
 
-  /// Модальне вікно з відповіддю на запит про виконання привычки.
+  /// Dialog with an answer to the habit-accomplish request.
   ///
-  /// Зверху — вибір часу (передустановлено поточний час користувача), нижче —
-  /// варіанти: «Выполнена» / «Провалена» / «Пропустить» шлють звіт
-  /// (`POST /api/message/<id>/habit-accomplish/`) з датою `report_date` +
-  /// вибраний час і відповідним статусом; «Прочитать» лише позначає
-  /// повідомлення прочитаним (`POST /api/message/<id>/read/`).
+  /// On top the time picker (prefilled with the user's current time), below
+  /// the options: "done" / "failed" / "skip" send a report
+  /// (`POST /api/message/<id>/habit-accomplish/`) with the `report_date` date,
+  /// the picked time and the matching status; "read" only marks the message
+  /// as read (`POST /api/message/<id>/read/`).
   Future<void> _askAccomplish(BuildContext context) async {
     final result = await showDialog<_HabitAccomplishResult>(
       context: context,
@@ -99,7 +99,7 @@ class _MessageCard extends StatelessWidget {
     final cubit = Modular.get<MessagesCubit>();
     final auth = Modular.get<AuthCubit>();
 
-    // «Прочитать» — просто позначити повідомлення прочитаним.
+    // "Read" — simply mark the message as read.
     if (result.answer == _HabitAnswer.read) {
       final ok = await cubit.markRead(message.id);
       if (!context.mounted) return;
@@ -111,8 +111,8 @@ class _MessageCard extends StatelessWidget {
       return;
     }
 
-    // Решта — звіт про привычку. Дату беремо з `report_date`, час — вибраний
-    // користувачем, у зоні профілю.
+    // The rest is a habit report. The date comes from `report_date`, the time
+    // is the user's pick, in the profile timezone.
     final status = result.answer.status;
     if (status == null) return;
     if (auth.state.user == null) await auth.loadProfile();
@@ -132,10 +132,10 @@ class _MessageCard extends StatelessWidget {
     }
   }
 
-  /// Відправляє відповідь на питання [question] (`notification_question`).
+  /// Sends the answer to the question [question] (`notification_question`).
   ///
-  /// На сервер іде `POST /api/message/answer/` з `id` повідомлення й
-  /// `answer` — заголовком обраної кнопки; `action` кнопки виконує сервер.
+  /// `POST /api/message/answer/` goes out with the message `id` and `answer` —
+  /// the title of the chosen button; the server runs the button's `action`.
   Future<void> _answer(BuildContext context, MessageQuestion question) async {
     final ok = await Modular.get<MessagesCubit>().answer(
       id: message.id,
@@ -149,8 +149,9 @@ class _MessageCard extends StatelessWidget {
     }
   }
 
-  /// Збирає ISO-рядок з офсетом: дата з [reportDate] (`yyyy-MM-dd`) + час
-  /// з [time], у зоні [timezone]. Якщо дата некоректна — беремо сьогодні.
+  /// Builds an ISO string with an offset: the [reportDate] date
+  /// (`yyyy-MM-dd`) plus the [time] time, in the [timezone]. An invalid date
+  /// means today.
   String _reportDateWithTime(
     String? reportDate,
     TimeOfDay time,
@@ -171,7 +172,7 @@ class _MessageCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    // Вигляд залежить від типу повідомлення.
+    // The look depends on the message type.
     switch (message.notificationType) {
       case Message.typeNotificationMessage:
         final text = message.title;
@@ -198,8 +199,8 @@ class _MessageCard extends StatelessWidget {
         );
 
       case Message.typeNotificationQuestion:
-        // Питання з кнопками: заголовок + по кнопці на кожен варіант.
-        // Кнопки йдуть у стовпчик і розтягнуті на всю ширину картки.
+        // A question with buttons: a title plus one button per option. The
+        // buttons stack vertically and stretch across the card width.
         return Container(
           key: ValueKey(message.id),
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
@@ -223,7 +224,7 @@ class _MessageCard extends StatelessWidget {
                       style: theme.textTheme.titleSmall,
                     ),
                   ),
-                  // Не відповіли — можна просто позначити прочитаним.
+                  // No answer given — it can simply be marked as read.
                   IconButton(
                     icon: const Icon(Icons.done_outline),
                     tooltip: 'messages.markRead'.tr(),
@@ -278,9 +279,9 @@ class _MessageCard extends StatelessWidget {
     );
 
       default:
-        // Невідомий тип: сервер прислав щось, чого клієнт ще не вміє показувати.
-        // Не ховаємо — даємо кнопку й показуємо сирий JSON, щоб було видно,
-        // що саме прийшло.
+        // Unknown type: the server sent something the client cannot render
+        // yet. It is not hidden — a button shows the raw JSON, so it is clear
+        // what exactly arrived.
         return Container(
           key: ValueKey(message.id),
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
@@ -313,7 +314,7 @@ class _MessageCard extends StatelessWidget {
     }
   }
 
-  /// Модалка з оригінальним JSON повідомлення — для невідомих типів.
+  /// A dialog with the message's original JSON — for unknown types.
   Future<void> _showRawJson(BuildContext context, Message message) {
     final json = const JsonEncoder.withIndent('  ')
         .convert(message.raw);
@@ -341,7 +342,7 @@ class _MessageCard extends StatelessWidget {
   }
 }
 
-/// Результат модалки відповіді: обраний варіант і вибраний час.
+/// The answer dialog result: the chosen option and the picked time.
 class _HabitAccomplishResult {
   const _HabitAccomplishResult(this.answer, this.time);
 
@@ -349,10 +350,10 @@ class _HabitAccomplishResult {
   final TimeOfDay time;
 }
 
-/// Модальне вікно відповіді про виконання привычки.
+/// The dialog answering a habit-accomplish request.
 ///
-/// Перше поле — час (передустановлено поточний час). Нижче — чотири варіанти.
-/// Вибір повертає [_HabitAccomplishResult]; скасування — `null`.
+/// The first field is the time (prefilled with now). Below are four options.
+/// A choice returns [_HabitAccomplishResult]; cancelling returns `null`.
 class _HabitAccomplishDialog extends StatefulWidget {
   const _HabitAccomplishDialog();
 
@@ -361,7 +362,7 @@ class _HabitAccomplishDialog extends StatefulWidget {
 }
 
 class _HabitAccomplishDialogState extends State<_HabitAccomplishDialog> {
-  /// Передустановлений час — поточний час користувача (локальний).
+  /// The prefilled time — the user's current (local) time.
   TimeOfDay _time = TimeOfDay.now();
 
   Future<void> _pickTime() async {
@@ -369,7 +370,7 @@ class _HabitAccomplishDialogState extends State<_HabitAccomplishDialog> {
     if (picked != null && mounted) setState(() => _time = picked);
   }
 
-  /// `HH:mm` для показу в полі.
+  /// `HH:mm` as shown in the field.
   String get _timeText {
     final hh = _time.hour.toString().padLeft(2, '0');
     final mm = _time.minute.toString().padLeft(2, '0');
@@ -385,7 +386,7 @@ class _HabitAccomplishDialogState extends State<_HabitAccomplishDialog> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Поле часу — перше. Тап відкриває timepicker.
+            // The time field comes first. A tap opens the time picker.
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
               child: InkWell(
@@ -421,11 +422,11 @@ class _HabitAccomplishDialogState extends State<_HabitAccomplishDialog> {
   }
 }
 
-/// Варіанти відповіді на запит про виконання привычки.
+/// Answer options for a habit-accomplish request.
 ///
-/// [status] — статус для `habit-accomplish` (`completed` / `failed` /
-/// `skipped`). Для «Прочитать» статус `null`: повідомлення лише позначаємо
-/// прочитаним (`POST …/read/`). [label] — текст кнопки.
+/// [status] is the status for `habit-accomplish` (`completed` / `failed` /
+/// `skipped`). For "read" the status is `null`: the message is only marked as
+/// read (`POST …/read/`). [label] is the button text.
 enum _HabitAnswer {
   completed('Выполнена', Icons.check_circle_outline, 'completed'),
   failed('Провалена', Icons.cancel_outlined, 'failed'),
@@ -437,10 +438,10 @@ enum _HabitAnswer {
   final String label;
   final IconData icon;
 
-  /// Статус звіту для сервера; `null` — «прочитать» (лише позначити).
+  /// The report status for the server; `null` means "read" (mark only).
   final String? status;
 
-  /// Колір іконки: «провалена» — червона, решта — за темою.
+  /// The icon colour: "failed" is red, the rest follow the theme.
   Color color(ThemeData theme) => switch (this) {
         _HabitAnswer.failed => theme.colorScheme.error,
         _ => theme.colorScheme.primary,
