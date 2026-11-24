@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 import '../../domain/models/content_type.dart';
 import '../../utils/json.dart';
@@ -29,7 +30,7 @@ class ContentTypeApi extends BaseApi {
 
       return asMapList(response.data).map(ContentType.fromJson).toList();
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося завантажити типи контенту');
+      throw apiException(e, what: 'apiError.contentTypesLoadFailed'.tr());
     }
   }
 

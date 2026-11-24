@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 import '../../domain/models/event.dart';
 import '../../utils/json.dart';
@@ -30,7 +31,7 @@ class CurrentEventApi extends BaseApi {
 
       return asMapList(response.data?['results']).map(Event.fromJson).toList();
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося завантажити поточні событія');
+      throw apiException(e, what: 'apiError.eventsLoadFailed'.tr());
     }
   }
 
@@ -54,7 +55,7 @@ class CurrentEventApi extends BaseApi {
 
       return asMapList(response.data?['results']).map(Event.fromJson).toList();
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося завантажити поточні событія');
+      throw apiException(e, what: 'apiError.eventsLoadFailed'.tr());
     }
   }
 
@@ -84,7 +85,7 @@ class CurrentEventApi extends BaseApi {
 
       return asMapList(response.data?['results']).map(Event.fromJson).toList();
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося завантажити поточні событія');
+      throw apiException(e, what: 'apiError.eventsLoadFailed'.tr());
     }
   }
 
@@ -122,11 +123,11 @@ class CurrentEventApi extends BaseApi {
       );
       final data = response.data;
       if (data == null) {
-        throw const AuthApiException('Порожня відповідь сервера');
+        throw AuthApiException('apiError.emptyResponse'.tr());
       }
       return Event.fromJson(data);
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося завантажити поточні событія');
+      throw apiException(e, what: 'apiError.eventsLoadFailed'.tr());
     }
   }
 
@@ -161,11 +162,11 @@ class CurrentEventApi extends BaseApi {
       );
       final data = response.data;
       if (data == null) {
-        throw const AuthApiException('Порожня відповідь сервера');
+        throw AuthApiException('apiError.emptyResponse'.tr());
       }
       return Event.fromJson(data);
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося завантажити поточні событія');
+      throw apiException(e, what: 'apiError.eventsLoadFailed'.tr());
     }
   }
 
@@ -183,11 +184,11 @@ class CurrentEventApi extends BaseApi {
       );
       final data = response.data;
       if (data == null) {
-        throw const AuthApiException('Порожня відповідь сервера');
+        throw AuthApiException('apiError.emptyResponse'.tr());
       }
       return Event.fromJson(data);
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося завантажити поточні событія');
+      throw apiException(e, what: 'apiError.eventsLoadFailed'.tr());
     }
   }
 
@@ -231,7 +232,7 @@ class CurrentEventApi extends BaseApi {
         ),
       );
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося завантажити поточні событія');
+      throw apiException(e, what: 'apiError.eventsLoadFailed'.tr());
     }
   }
 
@@ -248,7 +249,7 @@ class CurrentEventApi extends BaseApi {
         ),
       );
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося завантажити поточні событія');
+      throw apiException(e, what: 'apiError.eventsLoadFailed'.tr());
     }
   }
 

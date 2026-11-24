@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 import '../../domain/models/condition.dart';
 import '../../utils/json.dart';
@@ -42,7 +43,7 @@ class ConditionApi extends BaseApi {
           .map(Condition.fromJson)
           .toList();
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося завантажити умови');
+      throw apiException(e, what: 'apiError.conditionsLoadFailed'.tr());
     }
   }
 
@@ -64,7 +65,7 @@ class ConditionApi extends BaseApi {
           .map(Condition.fromJson)
           .toList();
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося завантажити умови');
+      throw apiException(e, what: 'apiError.conditionsLoadFailed'.tr());
     }
   }
 
@@ -101,7 +102,7 @@ class ConditionApi extends BaseApi {
         ),
       );
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося завантажити умови');
+      throw apiException(e, what: 'apiError.conditionsLoadFailed'.tr());
     }
   }
 
@@ -118,7 +119,7 @@ class ConditionApi extends BaseApi {
         ),
       );
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося завантажити умови');
+      throw apiException(e, what: 'apiError.conditionsLoadFailed'.tr());
     }
   }
 

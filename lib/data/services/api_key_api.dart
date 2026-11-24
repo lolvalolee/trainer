@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 import '../../domain/models/api_key.dart';
 import '../../utils/json.dart';
@@ -27,7 +28,7 @@ class ApiKeyApi extends BaseApi {
 
       return asMapList(response.data?['results']).map(ApiKey.fromJson).toList();
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося завантажити API-ключі');
+      throw apiException(e, what: 'apiError.apiKeysLoadFailed'.tr());
     }
   }
 
@@ -49,11 +50,11 @@ class ApiKeyApi extends BaseApi {
       );
       final data = response.data;
       if (data == null) {
-        throw const AuthApiException('Порожня відповідь сервера');
+        throw AuthApiException('apiError.emptyResponse'.tr());
       }
       return ApiKey.fromJson(data);
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося завантажити API-ключі');
+      throw apiException(e, what: 'apiError.apiKeysLoadFailed'.tr());
     }
   }
 
@@ -70,7 +71,7 @@ class ApiKeyApi extends BaseApi {
         ),
       );
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося завантажити API-ключі');
+      throw apiException(e, what: 'apiError.apiKeysLoadFailed'.tr());
     }
   }
 

@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 import '../../domain/models/localized_value.dart';
 import '../../domain/models/user_status.dart';
@@ -33,7 +34,7 @@ class UserStatusApi extends BaseApi {
           UserStatus.fromJson(item),
       ];
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося завантажити статуси');
+      throw apiException(e, what: 'apiError.statusesLoadFailed'.tr());
     }
   }
 
@@ -57,11 +58,11 @@ class UserStatusApi extends BaseApi {
 
       final data = response.data;
       if (data == null) {
-        throw const AuthApiException('Сервер не повернув статус');
+        throw AuthApiException('apiError.statusesLoadFailed'.tr());
       }
       return UserStatus.fromJson(data);
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося завантажити статуси');
+      throw apiException(e, what: 'apiError.statusesLoadFailed'.tr());
     }
   }
 
@@ -82,11 +83,11 @@ class UserStatusApi extends BaseApi {
 
       final data = response.data;
       if (data == null) {
-        throw const AuthApiException('Сервер не повернув статус');
+        throw AuthApiException('apiError.statusesLoadFailed'.tr());
       }
       return UserStatus.fromJson(data);
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося завантажити статуси');
+      throw apiException(e, what: 'apiError.statusesLoadFailed'.tr());
     }
   }
 
@@ -105,7 +106,7 @@ class UserStatusApi extends BaseApi {
         ),
       );
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося завантажити статуси');
+      throw apiException(e, what: 'apiError.statusesLoadFailed'.tr());
     }
   }
 

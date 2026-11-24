@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 import '../../domain/models/user_exercise.dart';
 import '../../utils/json.dart';
@@ -36,7 +37,7 @@ class UserExerciseApi extends BaseApi {
           .map(UserExercise.fromJson)
           .toList();
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося завантажити вправи');
+      throw apiException(e, what: 'apiError.exercisesLoadFailed'.tr());
     }
   }
 
@@ -64,11 +65,11 @@ class UserExerciseApi extends BaseApi {
       );
       final data = response.data;
       if (data == null) {
-        throw const AuthApiException('Порожня відповідь сервера');
+        throw AuthApiException('apiError.emptyResponse'.tr());
       }
       return UserExercise.fromJson(data);
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося завантажити вправи');
+      throw apiException(e, what: 'apiError.exercisesLoadFailed'.tr());
     }
   }
 
@@ -109,7 +110,7 @@ class UserExerciseApi extends BaseApi {
         ),
       );
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося завантажити вправи');
+      throw apiException(e, what: 'apiError.exercisesLoadFailed'.tr());
     }
   }
 
@@ -126,7 +127,7 @@ class UserExerciseApi extends BaseApi {
         ),
       );
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося завантажити вправи');
+      throw apiException(e, what: 'apiError.exercisesLoadFailed'.tr());
     }
   }
 

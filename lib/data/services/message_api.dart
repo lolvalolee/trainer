@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 import '../../domain/models/message.dart';
 import '../../domain/models/messages_page.dart';
@@ -41,7 +42,7 @@ class MessageApi extends BaseApi {
         items: items,
       );
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося завантажити повідомлення');
+      throw apiException(e, what: 'apiError.messagesLoadFailed'.tr());
     }
   }
 
@@ -60,7 +61,7 @@ class MessageApi extends BaseApi {
         ),
       );
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося завантажити повідомлення');
+      throw apiException(e, what: 'apiError.messagesLoadFailed'.tr());
     }
   }
 
@@ -83,7 +84,7 @@ class MessageApi extends BaseApi {
         ),
       );
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося завантажити повідомлення');
+      throw apiException(e, what: 'apiError.messagesLoadFailed'.tr());
     }
   }
 
@@ -107,7 +108,7 @@ class MessageApi extends BaseApi {
         ),
       );
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося завантажити повідомлення');
+      throw apiException(e, what: 'apiError.messagesLoadFailed'.tr());
     }
   }
 

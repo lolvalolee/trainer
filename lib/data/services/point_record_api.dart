@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 import '../../domain/models/point_record.dart';
 import 'api_error.dart';
@@ -36,11 +37,11 @@ class PointRecordApi extends BaseApi {
 
       final data = response.data;
       if (data == null) {
-        throw const AuthApiException('Сервер не повернув запис');
+        throw AuthApiException('apiError.requestFailed'.tr());
       }
       return PointRecord.fromJson(data);
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося списати бали');
+      throw apiException(e, what: 'apiError.pointsWriteOffFailed'.tr());
     }
   }
 }

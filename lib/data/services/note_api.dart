@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 import '../../domain/models/note.dart';
 import '../../domain/models/tag.dart';
@@ -31,7 +32,7 @@ class NoteApi extends BaseApi {
 
       return asMapList(response.data?['results']).map(Note.fromJson).toList();
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося завантажити записки');
+      throw apiException(e, what: 'apiError.notesLoadFailed'.tr());
     }
   }
 
@@ -49,7 +50,7 @@ class NoteApi extends BaseApi {
 
       return asMapList(response.data?['results']).map(Tag.fromJson).toList();
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося завантажити записки');
+      throw apiException(e, what: 'apiError.notesLoadFailed'.tr());
     }
   }
 
@@ -85,11 +86,11 @@ class NoteApi extends BaseApi {
       );
       final data = response.data;
       if (data == null) {
-        throw const AuthApiException('Порожня відповідь сервера');
+        throw AuthApiException('apiError.emptyResponse'.tr());
       }
       return Note.fromJson(data);
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося завантажити записки');
+      throw apiException(e, what: 'apiError.notesLoadFailed'.tr());
     }
   }
 

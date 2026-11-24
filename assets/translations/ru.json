@@ -395,5 +395,28 @@
   },
   "encryptedField": {
     "encrypted": "Зашифровано"
+  },
+  "apiError": {
+    "loadFailed": "Не удалось загрузить данные",
+    "serverError": "Сервер вернул ошибку ({})",
+    "serverUnavailable": "Сервер не отвечает. Проверьте соединение",
+    "connectionFailed": "Не удалось соединиться с сервером",
+    "emptyResponse": "Пустой ответ сервера",
+    "exercisesLoadFailed": "Не удалось загрузить упражнения",
+    "habitsLoadFailed": "Не удалось выполнить запрос к привычкам",
+    "conditionsLoadFailed": "Не удалось загрузить условия",
+    "requestFailed": "Не удалось выполнить запрос",
+    "apiKeysLoadFailed": "Не удалось загрузить API-ключи",
+    "scriptsLoadFailed": "Не удалось загрузить скрипты",
+    "versionFailed": "Не удалось узнать версию сервера",
+    "dashboardLoadFailed": "Не удалось загрузить главную",
+    "statusesLoadFailed": "Не удалось загрузить статусы",
+    "messagesLoadFailed": "Не удалось загрузить сообщения",
+    "eventsLoadFailed": "Не удалось загрузить текущие события",
+    "notesLoadFailed": "Не удалось загрузить записки",
+    "formsLoadFailed": "Не удалось загрузить формы",
+    "contentTypesLoadFailed": "Не удалось загрузить типы контента",
+    "pointsWriteOffFailed": "Не удалось списать баллы",
+    "privateSettingsRequestFailed": "Не удалось выполнить запрос к приватным настройкам"
   }
 }

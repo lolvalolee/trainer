@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 import '../../domain/models/encryption_key.dart';
 import '../../utils/json.dart';
@@ -34,7 +35,7 @@ class EncryptionKeyApi extends BaseApi {
           .map(EncryptionKey.fromJson)
           .toList();
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося виконати запит');
+      throw apiException(e, what: 'apiError.requestFailed'.tr());
     }
   }
 
@@ -59,11 +60,11 @@ class EncryptionKeyApi extends BaseApi {
 
       final data = asMap(response.data);
       if (data == null) {
-        throw const AuthApiException('Порожня відповідь сервера');
+        throw AuthApiException('apiError.emptyResponse'.tr());
       }
       return EncryptionKey.fromJson(data);
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося виконати запит');
+      throw apiException(e, what: 'apiError.requestFailed'.tr());
     }
   }
 
@@ -80,7 +81,7 @@ class EncryptionKeyApi extends BaseApi {
         ),
       );
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося виконати запит');
+      throw apiException(e, what: 'apiError.requestFailed'.tr());
     }
   }
 

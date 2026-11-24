@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 import 'api_error.dart';
 import 'base_api.dart';
@@ -32,10 +33,10 @@ class VersionApi extends BaseApi {
         return data['version'] as String;
       }
 
-      throw VersionApiException('Сервер не повернув версію');
+      throw VersionApiException('apiError.versionFailed'.tr());
     } on DioException catch (e) {
       throw VersionApiException(
-        apiErrorMessage(e, what: 'Не вдалося дізнатися версію сервера'),
+        apiErrorMessage(e, what: 'apiError.versionFailed'.tr()),
       );
     }
   }

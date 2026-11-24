@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 import '../../domain/models/handler.dart';
 import '../../utils/json.dart';
@@ -38,7 +39,7 @@ class HandlerApi extends BaseApi {
 
       return asMapList(response.data?['results']).map(Handler.fromJson).toList();
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося завантажити скрипти');
+      throw apiException(e, what: 'apiError.scriptsLoadFailed'.tr());
     }
   }
 

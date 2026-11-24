@@ -395,5 +395,28 @@
   },
   "encryptedField": {
     "encrypted": "Encrypted"
+  },
+  "apiError": {
+    "loadFailed": "Could not load the data",
+    "serverError": "The server returned an error ({})",
+    "serverUnavailable": "The server is not responding. Check the connection",
+    "connectionFailed": "Could not connect to the server",
+    "emptyResponse": "The server sent an empty response",
+    "exercisesLoadFailed": "Could not load the exercises",
+    "habitsLoadFailed": "Could not complete the habit request",
+    "conditionsLoadFailed": "Could not load the conditions",
+    "requestFailed": "Could not complete the request",
+    "apiKeysLoadFailed": "Could not load the API keys",
+    "scriptsLoadFailed": "Could not load the scripts",
+    "versionFailed": "Could not get the server version",
+    "dashboardLoadFailed": "Could not load the main page",
+    "statusesLoadFailed": "Could not load the statuses",
+    "messagesLoadFailed": "Could not load the messages",
+    "eventsLoadFailed": "Could not load the events",
+    "notesLoadFailed": "Could not load the notes",
+    "formsLoadFailed": "Could not load the forms",
+    "contentTypesLoadFailed": "Could not load the content types",
+    "pointsWriteOffFailed": "Could not write the points off",
+    "privateSettingsRequestFailed": "Could not complete the private settings request"
   }
 }

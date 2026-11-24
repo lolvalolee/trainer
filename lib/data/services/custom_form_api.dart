@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 import '../../domain/models/custom_form.dart';
 import '../../utils/json.dart';
@@ -29,7 +30,7 @@ class CustomFormApi extends BaseApi {
           .map(CustomForm.fromJson)
           .toList();
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося завантажити форми');
+      throw apiException(e, what: 'apiError.formsLoadFailed'.tr());
     }
   }
 
@@ -56,11 +57,11 @@ class CustomFormApi extends BaseApi {
       );
       final data = response.data;
       if (data == null) {
-        throw const AuthApiException('Порожня відповідь сервера');
+        throw AuthApiException('apiError.emptyResponse'.tr());
       }
       return CustomForm.fromJson(data);
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося завантажити форми');
+      throw apiException(e, what: 'apiError.formsLoadFailed'.tr());
     }
   }
 
@@ -77,7 +78,7 @@ class CustomFormApi extends BaseApi {
         ),
       );
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося завантажити форми');
+      throw apiException(e, what: 'apiError.formsLoadFailed'.tr());
     }
   }
 

@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 import '../../domain/models/habit.dart';
 import '../../utils/json.dart';
@@ -28,7 +29,7 @@ class HabitApi extends BaseApi {
 
       return asMapList(response.data?['results']).map(Habit.fromJson).toList();
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося виконати запит до привычок');
+      throw apiException(e, what: 'apiError.habitsLoadFailed'.tr());
     }
   }
 
@@ -48,11 +49,11 @@ class HabitApi extends BaseApi {
       );
       final data = response.data;
       if (data == null) {
-        throw const AuthApiException('Порожня відповідь сервера');
+        throw AuthApiException('apiError.emptyResponse'.tr());
       }
       return Habit.fromJson(data);
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося виконати запит до привычок');
+      throw apiException(e, what: 'apiError.habitsLoadFailed'.tr());
     }
   }
 
@@ -83,11 +84,11 @@ class HabitApi extends BaseApi {
       );
       final data = response.data;
       if (data == null) {
-        throw const AuthApiException('Порожня відповідь сервера');
+        throw AuthApiException('apiError.emptyResponse'.tr());
       }
       return Habit.fromJson(data);
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося виконати запит до привычок');
+      throw apiException(e, what: 'apiError.habitsLoadFailed'.tr());
     }
   }
 
@@ -113,7 +114,7 @@ class HabitApi extends BaseApi {
         ),
       );
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося виконати запит до привычок');
+      throw apiException(e, what: 'apiError.habitsLoadFailed'.tr());
     }
   }
 

@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 import '../../domain/models/private_settings.dart';
 import 'api_error.dart';
@@ -25,11 +26,11 @@ class PrivateSettingsApi extends BaseApi {
       );
       final data = response.data;
       if (data == null) {
-        throw const AuthApiException('Порожня відповідь сервера');
+        throw AuthApiException('apiError.emptyResponse'.tr());
       }
       return PrivateSettings.fromJson(data);
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося виконати запит до приватних налаштувань');
+      throw apiException(e, what: 'apiError.privateSettingsRequestFailed'.tr());
     }
   }
 
@@ -48,11 +49,11 @@ class PrivateSettingsApi extends BaseApi {
       );
       final data = response.data;
       if (data == null) {
-        throw const AuthApiException('Порожня відповідь сервера');
+        throw AuthApiException('apiError.emptyResponse'.tr());
       }
       return PrivateSettings.fromJson(data);
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося виконати запит до приватних налаштувань');
+      throw apiException(e, what: 'apiError.privateSettingsRequestFailed'.tr());
     }
   }
 

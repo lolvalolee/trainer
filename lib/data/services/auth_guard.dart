@@ -1,42 +1,42 @@
 import 'dart:async';
 
-/// Единственный сигнал «access-токен не принят» на всё приложение.
+/// The only "access token rejected" signal for the whole app.
 ///
-/// Ставится перехватчиком в [BaseApi] на ответ, который [isExpired] считает
-/// потерей доступа (сейчас — только **401**), от любого api.
+/// It is raised by the interceptor in [BaseApi] on a response that [isExpired]
+/// counts as a lost access (only **401** for now), from any api.
 ///
-/// Слушает его только `AuthRepository`: стирает токены и запоминает, что
-/// сессию снял **сервер** (`sessionExpired`). Дальше по цепочке состояние
-/// получает `AuthCubit` через `AuthRepository.changes`, а навигацию — на
-/// `SessionExpiredScreen` либо на форму входа — выполняет `App`.
-/// Кубиты и экраны на этот поток **не подписаны**.
+/// Only `AuthRepository` listens to it: it wipes the tokens and remembers that
+/// the **server** dropped the session (`sessionExpired`). Down the chain
+/// `AuthCubit` gets the state through `AuthRepository.changes`, and `App` does
+/// the navigation — to `SessionExpiredScreen` or to the login form. The cubits
+/// and screens **do not subscribe** to this stream.
 class AuthGuard {
   AuthGuard._();
 
-  /// Код ответа, на который заводим на экран «сессия истекла».
+  /// The status code that leads to the "session expired" screen.
   ///
-  /// Только **401** (`UNAUTHORIZED`): сервер не принял токен. Добавить сюда
-  /// ещё код — значить «с этого кода тоже уводить на экран ошибки токена»:
+  /// **401** (`UNAUTHORIZED`) only: the server rejected the token. Adding
+  /// another code here means "this code leads to the token error screen too":
   ///
   /// ```dart
   /// static const Set<int> expiredCodes = {401, 403};
   /// ```
   ///
-  /// Расширение — **только эта константа**. Перехватчик и все, кто слушает
-  /// сигнал, ничего больше не знают про коды.
+  /// The extension point is **this constant only**. The interceptor and
+  /// everything that listens to the signal know nothing else about codes.
   static const Set<int> expiredCodes = {401};
 
-  /// Решает, считать ли ответ сервера потерей доступа.
+  /// Decides whether the server's response counts as a lost access.
   static bool isExpired(int? statusCode) =>
       statusCode != null && expiredCodes.contains(statusCode);
 
   static final StreamController<String> _expired =
       StreamController<String>.broadcast();
 
-  /// Адрес сервера, к которому шёл запрос, получивший 401.
+  /// The server address the request that got a 401 was sent to.
   static Stream<String> get expiredChanges => _expired.stream;
 
-  /// Сообщает, что сервер не принял токен.
+  /// Reports that the server rejected the token.
   static void expired(String baseUrl) {
     if (!_expired.isClosed) _expired.add(baseUrl);
   }

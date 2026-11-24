@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 import '../../domain/models/script.dart';
 import '../../utils/json.dart';
@@ -29,7 +30,7 @@ class ScriptApi extends BaseApi {
 
       return asMapList(response.data?['results']).map(Script.fromJson).toList();
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося завантажити скрипти');
+      throw apiException(e, what: 'apiError.scriptsLoadFailed'.tr());
     }
   }
 
@@ -64,7 +65,7 @@ class ScriptApi extends BaseApi {
 
       return Script.fromJson(response.data ?? const {});
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося завантажити скрипти');
+      throw apiException(e, what: 'apiError.scriptsLoadFailed'.tr());
     }
   }
 
@@ -83,7 +84,7 @@ class ScriptApi extends BaseApi {
         ),
       );
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося завантажити скрипти');
+      throw apiException(e, what: 'apiError.scriptsLoadFailed'.tr());
     }
   }
 
@@ -100,7 +101,7 @@ class ScriptApi extends BaseApi {
         ),
       );
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося завантажити скрипти');
+      throw apiException(e, what: 'apiError.scriptsLoadFailed'.tr());
     }
   }
 

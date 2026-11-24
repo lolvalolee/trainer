@@ -395,5 +395,28 @@
   },
   "encryptedField": {
     "encrypted": "Зашифровано"
+  },
+  "apiError": {
+    "loadFailed": "Не вдалося завантажити дані",
+    "serverError": "Сервер повернув помилку ({})",
+    "serverUnavailable": "Сервер не відповідає. Перевірте зʼєднання",
+    "connectionFailed": "Не вдалося зʼєднатися із сервером",
+    "emptyResponse": "Порожня відповідь сервера",
+    "exercisesLoadFailed": "Не вдалося завантажити вправи",
+    "habitsLoadFailed": "Не вдалося виконати запит до звичок",
+    "conditionsLoadFailed": "Не вдалося завантажити умови",
+    "requestFailed": "Не вдалося виконати запит",
+    "apiKeysLoadFailed": "Не вдалося завантажити API-ключі",
+    "scriptsLoadFailed": "Не вдалося завантажити скрипти",
+    "versionFailed": "Не вдалося дізнатися версію сервера",
+    "dashboardLoadFailed": "Не вдалося завантажити головну",
+    "statusesLoadFailed": "Не вдалося завантажити статуси",
+    "messagesLoadFailed": "Не вдалося завантажити повідомлення",
+    "eventsLoadFailed": "Не вдалося завантажити поточні події",
+    "notesLoadFailed": "Не вдалося завантажити записки",
+    "formsLoadFailed": "Не вдалося завантажити форми",
+    "contentTypesLoadFailed": "Не вдалося завантажити типи контенту",
+    "pointsWriteOffFailed": "Не вдалося списати бали",
+    "privateSettingsRequestFailed": "Не вдалося виконати запит до приватних налаштувань"
   }
 }

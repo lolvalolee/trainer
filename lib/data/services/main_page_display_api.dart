@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 import '../../domain/models/main_page_display_item.dart';
 import '../../utils/json.dart';
@@ -35,7 +36,7 @@ class MainPageDisplayApi extends BaseApi {
           .map(MainPageDisplayItem.fromJson)
           .toList();
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося завантажити головну');
+      throw apiException(e, what: 'apiError.dashboardLoadFailed'.tr());
     }
   }
 
@@ -57,7 +58,7 @@ class MainPageDisplayApi extends BaseApi {
         ),
       );
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося завантажити головну');
+      throw apiException(e, what: 'apiError.dashboardLoadFailed'.tr());
     }
   }
 
