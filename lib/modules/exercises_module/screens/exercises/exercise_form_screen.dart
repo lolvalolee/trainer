@@ -15,11 +15,12 @@ import '../../../custom_form_module/cubits/custom_forms/custom_forms_cubit.dart'
 import '../../cubits/exercises/exercises_cubit.dart';
 import '../../../../widgets/app_core/submit_button.dart';
 
-/// Форма вправи — окремий екран, спільний для створення й редагування.
+/// The exercise form — a separate screen shared by creation and editing.
 ///
-/// Зберігає сама: по «Зберегти» кличе кубіт, при успіху закривається, при
-/// помилці лишається й показує текст. [exerciseId] порожній — створення,
-/// інакше — редагування (вправу беремо зі стану кубіта за id).
+/// It saves by itself: "Save" calls the cubit, the screen closes on success and
+/// stays with the server's text on failure. An empty [exerciseId] means
+/// creation; otherwise it is editing (the exercise is taken from the cubit
+/// state by id).
 class ExerciseFormScreen extends StatefulWidget {
   const ExerciseFormScreen({super.key, this.exerciseId});
 
@@ -33,17 +34,17 @@ class _ExerciseFormScreenState extends State<ExerciseFormScreen> {
   final ExercisesCubit _cubit = Modular.get<ExercisesCubit>();
   final CustomFormsCubit _formsCubit = Modular.get<CustomFormsCubit>();
 
-  /// Что поле отправит в `name`: не трогали / очистили / поменяли.
+  /// What the field will send in `name`: not touched / cleared / changed.
   EncryptedFieldValue _name = const EncryptedValueUnchanged();
 
-  /// Начальное значение для [EncryptedTextField] (режим редактирования).
+  /// The initial value for [EncryptedTextField] (editing mode).
   LocalizedValue? _initialName;
 
-  /// Довільні поля `extra_data` з унікальним id для стабільних ключів.
+  /// Free-form `extra_data` fields with a unique id for stable keys.
   final List<_ExtraEntry> _extraFields = [];
   int _nextExtraId = 0;
 
-  /// Вибрана произвольная форма — з неї підставляємо поля.
+  /// The chosen custom form — its fields are inserted from it.
   int? _selectedFormId;
 
   bool _saving = false;
@@ -55,7 +56,7 @@ class _ExerciseFormScreenState extends State<ExerciseFormScreen> {
     super.initState();
     final exercise = _findExercise();
     _initialName = exercise?.name;
-    // Заповнюємо extra_data, якщо редагуємо наявну вправу.
+    // Fill in extra_data when editing an existing exercise.
     final extra = exercise?.extraData;
     if (extra != null) {
       for (final entry in extra.entries) {
@@ -71,12 +72,12 @@ class _ExerciseFormScreenState extends State<ExerciseFormScreen> {
         );
       }
     }
-    // Форми потрібні для вибору у табі extra_data. Вантажимо самі, якщо
-    // даних ще немає — не сподіваємось на попередні екрани.
+    // The forms are needed for the picker on the extra_data tab. They are
+    // loaded here when missing — previous screens are not relied on.
     if (_formsCubit.state is! CustomFormsReady) _formsCubit.load();
   }
 
-  /// Дістає вправу зі стану кубіта за id (список уже завантажено).
+  /// Finds the exercise in the cubit state by id (the list is already loaded).
   UserExercise? _findExercise() {
     final id = widget.exerciseId;
     if (id == null) return null;
@@ -88,7 +89,7 @@ class _ExerciseFormScreenState extends State<ExerciseFormScreen> {
     return null;
   }
 
-  /// Орієнтовний тип значення з `extra_data` (для відображення в редакторі).
+  /// A rough type of an `extra_data` value (for display in the editor).
   ExtraFieldType _inferType(Object? value) {
     if (value is int) return ExtraFieldType.integer;
     if (value is DateTime) return ExtraFieldType.datetime;
@@ -98,10 +99,11 @@ class _ExerciseFormScreenState extends State<ExerciseFormScreen> {
     return ExtraFieldType.string;
   }
 
-  /// Додає поля вибраної форми у `extra_data`.
+  /// Adds the chosen form's fields to `extra_data`.
   ///
-  /// Беремо `name` і `data_type` з визначень форми, `field_label` — як підпис.
-  /// Поля, чиє імʼя вже є, не чіпаємо; решту додаємо в кінець списку.
+  /// `name` and `data_type` come from the form items, `field_label` is used as
+  /// the label. Fields whose name already exists are left alone; the rest are
+  /// appended to the list.
   void _applyForm(CustomForm form) {
     setState(() {
       _selectedFormId = form.id;
@@ -125,7 +127,7 @@ class _ExerciseFormScreenState extends State<ExerciseFormScreen> {
   Future<void> _save() async {
     if (_saving) return;
 
-    // Лише заповнені поля — порожні рядки у словник не додаємо.
+    // Filled fields only — empty rows are not added to the map.
     final extraData = <String, dynamic>{
       for (final entry in _extraFields)
         if (entry.field.isFilled)
@@ -134,11 +136,11 @@ class _ExerciseFormScreenState extends State<ExerciseFormScreen> {
 
     final name = _name;
 
-    // Создание: пустое имя — сохранять нечего.
+    // Creation: an empty name leaves nothing to save.
     if (!_isEdit && name is! EncryptedValueChanged) return;
 
-    // Правка, но имя не меняли — отправляем прежнее как есть (`PUT` — полная
-    // замена, без `name` сервер его обнулит).
+    // Editing without touching the name — the previous value is sent as is
+    // (`PUT` is a full replacement; without `name` the server would wipe it).
     if (_isEdit && name is EncryptedValueUnchanged && _initialName == null) {
       return;
     }
@@ -195,7 +197,7 @@ class _ExerciseFormScreenState extends State<ExerciseFormScreen> {
                 ),
               ),
               const SizedBox(height: 12),
-              // Кнопка збереження — спільна, внизу, поза табами.
+              // The save button is shared, at the bottom, outside the tabs.
               SubmitButton(
                 label: 'common.save'.tr(),
                 saving: _saving,
@@ -207,14 +209,16 @@ class _ExerciseFormScreenState extends State<ExerciseFormScreen> {
         ),
       );
 
-  /// Перший таб — усе, крім `extra_data`: назва та вибір ключів.
+  /// The first tab — everything except `extra_data`: the name and key
+  /// selection.
   Widget _basicTab() => SingleChildScrollView(
         padding: const EdgeInsets.symmetric(vertical: 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Шифроване поле + вибір ключів — разом, як один блок.
-            // Правка без пароля ключа → поле недоступне, текст не затирається.
+            // The encrypted field + key selection — together, as one block.
+            // Editing without a key password makes the field disabled; the text
+            // is not overwritten.
             EncryptedTextField(
               label: 'exercises.name'.tr(),
               initialValue: _initialName,
@@ -227,14 +231,14 @@ class _ExerciseFormScreenState extends State<ExerciseFormScreen> {
         ),
       );
 
-  /// Другий таб — довільні дані `extra_data`.
+  /// The second tab — free-form `extra_data`.
   Widget _extraTab() => SingleChildScrollView(
         padding: const EdgeInsets.symmetric(vertical: 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Селектор стежить за станом кубіта: форми вантажаться в initState
-            // цього екрана, тож щойно прийдуть — список одразу зʼявиться.
+            // The picker watches the cubit state: the forms load in this
+            // screen's initState, so the list appears as soon as they arrive.
             BlocBuilder<CustomFormsCubit, CustomFormsState>(
               bloc: _formsCubit,
               builder: (context, state) {
@@ -266,11 +270,11 @@ class _ExerciseFormScreenState extends State<ExerciseFormScreen> {
       );
 }
 
-/// Вибір произвольной форми — першим полем таба «Додаткові дані».
+/// The custom form picker — the first field of the extra data tab.
 ///
-/// Показує розшифровані назви форм; вибір застосовує батько ([onSelected]).
-/// Показується **завжди** (одразу при переході на таб); якщо форм немає —
-/// лишається недоступним із підказкою.
+/// Shows decrypted form names; the parent applies the choice ([onSelected]).
+/// Shown **always** (right when the tab is opened); with no forms it stays
+/// disabled with a hint.
 class _FormPicker extends StatelessWidget {
   const _FormPicker({
     required this.forms,
@@ -287,7 +291,7 @@ class _FormPicker extends StatelessWidget {
     final hasForms = forms.isNotEmpty;
 
     return DropdownButtonFormField<int>(
-      // Значення — id форми; ключ показуємо розшифрованим.
+      // The value is the form id; the name is shown decrypted.
       initialValue: hasForms ? selectedId : null,
       isDense: true,
       decoration: InputDecoration(
@@ -323,7 +327,7 @@ class _FormPicker extends StatelessWidget {
   }
 }
 
-/// Рядок `extra_data` з унікальним id для стабільного ключа у списку.
+/// An `extra_data` row with a unique id for a stable list key.
 class _ExtraEntry {
   const _ExtraEntry(this.uid, this.field);
 
@@ -334,7 +338,7 @@ class _ExtraEntry {
       _ExtraEntry(uid, field ?? this.field);
 }
 
-/// Редактор довільних даних `extra_data`.
+/// The editor for free-form `extra_data`.
 class _ExtraFieldsEditor extends StatelessWidget {
   const _ExtraFieldsEditor({
     required this.entries,
