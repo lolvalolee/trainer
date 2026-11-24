@@ -210,10 +210,11 @@
     "action": "Action",
     "till": "Until",
     "message": "Notification text",
-    "script": "Script",
+    "script": "Run script",
     "created": "Condition created",
     "pickTime": "Pick a time",
     "durationRequired": "Enter a duration",
-    "scriptRequired": "Pick a script from the list"
+    "scriptRequired": "Pick a script from the list",
+    "applyPoints": "Apply points"
   }
 }

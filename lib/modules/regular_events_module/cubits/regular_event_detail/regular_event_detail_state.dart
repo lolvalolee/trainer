@@ -1,6 +1,7 @@
 part of 'regular_event_detail_cubit.dart';
 
-/// Стан умов регулярної події (окремо від подій — невдача тут не ховає таби).
+/// The state of a regular event's conditions (separate from the events, so a
+/// failure here does not hide the tabs).
 sealed class RegularEventConditionsState extends Equatable {
   const RegularEventConditionsState();
 
@@ -30,7 +31,7 @@ class RegularEventConditionsFailed extends RegularEventConditionsState {
   List<Object?> get props => [message];
 }
 
-/// Стан екрана деталей регулярної події.
+/// The state of the regular event details screen.
 sealed class RegularEventDetailState extends Equatable {
   const RegularEventDetailState();
 
@@ -49,13 +50,14 @@ class RegularEventDetailReady extends RegularEventDetailState {
     this.conditions = const RegularEventConditionsLoading(),
   });
 
-  /// Події, привʼязані до регулярної події (`/api/event/?regular_event=`).
+  /// The events attached to the regular event
+  /// (`/api/event/?regular_event=`).
   final List<Event> events;
 
-  /// Помилка завантаження подій (`null`, якщо все гаразд).
+  /// The events loading error (`null` when everything is fine).
   final String? eventsError;
 
-  /// Стан умов — для другого таба.
+  /// The conditions state — for the second tab.
   final RegularEventConditionsState conditions;
 
   RegularEventDetailReady copyWith({

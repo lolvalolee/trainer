@@ -284,7 +284,7 @@ class _ConditionsTab extends StatelessWidget {
   /// The key password by name — to decrypt the condition's object name.
   final String? Function(String name) passwordFor;
 
-  /// Повторити завантаження після помилки.
+  /// Retry the loading after an error.
   final VoidCallback onRetry;
 
   /// Open the condition form.
