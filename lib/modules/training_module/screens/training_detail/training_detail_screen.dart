@@ -9,15 +9,17 @@ import '../../../../domain/models/training.dart';
 import '../../../../widgets/app_core/app_page.dart';
 import '../../cubits/training/training_detail_cubit.dart';
 
-/// Тривалість одного підходу в секундах.
-/// Тимчасово 10 — щоб не чекати цілу хвилину під час тестів.
+/// The duration of one set in seconds.
+/// Temporarily 10 — so nobody waits a whole minute while testing.
 const _exerciseDuration = 10;
 
-/// Екран тренировки: показує поточну вправу кругом і веде таймер.
+/// The training screen: shows the current exercise in a circle and runs a
+/// timer.
 ///
-/// Дані (яку вправу показувати) бере з [TrainingDetailCubit] — окремий запит
-/// за цією тренировкою. Сам таймер — це тимчасовий стан віджета, тому живе
-/// тут, а не в кубіті: після виходу з екрана він не потрібен.
+/// The data (which exercise to show) comes from [TrainingDetailCubit] — a
+/// request of its own for this training. The timer itself is screen-local state,
+/// so it lives here rather than in the cubit: it is useless once the screen is
+/// gone.
 class TrainingDetailScreen extends StatefulWidget {
   const TrainingDetailScreen({super.key, required this.trainingId});
 
@@ -57,10 +59,11 @@ class _TrainingDetailScreenState extends State<TrainingDetailScreen> {
       );
 }
 
-/// Що вибрав користувач у діалозі після відліку.
+/// What the user chose in the dialog after the countdown.
 enum _FinishAction { done, skip, cancel }
 
-/// Тіло екрана для завантаженої тренировки: вибирає вправу й малює круг.
+/// The body of the screen for a loaded training: picks the exercise and draws
+/// the circle.
 class _TrainingBody extends StatefulWidget {
   const _TrainingBody({
     required this.training,
@@ -80,9 +83,9 @@ class _TrainingBodyState extends State<_TrainingBody> {
   Timer? _timer;
   int _secondsLeft = _exerciseDuration;
 
-  /// Активна вправа: серед невиконаних і непропущених беремо ту, у якої
-  /// найменший `position`. Якщо таких немає — `null` (усі виконано чи
-  /// пропущено): показувати першу пропущену було б неправильно.
+  /// The active exercise: among the not done and not skipped ones the smallest
+  /// `position` wins. `null` when there is none (all done or skipped): showing
+  /// the first skipped one would be wrong.
   TrainingExercise? get _currentExercise {
     final pending = widget.training.exercises
         .where((e) => !e.done && !e.isSkipped)
@@ -97,8 +100,8 @@ class _TrainingBodyState extends State<_TrainingBody> {
   @override
   void didUpdateWidget(covariant _TrainingBody oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // Після «Зроблено» приходить оновлене тренування (вправа стала done).
-    // Скидаємо таймер, щоб нову вправу показувати з повним відліком.
+    // After "Done" an updated training arrives (the exercise is done now). The
+    // timer is reset so the next exercise starts with a full countdown.
     if (!identical(oldWidget.training, widget.training)) {
       _resetTimer();
     }
@@ -116,10 +119,11 @@ class _TrainingBodyState extends State<_TrainingBody> {
     if (mounted) setState(() => _secondsLeft = _exerciseDuration);
   }
 
-  /// Запускає відлік на [_exerciseDuration] секунд.
+  /// Starts the countdown for [_exerciseDuration] seconds.
   ///
-  /// Поки таймер іде, повторні натискання ігноруються. Коли час вийшов —
-  /// показуємо діалог і скидаємо відлік, щоб вправу можна було повторити.
+  /// While the timer runs, repeated taps are ignored. When the time is up the
+  /// dialog is shown and the countdown is reset, so the exercise can be
+  /// repeated.
   void _startTimer() {
     if (_running) return;
     setState(() => _secondsLeft = _exerciseDuration);
@@ -165,8 +169,8 @@ class _TrainingBodyState extends State<_TrainingBody> {
 
     if (!mounted) return;
 
-    // «Скасувати» або закриття діалогу (null) нічого не змінюють — лишаємо ту
-    // саму вправу зі свіжим відліком.
+    // "Cancel" or closing the dialog (`null`) changes nothing — the same
+    // exercise stays, with a fresh countdown.
     if (action == null || action == _FinishAction.cancel) {
       _resetTimer();
       return;
@@ -176,8 +180,8 @@ class _TrainingBodyState extends State<_TrainingBody> {
         ? await widget.cubit.markDone(widget.trainingId, exercise)
         : await widget.cubit.markSkipped(widget.trainingId, exercise);
 
-    // Кубит при успіху сам принесе оновлене тренування, відлік скине
-    // didUpdateWidget. При невдачі просто показуємо підказку.
+    // On success the cubit brings an updated training and `didUpdateWidget`
+    // resets the countdown. On failure a notice is shown.
     if (!ok && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('common.unknownError'.tr())),
@@ -189,7 +193,7 @@ class _TrainingBodyState extends State<_TrainingBody> {
   Widget build(BuildContext context) {
     final exercise = _currentExercise;
     if (exercise == null) {
-      // Немає вправ узагалі або всі виконані/пропущені — це різні підказки.
+      // No exercises at all, or all done/skipped — two different hints.
       final text = widget.training.exercises.isEmpty
           ? 'training.empty'
           : 'training.allDone';
@@ -212,7 +216,8 @@ class _TrainingBodyState extends State<_TrainingBody> {
   }
 }
 
-/// Круг із прогрес-кільцем навколо, назвою вправи та таймером усередині.
+/// A circle with a progress ring around it, the exercise name and the timer
+/// inside.
 class _ExerciseCircle extends StatelessWidget {
   const _ExerciseCircle({
     required this.title,
@@ -241,7 +246,7 @@ class _ExerciseCircle extends StatelessWidget {
         child: Stack(
           alignment: Alignment.center,
           children: [
-            // Фон кільця.
+            // The ring's background.
             SizedBox(
               width: size,
               height: size,
@@ -253,7 +258,7 @@ class _ExerciseCircle extends StatelessWidget {
                 ),
               ),
             ),
-            // Прогрес.
+            // The progress.
             SizedBox(
               width: size,
               height: size,
