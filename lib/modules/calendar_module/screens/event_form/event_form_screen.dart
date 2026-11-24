@@ -20,19 +20,19 @@ import '../../../core/auth_cubit.dart';
 import '../../cubits/event_form/event_form_cubit.dart';
 import '../../../../widgets/app_core/submit_button.dart';
 
-/// Форма события — створення й редагування в одному екрані.
+/// The event form — creation and editing on one screen.
 ///
-/// Поля: `title` (шифроване — `TextField` + набір ключів), `start`, `end`,
-/// `regular_event` (вибір регулярної події) і `extra_data` (довільні поля).
-/// [eventId] порожній — створення; інакше — редагування, событие довантажує
-/// [EventFormCubit] за id.
+/// Fields: `title` (encrypted — `TextField` plus key selection), `start`,
+/// `end`, `regular_event` (regular event pick) and `extra_data` (free-form
+/// fields). An empty [eventId] means creation; otherwise it is editing and
+/// [EventFormCubit] loads the event by id.
 class EventFormScreen extends StatefulWidget {
   const EventFormScreen({super.key, this.eventId, this.regularEventId});
 
-  /// Событие для редагування; `null` — режим створення.
+  /// The event to edit; `null` means creation mode.
   final int? eventId;
 
-  /// Попередньо вибрана регулярна подія (коли прийшли з її екрана).
+  /// A preselected regular event (when coming from its screen).
   final int? regularEventId;
 
   @override
@@ -43,39 +43,42 @@ class _EventFormScreenState extends State<EventFormScreen> {
   final EventFormCubit _cubit = Modular.get<EventFormCubit>();
   final AuthCubit _auth = Modular.get<AuthCubit>();
 
-  /// Репозиторій регулярних подій — лише заради списку для поля
-  /// `regular_event`. Оголошений у модулі календаря (див. `CalendarModule`).
+  /// The regular event repository — only for the `regular_event` field's list.
+  /// Declared in the calendar module (see `CalendarModule`).
   late final RegularEventRepository _regularEvents =
       Modular.get<RegularEventRepository>();
 
-  /// Что поля формы отправят в `title`: не трогали / очистили / поменяли.
+  /// What the form fields will send in `title`: not touched / cleared /
+  /// changed.
   EncryptedFieldValue _title = const EncryptedValueUnchanged();
 
-  /// Начальное значение для [EncryptedTextField] (в режиме редактирования).
+  /// The initial value for [EncryptedTextField] (in editing mode).
   LocalizedValue? _initialTitle;
 
-  /// Довільні поля `extra_data` з унікальним id для стабільних ключів.
+  /// Free-form `extra_data` fields with a unique id for stable keys.
   final List<_ExtraEntry> _extraFields = [];
   int _nextExtraId = 0;
 
-  /// Обраний час у **локальних** компонентах; ISO з офсетом будуємо при
-  /// збереженні, як `AssignToMainPageTab`.
+  /// The picked time in **local** components; the ISO string with an offset is
+  /// built on save, like `AssignToMainPageTab` does.
   DateTime? _start;
   DateTime? _end;
 
-  /// Вибрана регулярна подія (id).
+  /// The chosen regular event (id).
   int? _regularEventId;
 
-  /// Список регулярних подій для випадаючого поля.
+  /// The regular event list for the dropdown.
   List<RegularEvent> _regularEventOptions = const [];
 
   bool _saving = false;
 
-  /// Чи вже заповнили поля з завантаженого события (щоб не робити це двічі).
+  /// Whether the fields were already filled from the loaded event (so it is
+  /// not done twice).
   bool _filled = false;
 
-  /// Чужі id — щоб понимать, чи змінилися `start`/`end`/`regular_event`
-  /// відносно того, що прийшло з сервера (в `PATCH` іде лише диф).
+  /// The original values — to tell whether `start`/`end`/`regular_event`
+  /// changed relative to what came from the server (`PATCH` sends only the
+  /// diff).
   String? _initialStart;
   String? _initialEnd;
   int? _initialRegularEvent;
@@ -97,18 +100,18 @@ class _EventFormScreenState extends State<EventFormScreen> {
     super.dispose();
   }
 
-  /// Вантажить регулярні події для поля `regular_event`.
+  /// Loads the regular events for the `regular_event` field.
   Future<void> _loadRegularEvents() async {
     try {
       final events = await _regularEvents.fetchEvents();
       if (!mounted) return;
       setState(() => _regularEventOptions = events);
     } catch (_) {
-      // Просто лишимо поле порожнім — событие все одно можна зберегти.
+      // The field is simply left empty — the event can still be saved.
     }
   }
 
-  /// Заповнює поля з события (один раз, у режимі редагування).
+  /// Fills the fields from the event (once, in editing mode).
   void _fillFrom(Event event) {
     if (_filled) return;
     _filled = true;
@@ -140,11 +143,11 @@ class _EventFormScreenState extends State<EventFormScreen> {
 
   DateTime? _parse(String? iso) => iso == null ? null : DateTime.tryParse(iso);
 
-  /// ISO з офсетом зони профілю або `null`, якщо час не обрано.
+  /// ISO with the profile timezone offset, or `null` when no time is picked.
   String? _iso(DateTime? value) =>
       value == null ? null : toIsoWithTimezone(value, _auth.state.user?.timezone);
 
-  /// Орієнтовний тип значення з `extra_data` (для відображення в редакторі).
+  /// A rough type of an `extra_data` value (for display in the editor).
   ExtraFieldType _inferType(Object? value) {
     if (value is int) return ExtraFieldType.integer;
     if (value is String && DateTime.tryParse(value) != null) {
@@ -156,10 +159,10 @@ class _EventFormScreenState extends State<EventFormScreen> {
   Future<void> _save() async {
     if (_saving) return;
 
-    // Пусто (только пробельные) — отправляем `title: null`, сервер сам
-    // решит, принять ли; его `detail` покажем. Своих фраз не придумываем.
-    // `null` здесь — «очищено», а `EncryptedValueUnchanged` — «не трогали»:
-    // в `PATCH` такое поле в тело не входит вообще.
+    // Empty (whitespace only) sends `title: null`; the server decides whether
+    // to accept it and its `detail` is shown. No wording of our own.
+    // `null` here means "cleared", while `EncryptedValueUnchanged` means "not
+    // touched": such a field does not enter a `PATCH` body at all.
     final titleValue = _title;
     final Map<String, dynamic>? title =
         titleValue is EncryptedValueChanged ? titleValue.value.toJson() : null;
@@ -174,7 +177,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
       return;
     }
 
-    // Лише заповнені поля — порожні рядки у словник не додаємо.
+    // Filled fields only — empty rows are not added to the map.
     final extraData = <String, dynamic>{
       for (final entry in _extraFields)
         if (entry.field.isFilled)
@@ -188,7 +191,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
 
     final Event? saved;
     if (_isEdit) {
-      // `PATCH` — це диф: отправляем лишь то, что реально изменили.
+      // `PATCH` is a diff: only what actually changed is sent.
       saved = await _cubit.update(
         id: widget.eventId!,
         title: titleValue is EncryptedValueUnchanged ? null : title,
@@ -250,8 +253,9 @@ class _EventFormScreenState extends State<EventFormScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Шифроване поле — вся логика в `EncryptedTextField`
-                  // (disabled без пароля, заглушка не пишется, диф).
+                  // The encrypted field — all the logic is in
+                  // `EncryptedTextField` (disabled without a password, no
+                  // placeholder written, diffing).
                   EncryptedTextField(
                     label: 'Назва',
                     initialValue: _initialTitle,
@@ -308,9 +312,9 @@ class _EventFormScreenState extends State<EventFormScreen> {
       );
 }
 
-/// Поле вибору регулярної події (`regular_event`).
+/// The regular event picker (`regular_event`).
 ///
-/// Показує розшифровані назви; «— не привʼязане —» очищає поле.
+/// Shows decrypted titles; "— not linked —" clears the field.
 class _RegularEventPicker extends StatelessWidget {
   const _RegularEventPicker({
     required this.events,
@@ -320,7 +324,7 @@ class _RegularEventPicker extends StatelessWidget {
 
   final List<RegularEvent> events;
 
-  /// Вибраний id; `null` — не привʼязане ні до чого.
+  /// The chosen id; `null` means not linked to anything.
   final int? selectedId;
   final ValueChanged<int?> onSelected;
 
@@ -351,7 +355,7 @@ class _RegularEventPicker extends StatelessWidget {
       );
 }
 
-/// Рядок `extra_data` з унікальним id для стабільного ключа у списку.
+/// An `extra_data` row with a unique id for a stable list key.
 class _ExtraEntry {
   const _ExtraEntry(this.uid, this.field);
 
@@ -362,7 +366,7 @@ class _ExtraEntry {
       _ExtraEntry(uid, field ?? this.field);
 }
 
-/// Редактор довільних даних `extra_data`.
+/// The editor for free-form `extra_data`.
 class _ExtraFieldsEditor extends StatelessWidget {
   const _ExtraFieldsEditor({
     required this.entries,
