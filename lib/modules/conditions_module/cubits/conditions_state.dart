@@ -1,6 +1,6 @@
 part of 'conditions_cubit.dart';
 
-/// `sealed` — компілятор простежить, щоб `switch` обробив усі стани.
+/// `sealed` — the compiler checks that a `switch` handles every state.
 sealed class ConditionsState extends Equatable {
   const ConditionsState();
 
@@ -17,8 +17,8 @@ class ConditionsReady extends ConditionsState {
 
   final List<Condition> conditions;
 
-  /// Текст останньої невдалої дії (видалення). Екран показує його один раз
-  /// через [ConditionsCubit.takeError]. `null` — помилок немає.
+  /// The text of the last failed action (a delete). The screen shows it once
+  /// through [ConditionsCubit.takeError]. `null` means no errors.
   final String? error;
 
   ConditionsReady withError(String? error) =>

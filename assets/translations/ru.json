@@ -26,7 +26,11 @@
     "title": "Вход",
     "email": "Email",
     "password": "Пароль",
-    "submit": "Войти"
+    "submit": "Войти",
+    "sessionExpired": "Сессия истекла",
+    "expiredReason": "Сервер не принял токен доступа",
+    "expiredHint": "Войдите снова, чтобы продолжить работу.",
+    "goToLogin": "Перейти ко входу"
   },
   "dashboard": {
     "title": "Главная",
@@ -250,7 +254,10 @@
     "pickTime": "Выберите время",
     "durationRequired": "Введите длительность",
     "scriptRequired": "Выберите скрипт из списка",
-    "applyPoints": "Начислить баллы"
+    "applyPoints": "Начислить баллы",
+    "title": "Условия",
+    "empty": "Условий пока нет",
+    "objectFallback": "Объект #{}"
   },
   "habits": {
     "title": "Привычки",

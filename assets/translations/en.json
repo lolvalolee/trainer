@@ -26,7 +26,11 @@
     "title": "Login",
     "email": "Email",
     "password": "Password",
-    "submit": "Sign in"
+    "submit": "Sign in",
+    "sessionExpired": "Session expired",
+    "expiredReason": "The server rejected the access token",
+    "expiredHint": "Sign in again to continue.",
+    "goToLogin": "Go to login"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -250,7 +254,10 @@
     "pickTime": "Pick a time",
     "durationRequired": "Enter a duration",
     "scriptRequired": "Pick a script from the list",
-    "applyPoints": "Apply points"
+    "applyPoints": "Apply points",
+    "title": "Conditions",
+    "empty": "No conditions yet",
+    "objectFallback": "Object #{}"
   },
   "habits": {
     "title": "Habits",

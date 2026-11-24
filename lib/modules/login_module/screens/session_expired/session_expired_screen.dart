@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../data/services/auth_guard.dart';
@@ -6,15 +7,15 @@ import '../../../../widgets/app_core/app_button.dart';
 import '../../../../widgets/app_core/app_page.dart';
 import '../../login_routes_config.dart';
 
-/// Экран «сессия истекла».
+/// The "session expired" screen.
 ///
-/// Отдельный экран, а не сообщение на месте: сервер не принял access-токен
-/// ([AuthGuard.isExpired] — сейчас это только 401), и с любого экрана
-/// приложения пользователя приводит **сюда**, а не на форму входа сразу.
-/// Так человек понимает, что случилось, и одним нажатием возвращается во вход.
+/// A separate screen rather than an inline message: the server rejected the
+/// access token ([AuthGuard.isExpired] — 401 only, for now), and from any screen
+/// of the app the user is brought **here**, not to the login form at once. That
+/// way the person understands what happened and returns to login in one tap.
 ///
-/// Решение «уводить сюда» принимается в одном месте — `App`
-/// (`_leaveToLoginOnSignOut`), экраны про токен ничего не знают.
+/// The decision "bring the user here" is made in one place — `App`
+/// (`_leaveToLoginOnSignOut`); the screens know nothing about the token.
 class SessionExpiredScreen extends StatelessWidget with NavigateMixin {
   const SessionExpiredScreen({super.key});
 
@@ -23,8 +24,8 @@ class SessionExpiredScreen extends StatelessWidget with NavigateMixin {
     final theme = Theme.of(context);
 
     return AppPage(
-      title: 'Сессия истекла',
-      // Аккаунт уже недействителен — меню с выходом тут неуместно.
+      title: 'login.sessionExpired'.tr(),
+      // The account is no longer valid — the sign-out menu is out of place.
       showAccountMenu: false,
       child: Center(
         child: Column(
@@ -37,19 +38,19 @@ class SessionExpiredScreen extends StatelessWidget with NavigateMixin {
             ),
             const SizedBox(height: 16),
             Text(
-              'Сервер не принял токен доступа',
+              'login.expiredReason'.tr(),
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium,
             ),
             const SizedBox(height: 8),
             Text(
-              'Войдите снова, чтобы продолжить работу.',
+              'login.expiredHint'.tr(),
               textAlign: TextAlign.center,
               style: theme.textTheme.labelSmall,
             ),
             const SizedBox(height: 24),
             AppButton(
-              label: 'Перейти до входу',
+              label: 'login.goToLogin'.tr(),
               onPressed: () => navigateReplaceAll(LoginRoute()),
             ),
           ],

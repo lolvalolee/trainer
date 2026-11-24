@@ -1,12 +1,12 @@
 import '../routes_interface.dart';
 
-/// Маршрути модуля входу.
+/// The routes of the login module.
 class LoginRoutesConfig {
   static const String route = '/';
   static const String moduleRoute = '/loginModule/';
 }
 
-/// Екран входу. Сюди веде заставка, якщо користувач не авторизований.
+/// The login screen. The splash leads here when the user is not authorised.
 class LoginRoute extends RouteDestination {
   static const String scheme = '${LoginRoutesConfig.route}login';
 
@@ -14,12 +14,11 @@ class LoginRoute extends RouteDestination {
   String path() => '${LoginRoutesConfig.moduleRoute}login';
 }
 
-/// Экран «сессия истекла».
+/// The "session expired" screen.
 ///
-/// Сюда приводит серверный отказ по токену (`AuthGuard.isExpired`, сейчас —
-/// только 401) с любого экрана, кроме входа. Отдельный маршрут, а не форма
-/// входа: пользователь должен увидеть, что произошло, прежде чем вводить
-/// пароль заново.
+/// A token rejection (`AuthGuard.isExpired`, 401 only, for now) from any screen
+/// except login leads here. A separate route rather than the login form: the
+/// user must see what happened before typing the password again.
 class SessionExpiredRoute extends RouteDestination {
   static const String scheme = '${LoginRoutesConfig.route}session-expired';
 

@@ -9,10 +9,11 @@ import '../../../../widgets/app_core/app_page.dart';
 import '../../../core/auth_cubit.dart';
 import '../../../dashboard_module/dashboard_routes_config.dart';
 
-/// Екран входу.
+/// The login screen.
 ///
-/// Зовнішній вигляд навмисно простий: важлива не краса, а потік —
-/// ввести email і пароль, отримати токен через [AuthCubit], піти на dashboard.
+/// The look is deliberately plain: the flow matters, not the beauty — enter the
+/// email and the password, get a token through [AuthCubit], go to the
+/// dashboard.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -39,7 +40,7 @@ class _LoginScreenState extends State<LoginScreen> with NavigateMixin {
       password: _password.text,
     );
 
-    // Після await контекст міг стати недійсним — перевіряємо перед навігацією.
+    // After the await the context may be gone — checked before navigating.
     if (!mounted) return;
     if (ok) navigateReplaceAll(DashboardRoute());
   }
@@ -50,7 +51,7 @@ class _LoginScreenState extends State<LoginScreen> with NavigateMixin {
 
     return AppPage(
       title: 'login.title'.tr(),
-      // На вході акаунт ще не залогінений — меню з виходом тут недоречне.
+      // Nobody is signed in on this screen — the sign-out menu is out of place.
       showAccountMenu: false,
       child: BlocBuilder<AuthCubit, AuthState>(
         bloc: _cubit,

@@ -26,7 +26,11 @@
     "title": "Вхід",
     "email": "Email",
     "password": "Пароль",
-    "submit": "Увійти"
+    "submit": "Увійти",
+    "sessionExpired": "Сесія завершилась",
+    "expiredReason": "Сервер не прийняв токен доступу",
+    "expiredHint": "Увійдіть знову, щоб продовжити роботу.",
+    "goToLogin": "Перейти до входу"
   },
   "dashboard": {
     "title": "Головна",
@@ -250,7 +254,10 @@
     "pickTime": "Виберіть час",
     "durationRequired": "Введіть тривалість",
     "scriptRequired": "Виберіть скрипт зі списку",
-    "applyPoints": "Нарахувати бали"
+    "applyPoints": "Нарахувати бали",
+    "title": "Умови",
+    "empty": "Умов поки немає",
+    "objectFallback": "Обʼєкт #{}"
   },
   "habits": {
     "title": "Звички",

@@ -5,10 +5,10 @@ import 'login_routes_config.dart';
 import 'screens/login/login_screen.dart';
 import 'screens/session_expired/session_expired_screen.dart';
 
-/// Фіча «вхід».
+/// The login feature.
 ///
-/// Не оголошує власних binds: стан авторизації ([AuthCubit]) спільний для
-/// всього застосунку і живе в [CoreModule].
+/// It declares no binds of its own: the auth state ([AuthCubit]) is shared by the
+/// whole app and lives in [CoreModule].
 class LoginModule extends Module {
   @override
   List<Module> get imports => [CoreModule()];

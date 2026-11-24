@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_modular/flutter_modular.dart';
@@ -11,11 +12,11 @@ import '../../../../widgets/app_core/app_page.dart';
 import '../../../../widgets/app_core/deciphered_text.dart';
 import '../../cubits/conditions_cubit.dart';
 
-/// Огляд усіх умов (`GET /api/condition/`).
+/// An overview of every condition (`GET /api/condition/`).
 ///
-/// Показує правила з усіх секцій одним списком: назву привʼязаного обʼєкта,
-/// людяний опис правила й технічні теги (секція / подія / дія) — щоб було
-/// видно, що саме налаштовано.
+/// It shows the rules of all sections in one list: the linked object's name,
+/// the human-readable description of the rule and the technical tags
+/// (section / event / action) — so it is clear what exactly is configured.
 class ConditionsScreen extends StatefulWidget {
   const ConditionsScreen({super.key});
 
@@ -33,13 +34,13 @@ class _ConditionsScreenState extends State<ConditionsScreen> {
     _cubit.load();
   }
 
-  /// Модальне вікно дій над умовою. Поки одна дія — «Удалить».
+  /// The condition action dialog. There is one action for now — delete.
   Future<void> _openActions(Condition condition) async {
     final delete = await showActionsDialog<bool>(
       context,
-      actions: const [
+      actions: [
         DialogAction(
-          label: 'Удалить',
+          label: 'common.delete'.tr(),
           icon: Icons.delete_outline,
           destructive: true,
           value: true,
@@ -50,8 +51,8 @@ class _ConditionsScreenState extends State<ConditionsScreen> {
 
     final ok = await _cubit.delete(condition.id);
     if (!mounted) return;
-    // Текст помилки — той, що повернув сервер (`detail`), своїх фраз не
-    // вигадуємо. Успіх окремо не озвучуємо: умова просто зникає зі списку.
+    // The error text is the server's own (`detail`); no wording of our own.
+    // Success is not announced: the condition simply disappears from the list.
     if (!ok) {
       final error = _cubit.takeError();
       if (error != null) AppNotice.error(error);
@@ -60,7 +61,7 @@ class _ConditionsScreenState extends State<ConditionsScreen> {
 
   @override
   Widget build(BuildContext context) => AppPage(
-        title: 'Условия',
+        title: 'conditions.title'.tr(),
         child: BlocBuilder<ConditionsCubit, ConditionsState>(
           bloc: _cubit,
           builder: (context, state) => switch (state) {
@@ -69,15 +70,15 @@ class _ConditionsScreenState extends State<ConditionsScreen> {
               ),
             ConditionsFailed(:final message) => AppMessage(
                 icon: Icons.error_outline,
-                title: 'Помилка',
+                title: 'common.error'.tr(),
                 subtitle: message,
-                actionLabel: 'Повторити',
+                actionLabel: 'common.retry'.tr(),
                 onAction: _cubit.load,
               ),
             ConditionsReady(:final conditions) => conditions.isEmpty
-                ? const AppMessage(
+                ? AppMessage(
                     icon: Icons.rule_outlined,
-                    title: 'Умов поки немає',
+                    title: 'conditions.empty'.tr(),
                   )
                 : RefreshIndicator(
                     onRefresh: _cubit.load,
@@ -97,7 +98,7 @@ class _ConditionsScreenState extends State<ConditionsScreen> {
       );
 }
 
-/// Картка одного правила.
+/// One rule card.
 class _ConditionCard extends StatelessWidget {
   const _ConditionCard({
     required this.condition,
@@ -108,7 +109,7 @@ class _ConditionCard extends StatelessWidget {
   final Condition condition;
   final String? Function(String name) passwordFor;
 
-  /// Відкриває модальне вікно дій; поки в ньому лише «Удалить».
+  /// Opens the action dialog; it holds the delete only, for now.
   final VoidCallback onActions;
 
   @override
@@ -132,17 +133,18 @@ class _ConditionCard extends StatelessWidget {
                   child: DecipheredText(
                     value: condition.objectName,
                     style: theme.textTheme.titleMedium,
-                    emptyText: 'Обʼєкт #${condition.objectId ?? '?'}',
+                    emptyText: 'conditions.objectFallback'
+                        .tr(args: ['${condition.objectId ?? '?'}']),
                   ),
                 ),
                 Text(
                   '#${condition.id}',
                   style: theme.textTheme.labelSmall,
                 ),
-                // Шестерінка — модальне вікно дій над умовою.
+                // The action icon opens the condition action dialog.
                 IconButton(
                   icon: const Icon(Icons.settings_outlined),
-                  tooltip: 'Налаштування',
+                  tooltip: 'common.settings'.tr(),
                   onPressed: onActions,
                 ),
               ],
@@ -167,7 +169,7 @@ class _ConditionCard extends StatelessWidget {
     );
   }
 
-  /// Технічний тег; порожні значення не показуємо.
+  /// A technical tag; empty values are not shown.
   Widget _tag(String value) {
     if (value.isEmpty) return const SizedBox.shrink();
     return Chip(

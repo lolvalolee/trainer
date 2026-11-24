@@ -8,9 +8,9 @@ import 'conditions_routes_config.dart';
 import 'cubits/conditions_cubit.dart';
 import 'screens/conditions/conditions_screen.dart';
 
-/// Фіча «умови»: свій api, репозиторій, кубіт і екран-огляд.
+/// The conditions feature: its own api, repository, cubit and overview screen.
 ///
-/// Залежить від [AuthRepository] (з [CoreModule]) — щоб брати `access`-токен.
+/// It depends on [AuthRepository] (from [CoreModule]) for the `access` token.
 class ConditionsModule extends Module {
   @override
   List<Module> get imports => [CoreModule()];

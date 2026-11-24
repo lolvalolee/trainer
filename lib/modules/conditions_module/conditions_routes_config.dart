@@ -1,12 +1,12 @@
 import '../routes_interface.dart';
 
-/// Маршрути модуля умов.
+/// The routes of the conditions module.
 class ConditionsRoutesConfig {
   static const String route = '/';
   static const String moduleRoute = '/conditionsModule/';
 }
 
-/// Список умов. Сюди веде пункт «Інструменти → Условия».
+/// The condition list. The "Tools → Conditions" menu item leads here.
 class ConditionsListRoute extends RouteDestination {
   static const String scheme = '${ConditionsRoutesConfig.route}list';
 

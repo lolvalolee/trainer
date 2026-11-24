@@ -7,11 +7,11 @@ import '../../../domain/models/condition.dart';
 
 part 'conditions_state.dart';
 
-/// Стан списку умов.
+/// The state of the condition list.
 ///
-/// Тягне всі умови одразу (без фільтра по обʼєкту) — це екран-огляд з
-/// пункту «Інструменти». Записи лише читаються: редагування й видалення
-/// на цьому екрані не передбачені.
+/// It pulls every condition at once (no filter by object) — this is the
+/// overview screen under "Tools". The entries are read and deleted from here;
+/// editing is not supported.
 class ConditionsCubit extends Cubit<ConditionsState> {
   ConditionsCubit({required ConditionRepository repository})
       : _repository = repository,
@@ -19,8 +19,8 @@ class ConditionsCubit extends Cubit<ConditionsState> {
 
   final ConditionRepository _repository;
 
-  /// Текст останньої невдалої дії. Екран забирає його **один раз**, щоб не
-  /// показувати ту саму помилку на кожній перебудові.
+  /// The text of the last failed action. The screen takes it **once**, so the
+  /// same error is not shown on every rebuild.
   String? takeError() {
     final current = state;
     if (current is! ConditionsReady || current.error == null) return null;
@@ -29,10 +29,10 @@ class ConditionsCubit extends Cubit<ConditionsState> {
     return error;
   }
 
-  /// Видаляє умову. `false`, якщо сервер відмовив; текст помилки —
-  /// в [takeError] (сервер сам пояснює причину в `detail`).
+  /// Deletes a condition. `false` when the server refused; the error text is in
+  /// [takeError] (the server explains the reason in `detail`).
   ///
-  /// При невдачі список не перечитуємо: він і так не змінився.
+  /// On failure the list is not reloaded: it did not change anyway.
   Future<bool> delete(int id) async {
     try {
       await _repository.delete(id);
@@ -48,7 +48,7 @@ class ConditionsCubit extends Cubit<ConditionsState> {
     }
   }
 
-  /// Запамʼятовує текст помилки в стані, не втрачаючи список.
+  /// Remembers the error text in the state without losing the list.
   void _rememberError(String message) {
     if (isClosed) return;
     final current = state;
@@ -60,7 +60,7 @@ class ConditionsCubit extends Cubit<ConditionsState> {
     await _reload();
   }
 
-  /// Перечитує список, не скидаючи його в `Loading` (після видалення).
+  /// Reloads the list without dropping it to `Loading` (after a delete).
   Future<void> _reload() async {
     try {
       final conditions = await _repository.fetchAll();
