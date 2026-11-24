@@ -12,12 +12,11 @@ import '../../../private_settings_module/cubits/private_settings_cubit.dart';
 import '../settings/settings_screen.dart';
 import '../../../../widgets/app_core/submit_button.dart';
 
-/// Профіль користувача у трьох табах: «Профіль», «Приватні налаштування»
-/// і «Налаштування».
+/// The user profile in three tabs: profile, private settings and app settings.
 ///
-/// Профіль і приватні налаштування зберігаються власною кнопкою
-/// (`PATCH /api/profile/` і `PATCH /api/private-settings/`); налаштування
-/// застосунку (тема, мова) застосовуються одразу.
+/// The profile and the private settings are saved by their own button
+/// (`PATCH /api/profile/` and `PATCH /api/private-settings/`); the app settings
+/// (theme, language) apply immediately.
 class ProfileEditScreen extends StatelessWidget {
   const ProfileEditScreen({super.key});
 
@@ -50,15 +49,15 @@ class ProfileEditScreen extends StatelessWidget {
       );
 }
 
-/// Таб «Профіль»: поля профілю та власна кнопка «Зберегти».
+/// The profile tab: profile fields and their own save button.
 ///
-/// Поля відповідають контракту `PATCH /api/profile/`:
-/// - `first_name`, `last_name` — текстові;
-/// - `telegram_nickname` — текстовий;
-/// - `timezone` — вибір зі списку зон `timezone`;
-/// - `language` — вибір мови (`uk`, `en`, `ru`);
-/// - `image` — показати поточне; заміна файлу поки не підтримується (немає
-///   пакета вибору файлів), тому поле лишається без змін.
+/// The fields follow the `PATCH /api/profile/` contract:
+/// - `first_name`, `last_name` — text;
+/// - `telegram_nickname` — text;
+/// - `timezone` — a pick from the `timezone` zone list;
+/// - `language` — a language pick (`uk`, `en`, `ru`);
+/// - `image` — the current one is shown; replacing the file is not supported
+///   yet (there is no file picker package), so the field stays unchanged.
 class _ProfileTab extends StatefulWidget {
   const _ProfileTab();
 
@@ -70,7 +69,7 @@ class _ProfileTabState extends State<_ProfileTab>
     with AutomaticKeepAliveClientMixin {
   final AuthCubit _auth = Modular.get<AuthCubit>();
 
-  /// Мови, які реально підтримує застосунок.
+  /// The languages the app actually supports.
   static const List<String> _languages = ['uk', 'en', 'ru'];
 
   late final TextEditingController _firstName;
@@ -104,7 +103,7 @@ class _ProfileTabState extends State<_ProfileTab>
     super.dispose();
   }
 
-  /// Порожній рядок шлемо як `null`, щоб сервер скидав поле.
+  /// An empty string is sent as `null`, so the server resets the field.
   String? _orNull(String value) {
     final trimmed = value.trim();
     return trimmed.isEmpty ? null : trimmed;
@@ -129,11 +128,12 @@ class _ProfileTabState extends State<_ProfileTab>
     }
   }
 
-  /// `telegram_nickname`: порожній рядок (або лише пробіли) перетворюємо на
-  /// `null`, щоб сервер скидав поле, а не зберігав порожній рядок.
+  /// `telegram_nickname`: an empty string (or whitespace only) becomes `null`,
+  /// so the server resets the field instead of storing an empty string.
   String? get _telegramValue => _orNull(_telegram.text);
 
-  /// Повний URL поточного зображення профілю (сервер віддає відносний шлях).
+  /// The full URL of the current profile image (the server sends a relative
+  /// path).
   String? get _imageUrl {
     final image = _auth.state.user?.image;
     if (image == null || image.isEmpty) return null;
@@ -143,7 +143,7 @@ class _ProfileTabState extends State<_ProfileTab>
     return '${_auth.baseUrl}$image';
   }
 
-  /// Список зон `timezone`. Захищено від випадку, коли базу не ініціалізовано.
+  /// The `timezone` zone list. Guarded against an uninitialised database.
   List<String> get _zones {
     try {
       return tz.timeZoneDatabase.locations.keys.toList()..sort();
@@ -158,8 +158,9 @@ class _ProfileTabState extends State<_ProfileTab>
     return BlocBuilder<AuthCubit, AuthState>(
       bloc: _auth,
       builder: (context, state) {
-        // Обрана зона могла не потрапити до списку (база не ініціалізована) —
-        // тоді додаємо її, щоб Dropdown не впав на невідомому значенні.
+        // The chosen zone may be missing from the list (uninitialised
+        // database) — it is added so the dropdown does not crash on an unknown
+        // value.
         final zoneItems = {
           if (_timezone != null) _timezone!,
           ..._zones,
@@ -232,7 +233,7 @@ class _ProfileTabState extends State<_ProfileTab>
   }
 }
 
-/// Таб «Приватні налаштування»: редагування єдиного запису з власною кнопкою.
+/// The private settings tab: editing the single record with its own button.
 class _PrivateSettingsTab extends StatefulWidget {
   const _PrivateSettingsTab();
 
@@ -247,8 +248,8 @@ class _PrivateSettingsTabState extends State<_PrivateSettingsTab>
   final _handlerRepo = TextEditingController();
   bool _busy = false;
 
-  /// Чи вже заповнили поле значенням із сервера, щоб повторні `Ready`-стани
-  /// (напр. після збереження) не перезаписували введене.
+  /// Whether the field was already filled from the server, so repeated `Ready`
+  /// states (e.g. after saving) do not overwrite what was typed.
   bool _prefilled = false;
 
   @override
@@ -281,7 +282,7 @@ class _PrivateSettingsTabState extends State<_PrivateSettingsTab>
     if (ok) {
       AppNotice.success('Збережено');
     } else {
-      // Текст с сервера, своей фразы не придумываем.
+      // The server's text; no wording of our own.
       AppNotice.error(
         _cubit.takeSaveError() ?? 'common.unknownError'.tr(),
       );
@@ -353,10 +354,10 @@ class _PrivateSettingsTabState extends State<_PrivateSettingsTab>
   }
 }
 
-/// Таб «Налаштування»: тема й мова застосунку.
+/// The app settings tab: theme and language.
 ///
-/// Переиспользує [SettingsBody] — вміст без [AppPage], тож він спокійно
-/// вбудовується в таб.
+/// Reuses [SettingsBody] — the content without [AppPage], so it embeds into a
+/// tab cleanly.
 class _AppSettingsTab extends StatelessWidget {
   const _AppSettingsTab();
 
@@ -364,7 +365,7 @@ class _AppSettingsTab extends StatelessWidget {
   Widget build(BuildContext context) => const SettingsBody();
 }
 
-/// Кругле зображення профілю або заглушка, якщо картинки немає.
+/// The round profile image, or a placeholder when there is none.
 class _Avatar extends StatelessWidget {
   const _Avatar({required this.imageUrl});
 
