@@ -12,13 +12,14 @@ import '../../../core/user_socket_cubit.dart';
 
 part 'messages_state.dart';
 
-/// Стан списку повідомлень.
+/// The state of the message list.
 ///
-/// Лише тягне список із репозиторію й перекладає результат у стан.
+/// It only pulls the list from the repository and turns the result into a
+/// state.
 ///
-/// Також слухає [UserSocketCubit]: коли канал повідомляє про зміни обʼєктів
-/// типу [Message.verboseName], список оновлюється на місці (upsert), без
-/// повторного запиту до сервера.
+/// It also listens to [UserSocketCubit]: when the socket reports changes of
+/// objects of type [Message.verboseName], the list is updated in place (upsert),
+/// without another request to the server.
 class MessagesCubit extends Cubit<MessagesState> {
   MessagesCubit({
     required MessageRepository repository,
@@ -32,8 +33,8 @@ class MessagesCubit extends Cubit<MessagesState> {
   StreamSubscription<UserSocketMessage>? _socketSub;
 
   Future<void> load() async {
-    // Не скидаємо у `Loading`, якщо вже маємо дані: панель показує бейдж, і
-    // блимати спінером на кожному перечитуванні не варто.
+    // Not reset to `Loading` when data is already there: the bar shows a badge,
+    // and blinking a spinner on every reload is not worth it.
     if (state is! MessagesReady) emit(const MessagesLoading());
     try {
       final page = await _repository.fetchMessages();
@@ -46,8 +47,8 @@ class MessagesCubit extends Cubit<MessagesState> {
     }
   }
 
-  /// Позначає повідомлення прочитаним, прибирає його зі списку й зменшує
-  /// лічильник (для бейджа). Повертає `true` при успіху.
+  /// Marks a message as read, drops it from the list and decrements the counter
+  /// (for the badge). Returns `true` on success.
   Future<bool> markRead(int id) async {
     try {
       await _repository.markRead(id);
@@ -60,8 +61,9 @@ class MessagesCubit extends Cubit<MessagesState> {
     return true;
   }
 
-  /// Відповідає на питання [answer] повідомлення [id]
-  /// (`notification_question`). При успіху прибирає повідомлення зі списку.
+  /// Answers the question [answer] of the message [id]
+  /// (`notification_question`). On success the message is dropped from the
+  /// list.
   Future<bool> answer({required int id, required String answer}) async {
     try {
       await _repository.answer(id: id, answer: answer);
@@ -74,11 +76,11 @@ class MessagesCubit extends Cubit<MessagesState> {
     return true;
   }
 
-  /// Звітує про виконання привычки за повідомленням [id]
-  /// (`POST /api/message/<id>/habit-accomplish/`). Повертає `true` при успіху.
+  /// Reports the habit completion for the message [id]
+  /// (`POST /api/message/<id>/habit-accomplish/`). Returns `true` on success.
   ///
-  /// Після успіху повідомлення вважається обробленим — прибираємо його зі
-  /// списку, як і при «прочитати».
+  /// On success the message counts as handled — it is dropped from the list,
+  /// exactly as on "read".
   Future<bool> accomplish({
     required int id,
     required String date,
@@ -95,7 +97,8 @@ class MessagesCubit extends Cubit<MessagesState> {
     return true;
   }
 
-  /// Прибирає повідомлення [id] зі стану й зменшує лічильник (для бейджа).
+  /// Drops the message [id] from the state and decrements the counter (for the
+  /// badge).
   void _removeFromList(int id) {
     if (isClosed) return;
     final current = state;
@@ -112,16 +115,16 @@ class MessagesCubit extends Cubit<MessagesState> {
     }
   }
 
-  /// Реагує на повідомлення каналу: якщо це зміни повідомлень — оновлюємо
-  /// список. Інші `objectType` ігноруємо.
+  /// Handles a socket message: message changes update the list. Other
+  /// `objectType`s are ignored.
   ///
-  /// Беремо лише десктопний транспорт ([Message.transportDesktop]) і лише
-  /// непрочитані: прочитане повідомлення не додаємо, а вже наявне — прибираємо.
+  /// Only the desktop transport ([Message.transportDesktop]) is taken, and only
+  /// unread messages: a read one is not added, and an existing one is dropped.
   void _onSocketMessage(UserSocketMessage message) {
     if (message.objectType != Message.verboseName) return;
 
-    // Розбираємо лише «десктопні» зміни; решта нам не цікава. Один хибний
-    // елемент не має валити обробку решти — тому парсимо з try.
+    // Only "desktop" changes are parsed; the rest do not matter. One malformed
+    // item must not break the others, hence the try.
     final incoming = <Message>[];
     for (final item in message.data) {
       final map = asMap(item);
@@ -132,25 +135,25 @@ class MessagesCubit extends Cubit<MessagesState> {
           incoming.add(parsed);
         }
       } catch (_) {
-        // Пропускаємо некоректний елемент.
+        // A malformed item is skipped.
       }
     }
     if (incoming.isEmpty) return;
 
-    // Оновлюємо лише коли список уже показано: інакше `load()` однаково
-    // принесе свіжі дані.
+    // Update only once the list is on screen: otherwise `load()` brings fresh
+    // data anyway.
     final state = this.state;
     if (state is! MessagesReady || isClosed) return;
 
-    // TODO: лічильник зараз лишаємо як є — розберімося з ним окремо.
+    // TODO: the counter is left as is for now — deal with it separately.
     final merged = _merge(state.messages, incoming);
     emit(MessagesReady(merged, count: state.count));
   }
 
-  /// Зливає [incoming] у [current] за `id`: непрочитані — додає/замінює,
-  /// прочитані — прибирає. Лічильник дорівнює довжині списку.
+  /// Merges [incoming] into [current] by `id`: unread ones are added or
+  /// replaced, read ones dropped. The counter equals the list length.
   ///
-  /// Обʼєкти, яких немає в [incoming], лишаються як були.
+  /// Objects absent from [incoming] stay as they were.
   List<Message> _merge(List<Message> current, List<Message> incoming) {
     final byId = {for (final message in current) message.id: message};
     for (final message in incoming) {
