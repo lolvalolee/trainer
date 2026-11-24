@@ -3,11 +3,12 @@ import 'package:flutter/foundation.dart' show kDebugMode, kIsWeb;
 
 import 'auth_guard.dart';
 
-/// Общая основа всех `*_api.dart`: `Dio` + базовая адреса из одного места.
+/// The shared base of every `*_api.dart`: `Dio` plus the base address from one
+/// place.
 ///
-/// Раньше в каждом из 18 api лежали одинаковые конструктор, поля
-/// `_dio`/`_baseUrl` и константа адреса. Теперь api наследует [BaseApi] и
-/// объявляет только своё:
+/// Each of the 18 apis used to carry the same constructor, the `_dio`/`_baseUrl`
+/// fields and the address constant. Now an api extends [BaseApi] and declares
+/// only its own part:
 ///
 /// ```dart
 /// class UserStatusApi extends BaseApi {
@@ -18,37 +19,39 @@ import 'auth_guard.dart';
 /// }
 /// ```
 ///
-/// Доступ к полям — [dio], [baseUrl], [url]. Поле `baseUrl` открыто
-/// намеренно: часть api отдаёт его наружу (сборка полных URL медиа), а одна
-/// константа адреса на всё приложение живёт здесь.
+/// The fields are reached through [dio], [baseUrl] and [url]. `baseUrl` is
+/// public on purpose: some apis expose it (to build full media URLs), and the
+/// single address constant for the whole app lives here.
 abstract class BaseApi {
   BaseApi({Dio? dio, String? baseUrl})
       : dio = _withAuthGuard(dio ?? Dio(), baseUrl ?? resolvedBaseUrl),
         baseUrl = baseUrl ?? resolvedBaseUrl;
 
-  /// То же, но **без** перехватчика токенов.
+  /// The same, but **without** the token interceptor.
   ///
-  /// Нужно api, чей эндпоинт не требует авторизации: 401 от него — не признак
-  /// просроченного access-токена (см. `VersionApi`). Иначе «я не знаю версию
-  /// сервера» выкидывало бы пользователя с экрана «сессия истекла».
+  /// Needed by an api whose endpoint requires no auth: a 401 from it does not
+  /// mean an expired access token (see `VersionApi`). Otherwise "I cannot read
+  /// the server version" would throw the user to the expired-session screen.
   BaseApi.withNoAuthGuard({Dio? dio, String? baseUrl})
       : dio = dio ?? Dio(),
         baseUrl = baseUrl ?? resolvedBaseUrl;
 
-  /// Вешает перехватчик на [dio]: ответ, который [AuthGuard.isExpired]
-  /// считает потерей доступа (сейчас — только **401**), значит, что
-  /// access-токен не принят. Такой ответ касается всех api сразу, поэтому
-  /// сигнал о нём живёт здесь, а не в каждом репозитории и кубите.
+  /// Attaches the interceptor to [dio]: a response that
+  /// [AuthGuard.isExpired] counts as a lost access (currently **401** only)
+  /// means the access token was rejected. Such a response concerns every api
+  /// at once, so the signal lives here rather than in each repository and
+  /// cubit.
   ///
-  /// Проверка стоит в **обоих** обработчиках, и это не дублирование:
-  /// - `onError` — обычный путь. `validateStatus` по умолчанию пропускает
-  ///   только 2xx, поэтому 401 Dio превращает в `DioException.badResponse`
-  ///   и пускает по цепочке ошибок, а `onResponse` вызывается лишь для 2xx;
-  /// - `onResponse` — страховка на случай, если конкретный [dio] настроен с
-  ///   `validateStatus`, принимающим 4xx: тогда ответ придёт не ошибкой.
+  /// The check is present in **both** handlers, and that is not duplication:
+  /// - `onError` is the normal path. The default `validateStatus` accepts 2xx
+  ///   only, so Dio turns a 401 into `DioException.badResponse` and runs the
+  ///   error chain, while `onResponse` is called for 2xx only;
+  /// - `onResponse` is a safety net for a [dio] configured with a
+  ///   `validateStatus` that accepts 4xx: the response then arrives as a
+  ///   success.
   ///
-  /// Без ветки `onError` отказ по токену **не ловился вообще** — экран
-  /// «сессия истекла» не открывался никогда.
+  /// Without the `onError` branch a token rejection was **not caught at all** —
+  /// the expired-session screen never opened.
   static Dio _withAuthGuard(Dio dio, String baseUrl) {
     dio.interceptors.add(
       InterceptorsWrapper(
@@ -69,24 +72,24 @@ abstract class BaseApi {
     return dio;
   }
 
-  /// Базовая адреса бекенду.
+  /// The backend base address.
   ///
-  /// Задаётся при сборке `--dart-define=API_BASE_URL=...`. Пустая строка
-  /// (типично) — это **относительные** запросы к тому же хосту, с которого
-  /// открыто приложение: так работает и за ngrok/прокси, и в проде, когда
-  /// фронт и API на одном домене. Абсолютный адрес указывай только если API
-  /// действительно отдельно.
+  /// Set at build time with `--dart-define=API_BASE_URL=...`. An empty string
+  /// (the usual case) means **relative** requests to the same host the app was
+  /// opened from: that works behind ngrok/proxies and in production, where the
+  /// frontend and the API share a domain. Give an absolute address only when
+  /// the API really lives separately.
   static const String defaultBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
     defaultValue: '',
   );
 
-  /// Адрес, который реально используется: явный [defaultBaseUrl], иначе —
-  /// локальный бекенд для веба в отладке, иначе относительные запросы.
+  /// The address actually used: the explicit [defaultBaseUrl], otherwise the
+  /// local backend for web in debug, otherwise relative requests.
   ///
-  /// Веб в debug по умолчанию стучится на `http://127.0.0.1:8000`, чтобы
-  /// `flutter run -d chrome` работал на любом порту. Другой порт — без правки
-  /// кода: `--dart-define=API_BASE_URL=http://127.0.0.1:8080`.
+  /// Web in debug calls `http://127.0.0.1:8000` by default, so
+  /// `flutter run -d chrome` works on any port. Another port needs no code
+  /// change: `--dart-define=API_BASE_URL=http://127.0.0.1:8080`.
   static String get resolvedBaseUrl {
     if (defaultBaseUrl.isNotEmpty) return defaultBaseUrl;
     if (kIsWeb && kDebugMode) return 'http://127.0.0.1:8000';
@@ -95,10 +98,10 @@ abstract class BaseApi {
 
   final Dio dio;
 
-  /// Базовая адреса сервера. Публичная: часть api отдаёт её наружу, чтобы
-  /// собрать полный URL медиа (сервер присылает `image` относительным путём).
+  /// The server base address. Public: some apis expose it to build a full media
+  /// URL (the server sends `image` as a relative path).
   final String baseUrl;
 
-  /// Полный URL: `baseUrl` + путь вида `/api/...`.
+  /// A full URL: `baseUrl` plus a path like `/api/...`.
   String url(String path) => '$baseUrl$path';
 }
