@@ -68,7 +68,22 @@
     "allDone": "All exercises completed",
     "timeUpTitle": "Time is up",
     "timeUpQuestion": "Exercise completed?",
-    "createTitle": "New training"
+    "createTitle": "New training",
+    "listTitle": "Trainings",
+    "tabExercises": "Exercises",
+    "tabEvent": "Event",
+    "tabAssignToMainPage": "Home page",
+    "exercises": "Exercises",
+    "exercise": "Exercise",
+    "count": "Sets",
+    "start": "Start",
+    "end": "Finish",
+    "regularEvent": "Regular event",
+    "selectRegularEvent": "Pick a regular event",
+    "noEvents": "No regular events yet",
+    "pickDateTime": "Pick a date and time",
+    "created": "Training created",
+    "createError": "Could not create the training"
   },
   "encryptionKeys": {
     "title": "Encryption keys",
@@ -270,5 +285,28 @@
     "updated": "Event updated",
     "pickStart": "Pick a start time",
     "endBeforeStart": "The finish is earlier than the start"
+  },
+  "assignToMainPage": {
+    "displayFrom": "Show from",
+    "displayTo": "Show until"
+  },
+  "tags": {
+    "hint": "Add tags"
+  },
+  "notes": {
+    "title": "Notes",
+    "empty": "No notes yet",
+    "createTitle": "New note",
+    "text": "Text",
+    "comment": "Note",
+    "tags": "Tags",
+    "created": "Note created",
+    "createError": "Could not create the note"
+  },
+  "messages": {
+    "title": "Messages",
+    "empty": "No messages yet",
+    "read": "Read",
+    "markRead": "Mark as read"
   }
 }

@@ -68,7 +68,22 @@
     "allDone": "Все упражнения выполнены",
     "timeUpTitle": "Время вышло",
     "timeUpQuestion": "Упражнение выполнено?",
-    "createTitle": "Новая тренировка"
+    "createTitle": "Новая тренировка",
+    "listTitle": "Список тренировок",
+    "tabExercises": "Упражнения",
+    "tabEvent": "Событие",
+    "tabAssignToMainPage": "На главную",
+    "exercises": "Упражнения",
+    "exercise": "Упражнение",
+    "count": "Подходов",
+    "start": "Начало",
+    "end": "Завершение",
+    "regularEvent": "Регулярное событие",
+    "selectRegularEvent": "Выберите регулярное событие",
+    "noEvents": "Регулярных событий пока нет",
+    "pickDateTime": "Выберите дату и время",
+    "created": "Тренировка создана",
+    "createError": "Не удалось создать тренировку"
   },
   "encryptionKeys": {
     "title": "Ключи шифрования",
@@ -270,5 +285,28 @@
     "updated": "Событие обновлено",
     "pickStart": "Выберите время начала",
     "endBeforeStart": "Время завершения раньше начала"
+  },
+  "assignToMainPage": {
+    "displayFrom": "Показывать с",
+    "displayTo": "Показывать до"
+  },
+  "tags": {
+    "hint": "Добавить теги"
+  },
+  "notes": {
+    "title": "Заметки",
+    "empty": "Заметок пока нет",
+    "createTitle": "Новая заметка",
+    "text": "Текст",
+    "comment": "Заметка",
+    "tags": "Теги",
+    "created": "Заметка создана",
+    "createError": "Не удалось создать заметку"
+  },
+  "messages": {
+    "title": "Сообщения",
+    "empty": "Сообщений пока нет",
+    "read": "Прочитано",
+    "markRead": "Отметить прочитанным"
   }
 }

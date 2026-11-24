@@ -68,7 +68,22 @@
     "allDone": "Усі вправи виконано",
     "timeUpTitle": "Час вийшов",
     "timeUpQuestion": "Вправу виконано?",
-    "createTitle": "Нове тренування"
+    "createTitle": "Нове тренування",
+    "listTitle": "Список тренувань",
+    "tabExercises": "Вправи",
+    "tabEvent": "Подія",
+    "tabAssignToMainPage": "На головну",
+    "exercises": "Вправи",
+    "exercise": "Вправа",
+    "count": "Підходів",
+    "start": "Початок",
+    "end": "Завершення",
+    "regularEvent": "Регулярна подія",
+    "selectRegularEvent": "Виберіть регулярну подію",
+    "noEvents": "Регулярних подій поки немає",
+    "pickDateTime": "Виберіть дату й час",
+    "created": "Тренування створено",
+    "createError": "Не вдалося створити тренування"
   },
   "encryptionKeys": {
     "title": "Ключі шифрування",
@@ -270,5 +285,28 @@
     "updated": "Подію оновлено",
     "pickStart": "Виберіть час початку",
     "endBeforeStart": "Час завершення раніше за початок"
+  },
+  "assignToMainPage": {
+    "displayFrom": "Показувати з",
+    "displayTo": "Показувати до"
+  },
+  "tags": {
+    "hint": "Додати теги"
+  },
+  "notes": {
+    "title": "Нотатки",
+    "empty": "Нотаток поки немає",
+    "createTitle": "Нова нотатка",
+    "text": "Текст",
+    "comment": "Нотатка",
+    "tags": "Теги",
+    "created": "Нотатку створено",
+    "createError": "Не вдалося створити нотатку"
+  },
+  "messages": {
+    "title": "Повідомлення",
+    "empty": "Повідомлень поки немає",
+    "read": "Прочитано",
+    "markRead": "Позначити прочитаним"
   }
 }
