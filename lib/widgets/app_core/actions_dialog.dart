@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-/// Один пункт меню действий — то, что экран передаёт в [showActionsDialog].
+/// One action menu item — what a screen passes to [showActionsDialog].
 ///
-/// Пункт — это **данные**, он не знает, как его рисуют: обычный пункт рисует
-/// само окно, необычный — через необязательный [builder].
+/// An item is **data**: it does not know how it is drawn. A plain item is drawn
+/// by the dialog itself, an unusual one through the optional [builder].
 class DialogAction<T> {
   const DialogAction({
     required this.label,
@@ -14,40 +14,42 @@ class DialogAction<T> {
     this.builder,
   });
 
-  /// Подпись пункта.
+  /// The item label.
   final String label;
 
-  /// Иконка слева.
+  /// The leading icon.
   final IconData icon;
 
-  /// Красный пункт (удаление и прочие необратимые действия).
+  /// A red item (deletion and other irreversible actions).
   final bool destructive;
 
-  /// Что вернуть из окна. Экран сравнивает его со своим `enum` — так новый
-  /// пункт добавляется без правки окна.
+  /// What the dialog returns. The screen compares it with its own `enum` — so a
+  /// new item is added without touching the dialog.
   final T? value;
 
-  /// Обработать **внутри** окна. Для пунктов, одинаковых во многих экранах
-  /// (напр. «Копировать ID»): функция лежит в одном месте.
+  /// Handle **inside** the dialog. For items that are the same on many screens
+  /// ("copy id", for example): the function lives in one place.
   ///
-  /// Если задан — [value] не возвращается: окно закрывается, вызывая [onTap].
+  /// When set, [value] is not returned: the dialog closes by calling [onTap].
   final VoidCallback? onTap;
 
-  /// Нарисовать пункт по-своему. `null` — стандартный `ListTile`.
+  /// Draw the item its own way. `null` means a plain `ListTile`.
   ///
-  /// Нужно для вида, который не выражается полями (`SwitchListTile`,
-  /// подпись под названием). Виджет, отданный экраном в одном месте, потом
-  /// переиспользуется из хелпера — не копией в каждом экране.
+  /// Needed for a look the fields cannot express (`SwitchListTile`, a caption
+  /// under the label). The widget a screen supplies in one place is reused from
+  /// the helper afterwards — not copied into every screen.
   final Widget Function(BuildContext context, DialogAction<T> action)? builder;
 }
 
-/// Универсальное меню действий: заголовок + список пунктов.
+/// The universal action menu: a title plus a list of items.
 ///
-/// Возвращает [DialogAction.value] выбранного пункта или `null`, если окно
-/// закрыли. `null` **не** возвращается, если у пункта был задан
-/// [DialogAction.onTap]: такой пункт закрывает окно сам и ничего не отдаёт.
+/// Returns the chosen item's [DialogAction.value], or `null` when the dialog was
+/// closed. `null` is **not** returned when the item had a
+/// [DialogAction.onTap]: such an item closes the dialog itself and hands nothing
+/// back.
 ///
-/// Окно не содержит бизнес-логики: что делать с выбором, решает экран.
+/// The dialog holds no business logic: what to do with the choice is the
+/// screen's decision.
 Future<T?> showActionsDialog<T>(
   BuildContext context, {
   required List<DialogAction<T>> actions,
@@ -70,10 +72,10 @@ Future<T?> showActionsDialog<T>(
   );
 }
 
-/// Рисует один пункт: если экран задал [DialogAction.builder] — его, иначе
-/// стандартный `ListTile`.
+/// Draws one item: the screen's [DialogAction.builder] when set, otherwise a
+/// plain `ListTile`.
 ///
-/// Решение принимается здесь, в одном месте: экран только заполняет пункт.
+/// The decision is made here, in one place: the screen only fills the item in.
 Widget _buildAction<T>(BuildContext context, DialogAction<T> action) {
   final custom = action.builder;
   if (custom != null) return custom(context, action);
@@ -88,7 +90,7 @@ Widget _buildAction<T>(BuildContext context, DialogAction<T> action) {
   );
 }
 
-/// Закрывает окно: пункт с [DialogAction.onTap] сначала выполняет его.
+/// Closes the dialog: an item with a [DialogAction.onTap] runs it first.
 void _onTap<T>(BuildContext context, DialogAction<T> action) {
   Navigator.of(context).pop(action.onTap == null ? action.value : null);
   action.onTap?.call();

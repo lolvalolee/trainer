@@ -2,41 +2,42 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-/// Вид сповіщення — визначає іконку й колір.
+/// The notice kind — it decides the icon and the colour.
 enum AppNoticeType { success, error, info }
 
-/// Сповіщення застосунку: коротка картка вгорі по центру, поверх усіх екранів.
+/// An app notice: a short card at the top centre, above every screen.
 ///
-/// Це не `SnackBar` (той завжди внизу й привʼязаний до `Scaffold`). Тут —
-/// власний оверлей, щоб показувати повідомлення з будь-якого місця, навіть
-/// якщо екран змінюється. Показ — через [AppNotice.show], а малює його
-/// [AppNoticeHost], який стоїть над усім деревом (див. `App`).
+/// It is not a `SnackBar` (that one is always at the bottom and tied to a
+/// `Scaffold`). This is a custom overlay, so a message can be shown from
+/// anywhere even when the screen changes. It is shown through [AppNotice.show]
+/// and drawn by [AppNoticeHost], which sits above the whole tree (see `App`).
 class AppNotice {
   AppNotice._();
 
-  /// Поточне сповіщення або `null`. [AppNoticeHost] слухає й анімує його.
+  /// The current notice, or `null`. [AppNoticeHost] listens to and animates
+  /// it.
   static final ValueNotifier<_Notice?> _current =
       ValueNotifier<_Notice?>(null);
 
-  /// Показує сповіщення [text] типу [type].
+  /// Shows a notice with the [text] and the [type].
   static void show(String text, {AppNoticeType type = AppNoticeType.info}) {
     _current.value = _Notice(text: text, type: type, id: _nextId++);
   }
 
-  /// Показує сповіщення про успіх.
+  /// Shows a success notice.
   static void success(String text) => show(text, type: AppNoticeType.success);
 
-  /// Показує сповіщення про помилку.
+  /// Shows an error notice.
   static void error(String text) => show(text, type: AppNoticeType.error);
 
-  /// Ховає поточне сповіщення (напр. після свайпу).
+  /// Hides the current notice (after a swipe, for example).
   static void hide() => _current.value = null;
 
   static int _nextId = 0;
 }
 
-/// Дані сповіщення. [id] потрібен, щоб хост відрізняв нове повідомлення від
-/// того самого тексту й заново запускав таймер/анімацію.
+/// Notice data. The id lets the host tell a new message from the very same text
+/// and restart the timer/animation.
 class _Notice {
   const _Notice({required this.text, required this.type, required this.id});
 
@@ -45,10 +46,10 @@ class _Notice {
   final int id;
 }
 
-/// Хост сповіщень: малює поточне [AppNotice.current] поверх усього вмісту.
+/// The notice host: draws the current notice above all content.
 ///
-/// Ставиться в `MaterialApp.builder`, тож живе над усіма екранами й не
-/// зникає при навігації.
+/// Placed in `MaterialApp.builder`, so it lives above every screen and survives
+/// navigation.
 class AppNoticeHost extends StatefulWidget {
   const AppNoticeHost({super.key, required this.child});
 
@@ -59,8 +60,8 @@ class AppNoticeHost extends StatefulWidget {
 }
 
 class _AppNoticeHostState extends State<AppNoticeHost> {
-  /// Тривалість показу до автозакриття. Поки константа; згодом братиметься
-  /// з налаштувань (`GET /api/private-settings/`).
+  /// How long a notice stays before closing itself. A constant for now; it will
+  /// come from the settings later (`GET /api/private-settings/`).
   static const Duration _visibleFor = Duration(seconds: 3);
 
   Timer? _timer;
@@ -78,7 +79,7 @@ class _AppNoticeHostState extends State<AppNoticeHost> {
     super.dispose();
   }
 
-  /// Нове сповіщення — запускаємо таймер автозакриття; `null` — скасовуємо.
+  /// A new notice starts the auto-close timer; `null` cancels it.
   void _onNotice() {
     _timer?.cancel();
     if (AppNotice._current.value == null) return;
@@ -97,8 +98,8 @@ class _AppNoticeHostState extends State<AppNoticeHost> {
               valueListenable: AppNotice._current,
               builder: (context, notice, _) => SafeArea(
                 child: _NoticeBanner(
-                  // Ключ за id — нове повідомлення будує банер заново,
-                  // тож анімація появи відтворюється з нуля.
+                  // The key is the id — a new message rebuilds the banner, so
+                  // the entrance animation plays from the start.
                   key: ValueKey(notice?.id),
                   notice: notice,
                 ),
@@ -109,7 +110,7 @@ class _AppNoticeHostState extends State<AppNoticeHost> {
       );
 }
 
-/// Сам банер: анімація зсуву/прозорості, свайп угору — закрити.
+/// The banner itself: a slide/fade animation, a swipe up closes it.
 class _NoticeBanner extends StatefulWidget {
   const _NoticeBanner({super.key, required this.notice});
 
@@ -146,7 +147,7 @@ class _NoticeBannerState extends State<_NoticeBanner>
   @override
   Widget build(BuildContext context) {
     final notice = widget.notice;
-    // Немає повідомлення — нічого не малюємо (порожній слот).
+    // No notice — draw nothing (an empty slot).
     if (notice == null) return const SizedBox.shrink();
 
     final scheme = Theme.of(context).colorScheme;
