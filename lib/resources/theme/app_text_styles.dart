@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-/// Типографіка одним набором.
+/// The typography as one set.
 ///
-/// Колір тут навмисно не задається — його підставляє тема через
-/// `TextTheme`, тож той самий стиль читається і в світлій, і в темній.
+/// The colour is deliberately left out — the theme supplies it through
+/// `TextTheme`, so the same style reads well in both the light and dark ones.
 abstract final class AppTextStyles {
   static const TextStyle title = TextStyle(
     fontSize: 28,

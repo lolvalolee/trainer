@@ -12,26 +12,26 @@ const Locale ukrainian = Locale('uk');
 const Locale english = Locale('en');
 const Locale russian = Locale('ru');
 
-/// Точка входу. Тут — і тільки тут — живе все, що треба підняти до першого
-/// кадру. Логіки застосунку немає: вона починається з `AppModule`.
+/// The entry point. Here — and only here — lives everything that must be up
+/// before the first frame. There is no app logic: it starts with `AppModule`.
 Future<void> main() async {
-  // Обовʼязково перед будь-яким await у main: інакше плагіни (сховище,
-  // локалізація) звертаються до платформи, поки канал ще не готовий.
+  // Required before any await in main: otherwise plugins (storage,
+  // localisation) touch the platform while the channel is not ready yet.
   WidgetsFlutterBinding.ensureInitialized();
-  // База таймзон для пакета `timezone`: потрібна, щоб рахувати офсет зони
-  // профілю (з урахуванням переходів на літній час).
+  // The timezone database for the `timezone` package: needed to work out the
+  // offset of the profile zone (daylight saving transitions included).
   tz.initializeTimeZones();
   await EasyLocalization.ensureInitialized();
 
   runApp(
-    // ModularApp вмикає роутер і контейнер залежностей.
+    // ModularApp switches on the router and the injector.
     ModularApp(
       module: AppModule(),
       child: EasyLocalization(
         supportedLocales: const [ukrainian, english, russian],
         fallbackLocale: english,
-        // Підстановка по ключу: рядок, доданий в en.json і ще не перекладений,
-        // покаже англійський текст, а не сирий ключ.
+        // Fallback by key: a string added to en.json but not translated yet
+        // shows the English text rather than the raw key.
         useFallbackTranslations: true,
         useOnlyLangCode: true,
         saveLocale: true,

@@ -1,11 +1,12 @@
-/// Одна точка призначення в графі маршрутів.
+/// One destination in the route graph.
 ///
-/// До екрана ходять через нащадка цього класу, а не через голий рядок: шлях і
-/// аргументи, які він потребує, їдуть разом і не можуть розійтися.
+/// A screen is reached through a subclass of this class, not through a bare
+/// string: the path and the arguments it needs travel together and cannot drift
+/// apart.
 abstract class RouteDestination {
-  /// Повний шлях, з префіксом модуля. Саме його отримує `Modular.to`.
+  /// The full path, module prefix included. This is what `Modular.to` gets.
   String path();
 
-  /// Те, що екран очікує отримати. `null`, якщо йому нічого не треба.
+  /// What the screen expects to receive. `null` when it needs nothing.
   Object? args() => null;
 }

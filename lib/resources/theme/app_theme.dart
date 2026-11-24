@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import 'app_colors.dart';
 import 'app_text_styles.dart';
 
-/// Дві теми, зібрані з однієї палітри.
+/// Two themes built from one palette.
 ///
-/// `MaterialApp` отримує `theme` і `darkTheme`, а перемикач у налаштуваннях
-/// лише каже, яку з них показати. Екрани про це не знають: вони беруть
-/// кольори з `Theme.of(context)`, а не з констант напряму.
+/// `MaterialApp` gets `theme` and `darkTheme`, while the switch in settings only
+/// says which one to show. The screens know nothing about it: they take colours
+/// from `Theme.of(context)` rather than from constants directly.
 abstract final class AppTheme {
   static ThemeData get light => _build(
         brightness: Brightness.light,

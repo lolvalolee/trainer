@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-/// Друкує лише у debug-збірці. Release вирізає виклик повністю.
+/// Prints in a debug build only. A release build cuts the call out entirely.
 void printDebugMode(Object? object) {
   if (kDebugMode) print(object);
 }

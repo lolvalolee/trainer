@@ -1,15 +1,16 @@
 import 'package:timezone/timezone.dart' as tz;
 
-/// Перетворює «настінний» час у ISO-рядок з офсетом зони профілю.
+/// Turns a "wall clock" time into an ISO string with the profile zone's offset.
 ///
-/// Вхідний [local] — те, що користувач обрав у полі, як локальні дату й час
-/// **у своїй зоні** (див. `DateTimeField`). Виходить рядок на кшталт
-/// `2026-01-01T10:00:00+03:00` — зі зсувом, порахованим на цю саму дату
-/// (щоб літній/зимовий час враховувався правильно).
+/// The input [local] is what the user picked in a field as the local date and
+/// time **in their own zone** (see `DateTimeField`). The result looks like
+/// `2026-01-01T10:00:00+03:00` — with the offset worked out for that very date
+/// (so daylight saving is taken into account correctly).
 ///
-/// Формат жорстко `YYYY-MM-DDThh:mm:ss±HH:MM` — без мікросекунд, як вимагає
-/// сервер. Якщо [timezoneName] порожній або невідомий базі — час трактуємо як
-/// UTC і додаємо `Z`. Порожній вхід повертаємо як порожній рядок.
+/// The format is strictly `YYYY-MM-DDThh:mm:ss±HH:MM` — no microseconds, as the
+/// server requires. When [timezoneName] is empty or unknown to the database the
+/// time is treated as UTC and gets a `Z`. An empty input comes back as an empty
+/// string.
 String toIsoWithTimezone(DateTime local, String? timezoneName) {
   final name = timezoneName?.trim();
   if (name == null || name.isEmpty) {
@@ -23,7 +24,8 @@ String toIsoWithTimezone(DateTime local, String? timezoneName) {
     return _asUtc(local);
   }
 
-  // Беремо «настінні» компоненти з введеного часу й будуємо їх у зоні профілю.
+  // The "wall clock" components are taken from the input and built in the
+  // profile zone.
   final zoned = tz.TZDateTime(
     location,
     local.year,
@@ -37,7 +39,7 @@ String toIsoWithTimezone(DateTime local, String? timezoneName) {
   return '${_dateTimePart(zoned)}${_offsetPart(zoned.timeZoneOffset)}';
 }
 
-/// Час як UTC-рядок із `Z`.
+/// The time as a UTC string with `Z`.
 String _asUtc(DateTime local) {
   final utc = DateTime.utc(
     local.year,
@@ -50,7 +52,7 @@ String _asUtc(DateTime local) {
   return '${_dateTimePart(utc)}Z';
 }
 
-/// `YYYY-MM-DDThh:mm:ss` без мікросекунд і без зони.
+/// `YYYY-MM-DDThh:mm:ss` without microseconds and without a zone.
 String _dateTimePart(DateTime value) {
   final d = _two(value.year, 4);
   final mo = _two(value.month);
@@ -61,7 +63,7 @@ String _dateTimePart(DateTime value) {
   return '$d-$mo-${day}T$h:$mi:$s';
 }
 
-/// Офсет у вигляді `+HH:MM` / `-HH:MM`. Для нуля — `+00:00`.
+/// The offset as `+HH:MM` / `-HH:MM`. Zero becomes `+00:00`.
 String _offsetPart(Duration offset) {
   final total = offset.inMinutes;
   final sign = total < 0 ? '-' : '+';

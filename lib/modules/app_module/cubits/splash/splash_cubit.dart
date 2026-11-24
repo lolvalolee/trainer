@@ -9,12 +9,11 @@ import '../../../core/auth_cubit.dart';
 
 part 'splash_state.dart';
 
-/// Те, що має бути готовим до першого екрана.
+/// What has to be ready before the first screen.
 ///
-/// Сюди йде лише ініціалізація рівня застосунку — налаштування, авторизація,
-/// сховище ключів, віддалений конфіг. Дані конкретного екрана вантажить кубіт
-/// того екрана, інакше заставка з часом перетворюється на звалище всіх
-/// завантажень.
+/// Only app-level initialisation belongs here — settings, authorisation, the key
+/// vault, remote config. A particular screen's data is loaded by that screen's
+/// cubit; otherwise the splash turns into a dump of every request over time.
 class SplashCubit extends Cubit<SplashState> {
   SplashCubit({
     required SettingsRepository settings,
@@ -33,8 +32,8 @@ class SplashCubit extends Cubit<SplashState> {
   final ContentTypeRepository _contentTypes;
 
   Future<void> initialise() async {
-    // Усі операції стартують одночасно: пауза не додається до завантаження,
-    // а лише задає нижню межу, щоб логотип не блимнув на 40 мс.
+    // Everything starts at once: the pause is not added to the loading, it only
+    // sets a lower bound, so the logo does not flash for 40 ms.
     await Future.wait([
       _settings.load(),
       _auth.load(),
@@ -42,44 +41,46 @@ class SplashCubit extends Cubit<SplashState> {
       Future<void>.delayed(splashMinimumDuration),
     ]);
 
-    // Профіль грузимо одразу на старті (а не в конкретному екрані): від нього
-    // залежить уся сесія — зона часу, мова, id для WebSocket-каналу. Лише для
-    // залогіненого: без токена запит впаде.
+    // The profile is loaded at start-up (not in a particular screen): the whole
+    // session depends on it — the timezone, the language, the id of the socket
+    // channel. Signed-in users only: without a token the request fails.
     await _loadProfile();
 
-    // Довідник типів контенту потрібен застосунку загалом, тож вантажимо тут,
-    // а не ліниво в екрані. Лише для залогіненого: без токена запит впаде, а
-    // після входу профіль усе одно перебудує сесію (див. `AuthCubit`).
+    // The content type directory is needed app-wide, so it is loaded here
+    // rather than lazily in a screen. Signed-in users only: without a token the
+    // request fails, and after signing in the profile rebuilds the session
+    // anyway (see `AuthCubit`).
     await _loadContentTypes();
 
-    // Екран міг зникнути, поки ми чекали. emit() у закритий кубіт кидає.
+    // The screen may be gone by now. Emitting into a closed cubit throws.
     if (isClosed) return;
     emit(SplashReady(isLoggedIn: _auth.state.isLoggedIn));
   }
 
-  /// Завантажує профіль користувача після відновлення токенів.
+  /// Loads the user's profile after the tokens have been restored.
   ///
-  /// Помилку ковтаємо: без профілю застосунок покаже екран входу, а повторний
-  /// запит може зробити кубіт каналу (див. `UserSocketCubit`).
+  /// The error is swallowed: without a profile the app shows the login screen,
+  /// and the socket cubit can retry the request (see `UserSocketCubit`).
   Future<void> _loadProfile() async {
     if (!_auth.state.isLoggedIn) return;
     try {
       await _auth.loadProfile();
     } catch (_) {
-      // Ігноруємо — профіль не критичний для старту заставки.
+      // Ignored — the profile is not critical for the splash to finish.
     }
   }
 
-  /// Тягне довідник типів контенту, не валячи старт при невдачі.
+  /// Pulls the content type directory without failing the start-up.
   ///
-  /// Помилку ковтаємо навмисно: без довідника застосунок працює (привʼязка
-  /// коментарів просто не спрацює), а от падіння заставки заблокувало б усе.
+  /// The error is swallowed on purpose: the app works without the directory
+  /// (linking comments simply does not happen), while a splash crash would block
+  /// everything.
   Future<void> _loadContentTypes() async {
     if (!_auth.state.isLoggedIn) return;
     try {
       await _contentTypes.load();
     } catch (_) {
-      // Ігноруємо — довідник не критичний для входу в застосунок.
+      // Ignored — the directory is not critical to entering the app.
     }
   }
 }

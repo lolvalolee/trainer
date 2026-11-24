@@ -1,10 +1,10 @@
 part of 'settings_cubit.dart';
 
-/// Стан-обгортка навколо однієї моделі.
+/// A wrapper state around a single model.
 ///
-/// Можна було б віддавати `Cubit<AppSettings>` напряму, але окремий клас
-/// лишає місце для полів, які стосуються екрана, а не сховища — скажімо,
-/// «зараз іде збереження».
+/// `Cubit<AppSettings>` could be returned directly, but a separate class leaves
+/// room for fields that belong to the screen rather than to the storage — say,
+/// "a save is in progress".
 class SettingsState extends Equatable {
   const SettingsState(this.settings);
 

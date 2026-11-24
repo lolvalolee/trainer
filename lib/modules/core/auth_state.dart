@@ -1,10 +1,11 @@
 part of 'auth_cubit.dart';
 
-/// Стан-обгортка навколо сесії плюс поля, що стосуються екрана входу й профілю.
+/// A wrapper state around the session plus the fields the login and profile
+/// screens need.
 ///
-/// `session` — токени, `user` — завантажений профіль, `busy`/`error` — про сам
-/// процес. Можна було б віддавати `Cubit<AuthSession>` напряму, але окремий
-/// клас лишає місце для цих тимчасових полів.
+/// `session` holds the tokens, `user` the loaded profile, `busy`/`error` the
+/// process itself. `Cubit<AuthSession>` could be returned directly, but a
+/// separate class leaves room for those transient fields.
 class AuthState extends Equatable {
   const AuthState(
     this.session, {

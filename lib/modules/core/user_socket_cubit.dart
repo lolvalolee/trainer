@@ -10,12 +10,12 @@ import 'auth_cubit.dart';
 
 part 'user_socket_state.dart';
 
-/// Тримає WebSocket-канал користувача у відповідності до сесії.
+/// Keeps the user's WebSocket channel in step with the session.
 ///
-/// Слухає [AuthCubit]: щойно зʼявляється залогінений профіль з `id` —
-/// підключається до `/ws/user/<id>/`, а при виході — розʼєднується. Так канал
-/// живе рівно стільки, скільки триває сесія, і не потребує ручних викликів з
-/// екранів.
+/// It listens to [AuthCubit]: as soon as a signed-in profile with an `id`
+/// appears it connects to `/ws/user/<id>/`, and disconnects on sign-out. So the
+/// channel lives exactly as long as the session and needs no manual calls from
+/// the screens.
 class UserSocketCubit extends Cubit<UserSocketState> {
   UserSocketCubit({
     required AuthCubit auth,
@@ -26,8 +26,8 @@ class UserSocketCubit extends Cubit<UserSocketState> {
     _statusSub = _socket.statuses.listen(_onStatus);
     _messageSub = _socket.messages.listen(_onMessage);
     _authSub = _auth.stream.listen(_onAuth);
-    // Підхоплюємо поточний стан одразу: кубіт може створитися, коли сесія
-    // вже відновлена з диска (заставка відпрацювала раніше).
+    // The current state is picked up at once: the cubit may be created when the
+    // session has already been restored from disk (the splash ran earlier).
     _onAuth(_auth.state);
   }
 
@@ -37,20 +37,20 @@ class UserSocketCubit extends Cubit<UserSocketState> {
   late final StreamSubscription<dynamic> _messageSub;
   late final StreamSubscription<AuthState> _authSub;
 
-  /// Розібрані корисні повідомлення (`items-change`) — для кубітів екранів.
+  /// The parsed useful messages (`items-change`) — for the screens' cubits.
   ///
-  /// Саме тут фільтруємо кадри за `action`; споживачі вже отримують лише те,
-  /// що має сенс, і далі фільтрують за своїм `objectType`.
+  /// The frames are filtered by `action` here; the consumers already get only
+  /// what makes sense and filter by their own `objectType` afterwards.
   final _itemsChanged = StreamController<UserSocketMessage>.broadcast();
 
-  /// Потік змін обʼєктів (`items-change`). Підписники отримують розібране
-  /// повідомлення й самі вирішують, чи це їхній тип.
+  /// The stream of object changes (`items-change`). Subscribers get the parsed
+  /// message and decide themselves whether it is their type.
   Stream<UserSocketMessage> get itemsChanged => _itemsChanged.stream;
 
-  /// Чи вже попросили довантажити профіль — щоб не зациклити запити.
+  /// Whether the profile has already been requested — so requests do not loop.
   bool _profileRequested = false;
 
-  /// Реагує на стан авторизації: підключає канал за `user.id` або рве його.
+  /// Reacts to the auth state: connects the channel by `user.id` or drops it.
   void _onAuth(AuthState state) {
     final id = state.user?.id;
     if (state.isLoggedIn && id != null) {
@@ -58,9 +58,10 @@ class UserSocketCubit extends Cubit<UserSocketState> {
       _socket.connect(id);
       return;
     }
-    // Сесія є, але профіль ще не завантажений — просимо його тут (один раз).
-    // Інакше канал не підніметься, доки якийсь екран сам не догрузить профіль.
-    // Після завантаження прийде новий AuthState з `user.id`, і ми підключимось.
+    // The session exists but the profile is not loaded yet — it is requested
+    // here (once). Otherwise the channel would not come up until some screen
+    // loaded the profile itself. After loading, a new AuthState with `user.id`
+    // arrives and the channel connects.
     if (state.isLoggedIn && !_profileRequested) {
       _profileRequested = true;
       _auth.loadProfile();
@@ -74,8 +75,8 @@ class UserSocketCubit extends Cubit<UserSocketState> {
 
   void _onMessage(dynamic message) {
     if (isClosed) return;
-    // Пробуємо розібрати кадр; усе, що не `items-change`, лишається лише в
-    // стані як «останнє сире повідомлення» — споживачам його не віддаємо.
+    // The frame is parsed; anything that is not `items-change` stays in the
+    // state as "the last raw message" only — it is not handed to consumers.
     final parsed = UserSocketMessage.tryParse(message);
     emit(state.copyWith(lastMessage: message));
     if (parsed != null && !_itemsChanged.isClosed) {
@@ -83,7 +84,7 @@ class UserSocketCubit extends Cubit<UserSocketState> {
     }
   }
 
-  /// Надіслати повідомлення в канал (якщо відкрито).
+  /// Sends a message into the channel (if it is open).
   void send(Object data) => _socket.send(data);
 
   @override

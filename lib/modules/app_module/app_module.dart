@@ -46,8 +46,8 @@ import '../user_status_module/user_status_routes_config.dart';
 import 'cubits/splash/splash_cubit.dart';
 import 'screens/splash/splash_screen.dart';
 
-/// Корінь. Нічого спільного не володіє — це робота [CoreModule] — і лише
-/// каже, який модуль відповідає за який префікс шляху.
+/// The root. It owns nothing shared — that is [CoreModule]'s job — and only
+/// says which module answers for which path prefix.
 class AppModule extends Module {
   @override
   List<Module> get imports => [CoreModule()];

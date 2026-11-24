@@ -159,7 +159,7 @@ abstract final class CryptoJsAes {
     for (var i = data.length - padding; i < data.length; i++) {
       if (data[i] != padding) {
         // Not our padding: almost certainly a wrong password.
-        throw const FormatException('Некоректне доповнення');
+        throw const FormatException('Invalid padding');
       }
     }
     return Uint8List.sublistView(data, 0, data.length - padding);

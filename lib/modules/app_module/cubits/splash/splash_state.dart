@@ -1,7 +1,7 @@
 part of 'splash_cubit.dart';
 
-/// `sealed` — компілятор сам простежить, щоб `switch` по стану обробив усі
-/// варіанти. Додаси новий стан і забудеш його намалювати — не збереться.
+/// `sealed` — the compiler itself checks that a `switch` over the state covers
+/// every variant. Add a new state and forget to draw it — it will not compile.
 sealed class SplashState extends Equatable {
   const SplashState();
 

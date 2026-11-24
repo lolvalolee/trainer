@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-/// Палітра. Жоден екран не пише `Color(0xFF...)` у себе — інакше зміна
-/// відтінку перетворюється на пошук по всьому проєкту.
+/// The palette. No screen writes `Color(0xFF...)` of its own — otherwise
+/// changing a shade turns into a hunt across the whole project.
 abstract final class AppColors {
   static const Color primary = Color(0xFF4C5FD5);
   static const Color primaryDark = Color(0xFF8A97F0);

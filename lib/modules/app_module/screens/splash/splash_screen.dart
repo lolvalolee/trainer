@@ -9,7 +9,7 @@ import '../../../dashboard_module/dashboard_routes_config.dart';
 import '../../../login_module/login_routes_config.dart';
 import '../../cubits/splash/splash_cubit.dart';
 
-/// Заставка. Єдиний екран, який сам вирішує, куди йти далі.
+/// The splash. The only screen that decides where to go next.
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -18,16 +18,17 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen> with NavigateMixin {
-  // Modular.get() дістає екземпляр, який оголовив модуль. Кубіт створюється
-  // тут, а не в build(): build викликається багато разів.
+  // Modular.get() returns the instance the module declared. The cubit is taken
+  // here, not in build(): build runs many times.
   final SplashCubit _cubit = Modular.get<SplashCubit>();
 
   @override
   void initState() {
     super.initState();
-    // Ініціалізацію застосунку вже запускає `App` — ще до побудови роутера.
-    // Тож на момент відкриття цього екрана стан може бути вже готовим, а
-    // BlocListener реагує лише на зміни. Тому перевіряємо поточний стан самі.
+    // App initialisation is already started by `App`, before the router is
+    // built. So by the time this screen opens the state may be ready already,
+    // while BlocListener reacts to changes only. The current state is checked
+    // here instead.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _cubit.state is SplashReady) {
         _goNext(_cubit.state as SplashReady);
@@ -42,7 +43,7 @@ class _SplashScreenState extends State<SplashScreen> with NavigateMixin {
   @override
   Widget build(BuildContext context) => BlocListener<SplashCubit, SplashState>(
         bloc: _cubit,
-        // listener, а не builder: перехід — це побічний ефект, а не малювання.
+        // A listener, not a builder: navigating is a side effect, not drawing.
         listener: (context, state) {
           if (state is! SplashReady) return;
           _goNext(state);

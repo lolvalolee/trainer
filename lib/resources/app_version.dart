@@ -1,12 +1,12 @@
-/// Версія цього клієнта.
+/// The version of this client.
 ///
-/// Єдине місце, де вона записана в коді. Має збігатися з `version:` у
-/// `pubspec.yaml` — окремого читання файлу в рантаймі немає, бо на пристрої
-/// `pubspec.yaml` не існує. Розбіжність із бекендом показується користувачу
-/// попередженням на старті (див. `VersionRepository`).
+/// The only place where it is written in code. It must match `version:` in
+/// `pubspec.yaml` — there is no separate file read at runtime, because
+/// `pubspec.yaml` does not exist on a device. A mismatch with the backend is
+/// shown to the user as a start-up warning (see `VersionRepository`).
 class AppVersion {
   AppVersion._();
 
-  /// Версія фронтенду без build-номера (`1.0.0+1` → `1.0.0`).
+  /// The frontend version without the build number (`1.0.0+1` → `1.0.0`).
   static const String current = '0.0.1';
 }

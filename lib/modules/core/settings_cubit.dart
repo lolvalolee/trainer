@@ -8,14 +8,14 @@ import '../../domain/models/app_settings.dart';
 
 part 'settings_state.dart';
 
-/// Тема для всього застосунку.
+/// The theme for the whole app.
 ///
-/// Живе в `CoreModule` як синглтон: якби кожен екран створював свій, перемикач
-/// у налаштуваннях змінював би тему лише на самому екрані налаштувань.
+/// It lives in `CoreModule` as a singleton: if every screen made its own, the
+/// switch in settings would change the theme on the settings screen only.
 ///
-/// Підписується на репозиторій, а не оновлює стан «руками» після кожного
-/// запису: тоді джерело правди одне — сховище, — і будь-яка зміна, звідки б
-/// вона не прийшла, доїде до UI.
+/// It subscribes to the repository instead of updating the state by hand after
+/// every write: then there is one source of truth — the storage — and any
+/// change, wherever it came from, reaches the UI.
 class SettingsCubit extends Cubit<SettingsState> {
   SettingsCubit({required SettingsRepository repository})
       : _repository = repository,
@@ -31,8 +31,8 @@ class SettingsCubit extends Cubit<SettingsState> {
   Future<void> toggleDarkMode() =>
       _repository.setDarkMode(!state.settings.darkMode);
 
-  /// Підписку треба закрити, інакше кубіт лишиться живим у памʼяті разом із
-  /// репозиторієм, на який він підписаний.
+  /// The subscription must be closed, otherwise the cubit stays alive in memory
+  /// together with the repository it listens to.
   @override
   Future<void> close() async {
     await _subscription.cancel();

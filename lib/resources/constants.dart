@@ -1,13 +1,13 @@
-/// Числа й рядки, які використовує більш ніж один файл.
+/// Numbers and strings used by more than one file.
 ///
-/// Правило просте: якщо значення зустрічається двічі — воно переїжджає сюди.
-/// Якщо один раз — лишається там, де живе, з іменем, що пояснює його зміст.
+/// The rule is simple: a value met twice moves here. Met once, it stays where
+/// it lives, with a name that explains what it means.
 library;
 
 const String appName = 'Flutter Starter';
 
-/// Скільки триває заставка, якщо ініціалізація впоралася швидше. Без цієї
-/// нижньої межі логотип встигає лише блимнути.
+/// How long the splash lasts when initialisation finished sooner. Without that
+/// lower bound the logo only manages to flash.
 const Duration splashMinimumDuration = Duration(milliseconds: 800);
 
 const double screenPadding = 20;

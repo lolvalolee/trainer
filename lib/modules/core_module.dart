@@ -18,25 +18,25 @@ import 'core/settings_cubit.dart';
 import 'core/user_socket_cubit.dart';
 import 'encryption_keys_module/cubits/encryption_keys_cubit.dart';
 
-/// Єдине джерело правди для репозиторіїв і сервісів.
+/// The single source of truth for the repositories and services.
 ///
-/// Вони оголошені в [exportedBinds], а не в `binds`: власні binds модуля
-/// приватні для його інжектора, і сусідній модуль, попросивши таку залежність,
-/// отримав би `BindNotFoundException`. Кожен модуль, якому потрібен спільний
-/// стан, імпортує цей — і всі отримують ті самі екземпляри.
+/// They are declared in [exportedBinds], not in `binds`: a module's own binds
+/// are private to its injector, and a sibling module asking for such a
+/// dependency would get `BindNotFoundException`. Every module that needs shared
+/// state imports this one — and they all get the same instances.
 class CoreModule extends Module {
   @override
   void exportedBinds(i) {
     i.addSingleton(AuthApi.new);
     i.addSingleton(() => AuthRepository(api: i<AuthApi>()));
     i.addSingleton(SettingsRepository.new);
-    // Ключі-паролі користувача: живуть на рівні застосунку, бо потрібні й
-    // формі ключа, і розшифруванню, і виходу (де їх стираємо).
+    // The user's key passwords: they live at app level because the key form,
+    // the decryption and the sign-out (which clears them) all need them.
     i.addSingleton(KeyVaultRepository.new);
 
-    // Довідник типів контенту спільний для всього застосунку (привʼязка
-    // коментарів до обʼєктів тощо), тож тримаємо його в ядрі, а не у фічі
-    // notes, і вантажимо один раз на старті.
+    // The content type directory is shared by the whole app (linking comments
+    // to objects and so on), so it lives in the core rather than in the notes
+    // feature, and is loaded once at start-up.
     i.addSingleton(ContentTypeApi.new);
     i.addSingleton(
       () => ContentTypeRepository(
@@ -45,8 +45,8 @@ class CoreModule extends Module {
       ),
     );
 
-    // «Показ на головній»: додати туди обʼєкт може будь-яка фіча (подія,
-    // нагорода, …), тож джерело в ядрі, а не в кожному модулі окремо.
+    // "Show on the main page": any feature (an event, a reward, …) can put an
+    // object there, so the source lives in the core, not in every module.
     i.addSingleton(MainPageDisplayApi.new);
     i.addSingleton(
       () => MainPageDisplayRepository(
@@ -56,9 +56,9 @@ class CoreModule extends Module {
       ),
     );
 
-    // Версія бекенду: порівнюється з версією клієнта на старті, щоб показати
-    // попередження, коли фронт і сервер розійшлися. Версію фронтенду знає
-    // `AppVersion` (дзеркало `version:` з pubspec).
+    // The backend version: compared with the client version at start-up to
+    // warn when the frontend and the server have drifted apart. The frontend
+    // version comes from `AppVersion` (a mirror of `version:` in pubspec).
     i.addSingleton(VersionApi.new);
     i.addSingleton(
       () => VersionRepository(
@@ -67,10 +67,10 @@ class CoreModule extends Module {
       ),
     );
 
-    // Ключі шифрування: список потрібен і формі ключа, і кожному
-    // `EncryptedTextField`, і іконці замка в панелі. Тримаємо його в ядрі й
-    // вантажимо один раз на старті (`App._initialise`), щоб не тягнути
-    // список у кожній формі окремо.
+    // The encryption keys: the list is needed by the key form, by every
+    // `EncryptedTextField` and by the lock icon in the app bar. It lives in the
+    // core and is loaded once at start-up (`App._initialise`), so no form has
+    // to pull it on its own.
     i.addLazySingleton(EncryptionKeyApi.new);
     i.addLazySingleton(
       () => EncryptionKeyRepository(
@@ -82,8 +82,8 @@ class CoreModule extends Module {
       () => EncryptionKeysCubit(repository: i<EncryptionKeyRepository>()),
     );
 
-    // Загальний для застосунку кубіт. Lazy, а не eager: eager-binds будуються
-    // під час commit, ще до того як звʼязані інжектори підключені.
+    // A cubit shared by the whole app. Lazy rather than eager: eager binds are
+    // built during commit, before the linked injectors are connected.
     i.addLazySingleton(() => SettingsCubit(repository: i<SettingsRepository>()));
     i.addLazySingleton(
       () => AuthCubit(
@@ -91,7 +91,7 @@ class CoreModule extends Module {
         contentTypes: i<ContentTypeRepository>(),
       ),
     );
-    // Канал користувача: слідкує за сесією і тримає WebSocket `/ws/user/<id>/`.
+    // The user socket: it follows the session and keeps `/ws/user/<id>/` open.
     i.addLazySingleton(
       () => UserSocketCubit(
         auth: i<AuthCubit>(),

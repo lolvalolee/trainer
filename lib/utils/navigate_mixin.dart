@@ -2,41 +2,44 @@ import 'package:flutter_modular/flutter_modular.dart';
 
 import '../modules/routes_interface.dart';
 
-/// Полный путь текущего экрана (`null` — роутер ещё не построил стек).
+/// The full path of the current screen (`null` — the router has not built the
+/// stack yet).
 ///
-/// Единственный способ узнать «где мы» для всего приложения: и
-/// [NavigateMixin], и корень (`App`, уход на экран входа) спрашивают здесь.
-/// Раньше корень читал `routerDelegate.currentConfiguration`, а миксин — сырой
-/// `navigateHistory`; два источника могли разойтись в один момент времени.
+/// The only way to know "where we are" for the whole app: both
+/// [NavigateMixin] and the root (`App`, leaving for the login screen) ask here.
+/// The root used to read `routerDelegate.currentConfiguration` while the mixin
+/// read the raw `navigateHistory`; the two sources could disagree at a given
+/// moment.
 String? currentRoutePath() {
   final history = Modular.to.navigateHistory;
   if (history.isEmpty) return null;
-  // `uri` — полный путь (`/loginModule/login`); `name` — только схема.
+  // `uri` is the full path (`/loginModule/login`); `name` is the scheme only.
   final uri = history.last.uri;
   return uri.path.isEmpty ? null : uri.path;
 }
 
-/// Навігація обʼєктами [RouteDestination], а не рядками шляхів.
+/// Navigation with [RouteDestination] objects rather than path strings.
 ///
-/// Рядок `'/tasks/detail'` компілятор не перевіряє: одруківка виявиться лише
-/// в рантаймі, на живому пристрої. Обʼєкт маршруту носить шлях і аргументи
-/// разом, тож вони не розʼїжджаються.
+/// The compiler does not check the string `'/tasks/detail'`: a typo shows up at
+/// runtime only, on a live device. A route object carries the path and the
+/// arguments together, so they do not drift apart.
 ///
-/// Підключається так: `class X with NavigateMixin`.
+/// Attach it like this: `class X with NavigateMixin`.
 mixin NavigateMixin {
-  /// true, якщо ми вже на цьому екрані. Історія порожня на холодному старті,
-  /// тому [currentRoutePath] повертає `null` — і це не «вже тут».
+  /// `true` when we are already on this screen. The history is empty on a cold
+  /// start, so [currentRoutePath] returns `null` — and that is not "already
+  /// here".
   bool _alreadyThere(String path) => currentRoutePath() == path;
 
-  /// Кладе екран поверх поточного; кнопка «назад» повертає.
+  /// Puts the screen on top of the current one; the back button returns.
   Future<void> navigatePush(RouteDestination route) async {
     if (_alreadyThere(route.path())) return;
     await Modular.to.pushNamed(route.path(), arguments: route.args());
   }
 
-  /// Замінює весь стек. Єдиний спосіб піти із заставки:
-  /// `pushReplacementNamed` не вміє замінити кореневий маршрут і мовчки нічого
-  /// не робить.
+  /// Replaces the whole stack. The only way to leave the splash:
+  /// `pushReplacementNamed` cannot replace the root route and silently does
+  /// nothing.
   void navigateReplaceAll(RouteDestination route) {
     if (_alreadyThere(route.path())) return;
     Modular.to.navigate(route.path(), arguments: route.args());
