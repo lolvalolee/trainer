@@ -7,34 +7,35 @@ import 'api_error.dart';
 import 'auth_api.dart';
 import 'base_api.dart';
 
-/// Обгортка над подзадачами: `/api/subtask/` і вкладений шлях регулярної події.
+/// A wrapper over sub-tasks: `/api/subtask/` and the nested regular event path.
 ///
-/// Подзадача — самостійна сущность, а приналежність до події — **звʼязок**
-/// m2m, тож шляхи розділені:
-/// - **створити й привʼязати** — `POST /api/regular-event/<pk>/sub-task/`
-///   (власник у шляху, а не в тілі: його не можна розсогласувати з правами);
-/// - **читати** — `GET /api/subtask/?regular_event=<id>`;
-/// - **змінити** — `PUT /api/subtask/<pk>/`;
-/// - **видалити** — `DELETE /api/subtask/<pk>/`.
+/// A sub-task is a standalone entity, while belonging to an event is an m2m
+/// **link**, so the paths are split:
+/// - **create and link** — `POST /api/regular-event/<pk>/sub-task/`
+///   (the owner is in the path, not the body: it cannot be made inconsistent
+///   with permissions);
+/// - **read** — `GET /api/subtask/?regular_event=<id>`;
+/// - **update** — `PUT /api/subtask/<pk>/`;
+/// - **delete** — `DELETE /api/subtask/<pk>/`.
 ///
-/// Особливості ендпоінтів, перевірені на живому сервері:
-/// - `POST` у вкладений шлях відповідає **200** і повертає створений обʼєкт;
-/// - **`PATCH` не підтримується** (404) — редагування йде через `PUT`,
-///   повною заміною полів;
-/// - `title` обовʼязковий, `description` необовʼязковий; обидва —
-///   шифровані (`{value, keys}`);
-/// - `status` — одне з `new`, `planned`, `in_progress`, `done`, `complete`.
+/// Endpoint quirks, verified against a live server:
+/// - `POST` to the nested path answers **200** and returns the created object;
+/// - **`PATCH` is not supported** (404) — editing goes through `PUT`, a full
+///   replacement of the fields;
+/// - `title` is required, `description` is optional; both are encrypted
+///   (`{value, keys}`);
+/// - `status` is one of `new`, `planned`, `in_progress`, `done`, `complete`.
 class SubTaskApi extends BaseApi {
   SubTaskApi({super.dio, super.baseUrl});
 
-  /// Колекція подзадач — `GET` / `PUT` / `DELETE` за `id`.
+  /// The sub-task collection — `GET` / `PUT` / `DELETE` by `id`.
   static const String _path = '/api/subtask/';
 
-  /// Вкладений шлях регулярної події — створення з привʼязкою.
+  /// The nested regular event path — creation with a link.
   static String _byRegularEventPath(int regularEventId) =>
       '/api/regular-event/$regularEventId/sub-task/';
 
-  /// Завантажує подзадачи регулярної події [regularEventId].
+  /// Loads the sub-tasks of the regular event [regularEventId].
   Future<List<SubTask>> fetchByRegularEvent({
     required String accessToken,
     required int regularEventId,
@@ -52,17 +53,18 @@ class SubTaskApi extends BaseApi {
           .map(SubTask.fromJson)
           .toList();
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося завантажити подзадачи');
+      throw apiException(e, what: 'Could not load the sub-tasks');
     }
   }
 
-  /// Створює подзадачу й привʼязує її до регулярної події [regularEventId].
+  /// Creates a sub-task and links it to the regular event [regularEventId].
   ///
-  /// Власник іде **у шлях** (`POST /api/regular-event/<pk>/sub-task/`), а не
-  /// полем тіла — так його не можна розсогласувати з правами.
+  /// The owner goes **into the path** (`POST /api/regular-event/<pk>/sub-task/`)
+  /// rather than as a body field — so it cannot be made inconsistent with
+  /// permissions.
   ///
-  /// [title] і [description] — готові `{value, keys}` (зашифровані, якщо
-  /// вибрані ключі); [description] `null` — поле не надсилаємо.
+  /// [title] and [description] are ready `{value, keys}` (encrypted when keys
+  /// are chosen); `description == null` means the field is not sent.
   Future<SubTask> create({
     required String accessToken,
     required int regularEventId,
@@ -85,17 +87,18 @@ class SubTaskApi extends BaseApi {
 
       final data = response.data;
       if (data == null) {
-        throw const AuthApiException('Сервер не повернув подзадачу');
+        throw const AuthApiException('The server returned no sub-task');
       }
       return SubTask.fromJson(data);
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося створити подзадачу');
+      throw apiException(e, what: 'Could not create the sub-task');
     }
   }
 
-  /// Оновлює подзадачу повністю (`PUT /api/subtask/<pk>/`).
+  /// Updates a sub-task fully (`PUT /api/subtask/<pk>/`).
   ///
-  /// `PATCH` сервер не приймає, тож надсилаємо всі поля, як і при створенні.
+  /// The server rejects `PATCH`, so every field is sent, exactly as on
+  /// creation.
   Future<SubTask> update({
     required String accessToken,
     required int pk,
@@ -118,15 +121,15 @@ class SubTaskApi extends BaseApi {
 
       final data = response.data;
       if (data == null) {
-        throw const AuthApiException('Сервер не повернув подзадачу');
+        throw const AuthApiException('The server returned no sub-task');
       }
       return SubTask.fromJson(data);
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося оновити подзадачу');
+      throw apiException(e, what: 'Could not update the sub-task');
     }
   }
 
-  /// Видаляє подзадачу (`DELETE /api/subtask/<pk>/`).
+  /// Deletes a sub-task (`DELETE /api/subtask/<pk>/`).
   Future<void> delete({
     required String accessToken,
     required int pk,
@@ -139,7 +142,7 @@ class SubTaskApi extends BaseApi {
         ),
       );
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося видалити подзадачу');
+      throw apiException(e, what: 'Could not delete the sub-task');
     }
   }
 }
