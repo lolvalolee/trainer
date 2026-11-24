@@ -11,15 +11,16 @@ import '../../../../domain/models/regular_event.dart';
 
 part 'regular_event_detail_state.dart';
 
-/// Стан екрана деталей регулярної події.
+/// The state of the regular event details screen.
 ///
-/// Кубіт тягне два незалежні джерела:
-/// - **події** цієї регулярної події (`GET /api/event/?regular_event=<id>`);
-/// - **умови** (`GET /api/condition/` з фільтром за `object_id` +
-///   `content_type`, як у привычок).
+/// The cubit pulls two independent sources:
+/// - the **events** of this regular event
+///   (`GET /api/event/?regular_event=<id>`);
+/// - the **conditions** (`GET /api/condition/` filtered by `object_id` +
+///   `content_type`, as for habits).
 ///
-/// Таби показуються одразу; кожне джерело має власний стан помилки, щоб збій
-/// одного не ховав інший.
+/// The tabs show immediately; each source has its own error state, so a failure
+/// of one does not hide the other.
 class RegularEventDetailCubit extends Cubit<RegularEventDetailState> {
   RegularEventDetailCubit({
     required RegularEventRepository repository,
@@ -34,13 +35,13 @@ class RegularEventDetailCubit extends Cubit<RegularEventDetailState> {
   final CurrentEventRepository _events;
   final ContentTypeRepository _contentTypes;
 
-  /// Завантажує обидва джерела для регулярної події [id].
+  /// Loads both sources for the regular event [id].
   Future<void> load(int id) async {
     emit(const RegularEventDetailReady());
     await Future.wait([loadEvents(id), loadConditions(id)]);
   }
 
-  /// Тягне події, привʼязані до регулярної події [id].
+  /// Pulls the events linked to the regular event [id].
   Future<void> loadEvents(int id) async {
     final current = state;
     if (current is! RegularEventDetailReady) return;
@@ -54,14 +55,14 @@ class RegularEventDetailCubit extends Cubit<RegularEventDetailState> {
     } on StateError catch (e) {
       if (!isClosed) _emit(current.copyWith(eventsError: e.message));
     } catch (e) {
-      // Інші помилки (напр. розбір відповіді) показуємо як помилку таба,
-      // а не лишаємо в нескінченній загрузці.
+      // Other errors (a response parse, for example) are shown as the tab's
+      // error rather than left in an endless loading.
       if (!isClosed) _emit(current.copyWith(eventsError: '$e'));
     }
   }
 
-  /// Тягне умови регулярної події [id]. `content_type` беремо зі спільного
-  /// довідника за [RegularEvent.verboseName].
+  /// Pulls the conditions of the regular event [id]. The `content_type` comes
+  /// from the shared reference by [RegularEvent.verboseName].
   Future<void> loadConditions(int id) async {
     final current = state;
     if (current is! RegularEventDetailReady) return;
@@ -89,16 +90,16 @@ class RegularEventDetailCubit extends Cubit<RegularEventDetailState> {
     } on StateError catch (e) {
       if (!isClosed) _emitConditions(RegularEventConditionsFailed(e.message));
     } catch (e) {
-      // Будь-яка інша помилка (напр. збій розбору відповіді) не має лишати
-      // таб у нескінченній загрузці — показуємо стан помилки.
+      // Any other error (a response parse failure, for example) must not leave
+      // the tab loading forever — the error state is shown.
       if (!isClosed) _emitConditions(RegularEventConditionsFailed('$e'));
     }
   }
 
-  /// Последняя ошибка создания условия — текст, который покажет форма.
+  /// The last condition creation error — the text the form will show.
   ///
-  /// Забирается один раз ([takeConditionError]): форма забирает после
-  /// `false` и показывает фразу сервера, своих фраз не придумывает.
+  /// Taken once ([takeConditionError]): the form takes it after a `false` and
+  /// shows the server's phrase, inventing no wording of its own.
   String? _conditionError;
 
   String? takeConditionError() {
@@ -107,11 +108,11 @@ class RegularEventDetailCubit extends Cubit<RegularEventDetailState> {
     return error;
   }
 
-  /// Створює умову для регулярної події [id] і перечитує список умов.
+  /// Creates a condition for the regular event [id] and reloads the list.
   ///
-  /// Секцію (`SECTION_EVENT_REGULAR`) підставляє репозиторій, `content_type`
-  /// беремо зі спільного довідника за [RegularEvent.verboseName].
-  /// Повертає `true` при успіху.
+  /// The section (`SECTION_EVENT_REGULAR`) is supplied by the repository; the
+  /// `content_type` comes from the shared reference by
+  /// [RegularEvent.verboseName]. Returns `true` on success.
   Future<bool> createCondition({
     required int id,
     required String caseValue,
@@ -120,7 +121,7 @@ class RegularEventDetailCubit extends Cubit<RegularEventDetailState> {
   }) async {
     final contentType = _contentTypes.idByName(RegularEvent.verboseName);
     if (contentType == null) {
-      _conditionError = 'Сервер не повернув тип контенту регулярної події';
+      _conditionError = 'The server returned no regular event content type';
       return false;
     }
     try {
@@ -145,12 +146,12 @@ class RegularEventDetailCubit extends Cubit<RegularEventDetailState> {
     return true;
   }
 
-  /// Кладе новий стан, якщо екран ще на місці.
+  /// Emits the new state when the screen is still alive.
   void _emit(RegularEventDetailReady next) {
     if (state is RegularEventDetailReady) emit(next);
   }
 
-  /// Кладе стан умов у поточний `RegularEventDetailReady`.
+  /// Puts the conditions state into the current `RegularEventDetailReady`.
   void _emitConditions(RegularEventConditionsState conditions) {
     final current = state;
     if (current is RegularEventDetailReady) {

@@ -3,15 +3,18 @@ import 'package:flutter/material.dart';
 
 import '../../resources/constants.dart';
 
-/// Мультивибір тегів: вибрані — чіпами, ввід із підказками й створенням нового.
+/// A tag multi-select: the chosen ones as chips, input with suggestions and
+/// creation of a new one.
 ///
-/// Поле показує вибрані теги чіпами. Поки користувач пише назву, під полем
-/// випадає список **наявних** тегів, що збігаються, а **найнижчим пунктом** —
-/// «створити `<уведене>`». Тап по наявному додає його, тап по останньому —
-/// додає новий тег (сервер створить його сам при збереженні).
+/// The field shows the chosen tags as chips. While the user types a name, a
+/// list of **existing** matching tags drops down under the field, and the
+/// **bottom item** offers "create `<what was typed>`". A tap on an existing one
+/// adds it, a tap on the last one adds a new tag (the server creates it on
+/// save).
 ///
-/// Вибір і створення обробляє батько через [onAdd]; видалення — [onRemove].
-/// Віджет не знає про модель тега — працює з [List<String>].
+/// Picking and creating are handled by the parent through [onAdd]; removal
+/// through [onRemove]. The widget knows nothing about the tag model — it works
+/// with `List<String>`.
 class TagsMultiSelect extends StatefulWidget {
   const TagsMultiSelect({
     super.key,
@@ -22,19 +25,19 @@ class TagsMultiSelect extends StatefulWidget {
     required this.onRemove,
   });
 
-  /// Підпис поля.
+  /// The field label.
   final String label;
 
-  /// Вибрані назви тегів (у порядку додавання).
+  /// The chosen tag names (in the order they were added).
   final List<String> selected;
 
-  /// Наявні теги для підказок (назви).
+  /// The existing tags used for suggestions (names).
   final List<String> suggestions;
 
-  /// Додати тег (обраний із підказок або щойно введений).
+  /// Add a tag (picked from the suggestions or just typed).
   final ValueChanged<String> onAdd;
 
-  /// Прибрати тег.
+  /// Remove a tag.
   final ValueChanged<String> onRemove;
 
   @override
@@ -50,14 +53,14 @@ class _TagsMultiSelectState extends State<TagsMultiSelect> {
   @override
   void initState() {
     super.initState();
-    // Тап у поле показує підказки; ховає їх тап поза списком.
+    // A tap into the field shows the suggestions; a tap outside hides them.
     _focus.addListener(_onFocusChange);
   }
 
   void _onFocusChange() {
     if (!mounted) return;
-    // Показуємо при фокусі. Ховаємо НЕ тут — інакше тап по підказці спершу
-    // знімав би фокус з поля й згортав список раніше, ніж спрацює onTap.
+    // Shown on focus. Hidden NOT here — otherwise a tap on a suggestion would
+    // first drop the field's focus and collapse the list before onTap runs.
     if (_focus.hasFocus) _overlay.show();
     setState(() {});
   }
@@ -70,7 +73,7 @@ class _TagsMultiSelectState extends State<TagsMultiSelect> {
     super.dispose();
   }
 
-  /// Назви, що збігаються з уведеним і ще не вибрані.
+  /// Names matching what was typed and not chosen yet.
   List<String> get _matches {
     final query = _input.text.trim().toLowerCase();
     return [
@@ -86,7 +89,7 @@ class _TagsMultiSelectState extends State<TagsMultiSelect> {
     if (trimmed.isEmpty || widget.selected.contains(trimmed)) return;
     widget.onAdd(trimmed);
     _input.clear();
-    // Лишаємо фокус, щоб можна було одразу додати ще.
+    // The focus is kept so another one can be added right away.
     _focus.requestFocus();
     setState(() {});
   }
@@ -107,7 +110,7 @@ class _TagsMultiSelectState extends State<TagsMultiSelect> {
     return OverlayPortal(
       controller: _overlay,
       overlayChildBuilder: (context) {
-        // Нічого не пропонуємо — слой не потрібен.
+        // Nothing to offer — no overlay is needed.
         if (matches.isEmpty && !canCreate) {
           return const SizedBox.shrink();
         }
@@ -119,8 +122,9 @@ class _TagsMultiSelectState extends State<TagsMultiSelect> {
             child: Align(
               alignment: Alignment.topLeft,
               child: TapRegion(
-                // Тап поза списком закриває підказки (фокус не чіпаємо —
-                // інакше тап по самій підказці згортав би список завчасно).
+                // A tap outside closes the suggestions (the focus is left alone
+                // — otherwise a tap on a suggestion itself would collapse the
+                // list too early).
                 onTapOutside: (_) => _overlay.hide(),
                 child: Material(
                   elevation: 4,
@@ -139,8 +143,8 @@ class _TagsMultiSelectState extends State<TagsMultiSelect> {
                             title: Text(name),
                             onTap: () => _add(name),
                           ),
-                        // Найнижчий пункт — це те, що користувач зараз увів
-                        // (створиться при збереженні). Показуємо як є.
+                        // The bottom item is what the user is typing right now
+                        // (created on save). Shown as is.
                         if (canCreate)
                           ListTile(
                             dense: true,
