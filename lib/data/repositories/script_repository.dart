@@ -2,9 +2,10 @@ import '../../domain/models/script.dart';
 import '../services/script_api.dart';
 import 'auth_repository.dart';
 
-/// Джерело скриптів-обробників користувача.
+/// The source of the user's handler scripts.
 ///
-/// Сам не зберігає токен — бере його з [AuthRepository] перед кожним запитом.
+/// It does not store the token itself — it takes it from [AuthRepository]
+/// before every request, so the token is always current.
 class ScriptRepository {
   ScriptRepository({required ScriptApi api, required AuthRepository auth})
       : _api = api,
@@ -17,7 +18,7 @@ class ScriptRepository {
     return _api.fetchScripts(accessToken: _requireToken());
   }
 
-  /// Створює скрипт-обробник (`POST /api/handler/`).
+  /// Creates a handler script (`POST /api/handler/`).
   Future<Script> createScript({
     required String path,
     required String name,
@@ -35,12 +36,12 @@ class ScriptRepository {
     );
   }
 
-  /// Запускає скрипт [id] (`POST /api/handler/<id>/execute/`).
+  /// Runs the script [id] (`POST /api/handler/<id>/execute/`).
   Future<void> executeScript(int id) {
     return _api.executeScript(accessToken: _requireToken(), id: id);
   }
 
-  /// Видаляє скрипт [id] (`DELETE /api/handler/<id>/`).
+  /// Deletes the script [id] (`DELETE /api/handler/<id>/`).
   Future<void> deleteScript(int id) {
     return _api.deleteScript(accessToken: _requireToken(), id: id);
   }

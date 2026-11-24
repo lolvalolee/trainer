@@ -2,10 +2,10 @@ import '../../domain/models/user_exercise.dart';
 import '../services/user_exercise_api.dart';
 import 'auth_repository.dart';
 
-/// Джерело вправ користувача.
+/// The source of the user's exercises.
 ///
-/// Сам не зберігає токен — бере його з [AuthRepository] перед кожним запитом.
-/// Так токен завжди актуальний, і не треба дублювати логіку зберігання.
+/// It does not store the token itself — it takes it from [AuthRepository]
+/// before every request, so the token is always current.
 class UserExerciseRepository {
   UserExerciseRepository({
     required UserExerciseApi api,
@@ -35,9 +35,9 @@ class UserExerciseRepository {
     );
   }
 
-  /// `PUT` — полная замена. Имя уходит всегда: новое ([value]),
-  /// обнулённое ([clearName]) или прежнее ([keepName] — `{value, keys}` как
-  /// есть с сервера).
+  /// `PUT` is a full replacement. The name always goes: the new one ([value]),
+  /// an emptied one ([clearName]) or the previous one ([keepName] — the
+  /// `{value, keys}` exactly as it came from the server).
   Future<void> updateExercise({
     required int id,
     String? value,
@@ -68,4 +68,3 @@ class UserExerciseRepository {
     return token;
   }
 }
-

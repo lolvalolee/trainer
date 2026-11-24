@@ -4,26 +4,27 @@ import 'package:easy_localization/easy_localization.dart';
 import 'api_error.dart';
 import 'base_api.dart';
 
-/// Обгортка над `GET /api/version/`.
+/// A wrapper over `GET /api/version/`.
 ///
-/// Віддає версію бекенду рядком: `{"version": "0.0.1"}`. Потрібна, щоб
-/// порівняти її з версією фронтенду (`pubspec.yaml`) і попередити про
-/// розбіжність — старі клієнти з новим API ламаються мовчки, і без
-/// попередження це виглядає як випадковий баг.
+/// Returns the backend version as a string: `{"version": "0.0.1"}`. It is
+/// needed to compare it with the frontend version (`pubspec.yaml`) and warn
+/// about a mismatch — old clients break silently against a new API, and
+/// without the warning that looks like a random bug.
 class VersionApi extends BaseApi {
-  /// Авторизация этому эндпоинту не нужна, поэтому `dio` идёт **без**
-  /// перехватчика токенов ([BaseApi.withNoAuthGuard]): 401 здесь (прокси,
-  /// старый бекенд, кривой маршрут) не должен ни стирать токены, ни уводить
-  /// на экран «сессия истекла».
+  /// This endpoint needs no authorisation, so `dio` goes **without** the token
+  /// interceptor ([BaseApi.withNoAuthGuard]): a 401 here (a proxy, an old
+  /// backend, a wrong route) must neither wipe the tokens nor lead to the
+  /// "session expired" screen.
   VersionApi({super.dio, super.baseUrl}) : super.withNoAuthGuard();
 
   static const String _path = '/api/version/';
 
-  /// Завантажує версію бекенду. Кидає [VersionApiException] при невдачі.
+  /// Loads the backend version. Throws [VersionApiException] on failure.
   ///
-  /// 401 — тоже неудача, но **локальная** и без последствий: сигнал токенов
-  /// на этом `dio` не висит, токены не стираются, экран не меняется. Наверх
-  /// уходит обычное исключение, которое старт застосунку уже умеет глотать.
+  /// A 401 is a failure too, but a **local** one with no consequences: no
+  /// token signal hangs on this `dio`, the tokens are not wiped, the screen
+  /// does not change. An ordinary exception goes up, and the app's start-up
+  /// already knows how to swallow it.
   Future<String> fetchVersion() async {
     try {
       final response = await dio.get<dynamic>(url(_path));
@@ -42,7 +43,7 @@ class VersionApi extends BaseApi {
   }
 }
 
-/// Помилка запиту версії бекенду з готовим текстом для показу.
+/// A failed backend version request with ready-to-show text.
 class VersionApiException implements Exception {
   VersionApiException(this.message);
 

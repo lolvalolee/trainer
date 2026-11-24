@@ -2,9 +2,10 @@ import '../../domain/models/messages_page.dart';
 import '../services/message_api.dart';
 import 'auth_repository.dart';
 
-/// Джерело повідомлень користувача.
+/// The source of the user's messages.
 ///
-/// Сам не зберігає токен — бере його з [AuthRepository] перед кожним запитом.
+/// It does not store the token itself — it takes it from [AuthRepository]
+/// before every request, so the token is always current.
 class MessageRepository {
   MessageRepository({required MessageApi api, required AuthRepository auth})
       : _api = api,
@@ -17,12 +18,12 @@ class MessageRepository {
     return _api.fetchMessages(accessToken: _requireToken());
   }
 
-  /// Позначає повідомлення прочитаним.
+  /// Marks a message as read.
   Future<void> markRead(int id) {
     return _api.markRead(accessToken: _requireToken(), id: id);
   }
 
-  /// Відповідає на питання [answer] повідомлення [id].
+  /// Answers the question [id] with [answer].
   Future<void> answer({required int id, required String answer}) {
     return _api.answer(
       accessToken: _requireToken(),
@@ -31,7 +32,7 @@ class MessageRepository {
     );
   }
 
-  /// Звітує про виконання привычки за повідомленням [id].
+  /// Reports a habit completion from the message [id].
   Future<void> habitAccomplish({
     required int id,
     required String date,

@@ -8,19 +8,20 @@ import 'api_error.dart';
 import 'auth_api.dart';
 import 'base_api.dart';
 
-/// Обгортка над `GET /api/comment/`.
+/// A wrapper over `GET /api/comment/`.
 ///
-/// Ендпоінт захищений — потрібен `access`-токен у заголовку `Authorization`.
-/// Токен приходить готовим аргументом: api-шар не знає, звідки він береться.
+/// The endpoint is protected — an `access` token in the `Authorization` header
+/// is required. The token arrives as a ready argument: the api layer does not
+/// know where it comes from.
 class NoteApi extends BaseApi {
   NoteApi({super.dio, super.baseUrl});
 
   static const String _path = '/api/comment/';
   static const String _tagPath = '/api/tag/';
 
-  /// Завантажує першу сторінку списку записок (беремо лише `results`).
+  /// Loads the first page of the note list (only `results` are taken).
   ///
-  /// Кидає [AuthApiException] при будь-якій невдачі.
+  /// Throws [AuthApiException] on any failure.
   Future<List<Note>> fetchNotes({required String accessToken}) async {
     try {
       final response = await dio.get<Map<String, dynamic>>(
@@ -36,9 +37,9 @@ class NoteApi extends BaseApi {
     }
   }
 
-  /// Завантажує список тегів (`GET /api/tag/`).
+  /// Loads the tag list (`GET /api/tag/`).
   ///
-  /// Теги не шифруються — це звичайні назви. Кидає [AuthApiException].
+  /// Tags are not encrypted — they are plain names. Throws [AuthApiException].
   Future<List<Tag>> fetchTags({required String accessToken}) async {
     try {
       final response = await dio.get<Map<String, dynamic>>(
@@ -54,15 +55,15 @@ class NoteApi extends BaseApi {
     }
   }
 
-  /// Створює записку (`POST /api/comment/`).
+  /// Creates a note (`POST /api/comment/`).
   ///
-  /// `value` — текст (уже зашифрований вибраними ключами), `keys` — назви цих
-  /// ключів у порядку шифрування, `tags` — назви тегів (сервер сам створює
-  /// відсутні).
+  /// `value` is the text (already encrypted with the chosen keys), `keys` the
+  /// names of those keys in encryption order, `tags` the tag names (the server
+  /// creates the missing ones itself).
   ///
-  /// `objectId` + `contentTypeId` — необовʼязкова привʼязка коментаря до
-  /// обʼєкта (напр. тренування). Якщо не задані — коментар ні до чого не
-  /// привʼязаний. Кидає [AuthApiException].
+  /// `objectId` + `contentTypeId` optionally link the comment to an object (a
+  /// training, say). When they are not set the comment is linked to nothing.
+  /// Throws [AuthApiException].
   Future<Note> createNote({
     required String accessToken,
     required String value,
@@ -93,5 +94,4 @@ class NoteApi extends BaseApi {
       throw apiException(e, what: 'apiError.notesLoadFailed'.tr());
     }
   }
-
 }

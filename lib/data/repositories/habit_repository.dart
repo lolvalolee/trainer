@@ -6,9 +6,10 @@ import '../services/habit_api.dart';
 import '../services/handler_api.dart';
 import 'auth_repository.dart';
 
-/// Джерело привычок користувача.
+/// The source of the user's habits.
 ///
-/// Сам не зберігає токен — бере його з [AuthRepository] перед кожним запитом.
+/// It does not store the token itself — it takes it from [AuthRepository]
+/// before every request, so the token is always current.
 class HabitRepository {
   HabitRepository({
     required HabitApi api,
@@ -29,12 +30,12 @@ class HabitRepository {
     return _api.fetchHabits(accessToken: _requireToken());
   }
 
-  /// Одна привычка за id — для екрана деталей.
+  /// One habit by id — for the details screen.
   Future<Habit> fetchHabit(int id) {
     return _api.fetchHabit(accessToken: _requireToken(), id: id);
   }
 
-  /// Умови, привʼязані до обʼєкта [objectId] типу [contentType].
+  /// The conditions linked to the [objectId] of type [contentType].
   Future<List<Condition>> fetchConditions({
     required int objectId,
     required int contentType,
@@ -46,9 +47,10 @@ class HabitRepository {
     );
   }
 
-  /// Список скриптів-обробників — для вибору у правилі `ACTION_RUN_SCRIPT`.
+  /// The list of handler scripts — to pick one in an `ACTION_RUN_SCRIPT`
+  /// rule.
   ///
-  /// [search] — рядок пошуку за назвою (серверна фільтрація).
+  /// [search] is a search string by name (server-side filtering).
   Future<List<Handler>> fetchHandlers({String? search}) {
     return _handlerApi.fetchHandlers(
       accessToken: _requireToken(),
@@ -56,7 +58,7 @@ class HabitRepository {
     );
   }
 
-  /// Створює умову для обʼєкта [objectId] типу [contentType].
+  /// Creates a condition for the [objectId] of type [contentType].
   Future<void> createCondition({
     required String section,
     required int objectId,
@@ -76,9 +78,9 @@ class HabitRepository {
     );
   }
 
-  /// Створює привычку. `value` — уже зашифрована назва (або відкрита, якщо
-  /// ключів не вибрано), `keys` — назви вибраних ключів у порядку шифрування.
-  /// [countPerDay] — скільки разів на день; `null`, якщо не задано.
+  /// Creates a habit. `value` is the already encrypted name (or open when no
+  /// key was chosen), `keys` the names of the chosen keys in encryption order.
+  /// [countPerDay] is how many times a day; `null` when not set.
   Future<Habit> createHabit({
     required String value,
     required List<String> keys,
@@ -92,9 +94,9 @@ class HabitRepository {
     );
   }
 
-  /// Надсилає звіт про виконання привычки за [id].
+  /// Sends a habit completion report for [id].
   ///
-  /// [date] — ISO-рядок з офсетом зони користувача, [status] — один зі
+  /// [date] is an ISO string with the user's zone offset, [status] one of
   /// `completed` / `skipped` / `failed`.
   Future<void> report({
     required int id,

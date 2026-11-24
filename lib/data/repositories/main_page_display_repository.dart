@@ -3,9 +3,10 @@ import '../services/main_page_display_api.dart';
 import 'auth_repository.dart';
 import 'content_type_repository.dart';
 
-/// Джерело записів «показ на головній».
+/// The source of the "show on the main page" entries.
 ///
-/// Токен бере з [AuthRepository] перед запитом, тож він завжди актуальний.
+/// It does not store the token itself — it takes it from [AuthRepository]
+/// before every request, so the token is always current.
 class MainPageDisplayRepository {
   MainPageDisplayRepository({
     required MainPageDisplayApi api,
@@ -24,7 +25,7 @@ class MainPageDisplayRepository {
     return _api.fetchItems(accessToken: token);
   }
 
-  /// Додає обʼєкт на головну за `contentTypeId` + `objectId`.
+  /// Puts an object on the main page by `contentTypeId` + `objectId`.
   Future<void> assign({
     required int contentTypeId,
     required int objectId,
@@ -37,18 +38,18 @@ class MainPageDisplayRepository {
     );
   }
 
-  /// Те саме, але тип контенту задано **назвою** (напр. `PointType`).
+  /// The same, but the content type is given by its **name** (e.g.
+  /// `PointType`).
   ///
-  /// `contentTypeName` — технічна назва з довідника `content_type`
-  /// (пор. `PointType.verboseName`). Повертає `false`, якщо довідник ще не
-  /// завантажено або такого типу немає — екран лише покаже повідомлення.
+  /// The type is looked up in the shared content type directory through
+  /// [contentTypeName] — the model's `verbose_name`
+  /// (`RegularEvent.verboseName`, cf. `PointType.verboseName`). Looking it up
+  /// here saves the screens from repeating `idByName` and then calling
+  /// [assign] by hand.
   ///
-  /// Так екрани не повторюють `idByName` + виклик власними руками.
-  /// Додає обʼєкт на головну за імʼям типу контенту.
-  ///
-  /// [contentTypeName] — `verbose_name` моделі (`RegularEvent.verboseName`).
-  /// Якщо типу немає у довіднику — кидає [StateError] з текстом, щоб виклик
-  /// показав причину, а не мовчав `false`.
+  /// When the type is not in the directory a [StateError] is thrown with the
+  /// reason in its text, so the caller shows it instead of silently doing
+  /// nothing.
   Future<void> assignByName({
     required String contentTypeName,
     required int objectId,
@@ -56,7 +57,7 @@ class MainPageDisplayRepository {
     final contentTypeId = _contentTypes.idByName(contentTypeName);
     if (contentTypeId == null) {
       throw StateError(
-        'Довідник типів контенту не містить «$contentTypeName»',
+        'The content type directory has no "$contentTypeName"',
       );
     }
     await assign(contentTypeId: contentTypeId, objectId: objectId);

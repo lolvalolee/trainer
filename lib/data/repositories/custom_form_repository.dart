@@ -2,9 +2,10 @@ import '../../domain/models/custom_form.dart';
 import '../services/custom_form_api.dart';
 import 'auth_repository.dart';
 
-/// Джерело произвольных форм користувача.
+/// The source of the user's custom forms.
 ///
-/// Сам не зберігає токен — бере його з [AuthRepository] перед кожним запитом.
+/// It does not store the token itself — it takes it from [AuthRepository]
+/// before every request, so the token is always current.
 class CustomFormRepository {
   CustomFormRepository({
     required CustomFormApi api,

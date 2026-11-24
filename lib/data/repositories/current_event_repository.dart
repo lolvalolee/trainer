@@ -2,9 +2,10 @@ import '../../domain/models/event.dart';
 import '../services/current_event_api.dart';
 import 'auth_repository.dart';
 
-/// Джерело поточних событий.
+/// The source of the current events.
 ///
-/// Токен бере з [AuthRepository] перед запитом, тож він завжди актуальний.
+/// It does not store the token itself — it takes it from [AuthRepository]
+/// before every request, so the token is always current.
 class CurrentEventRepository {
   CurrentEventRepository({
     required CurrentEventApi api,
@@ -20,7 +21,7 @@ class CurrentEventRepository {
     return _api.fetchEvents(accessToken: token);
   }
 
-  /// Події, привʼязані до регулярної події [regularEventId].
+  /// The events linked to the regular event [regularEventId].
   Future<List<Event>> fetchEventsByRegularEvent(int regularEventId) {
     final token = _auth.tokenOrThrow;
     return _api.fetchEventsByRegularEvent(
@@ -29,9 +30,10 @@ class CurrentEventRepository {
     );
   }
 
-  /// Події, що починаються між [from] включно та [to] (не включно).
+  /// The events starting between [startFrom] inclusive and [startBefore]
+  /// exclusive.
   ///
-  /// Обидві межі — готові ISO-рядки з офсетом зони профілю.
+  /// Both bounds are ready ISO strings with the profile zone offset.
   Future<List<Event>> fetchEventsBetween({
     required String startFrom,
     required String startBefore,
@@ -54,15 +56,15 @@ class CurrentEventRepository {
     return _api.deleteEvent(accessToken: token, id: id);
   }
 
-  /// Одне событие за id (`GET /api/event/<id>/`) — для форми редагування.
+  /// One event by id (`GET /api/event/<id>/`) — for the edit form.
   Future<Event> fetchEvent(int id) {
     final token = _auth.tokenOrThrow;
     return _api.fetchEvent(accessToken: token, id: id);
   }
 
-  /// Створює событие (`POST /api/event/`).
+  /// Creates an event (`POST /api/event/`).
   Future<Event> createEvent({
-    /// `null` — назву очищено (`"title": null` у тілі).
+    /// `null` — the title is cleared (`"title": null` in the body).
     required Map<String, dynamic>? title,
     String? start,
     String? end,
@@ -80,7 +82,7 @@ class CurrentEventRepository {
     );
   }
 
-  /// Оновлює событие [id] (`PATCH /api/event/<id>/`).
+  /// Updates the event [id] (`PATCH /api/event/<id>/`).
   Future<Event> updateEvent({
     required int id,
     Map<String, dynamic>? title,

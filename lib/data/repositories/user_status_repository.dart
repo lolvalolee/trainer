@@ -3,10 +3,10 @@ import '../../domain/models/user_status.dart';
 import '../services/user_status_api.dart';
 import 'auth_repository.dart';
 
-/// Джерело статусів користувача (`/api/user-status/`).
+/// The source of the user's statuses (`/api/user-status/`).
 ///
-/// Токен бере з [AuthRepository] перед кожним запитом — тож він завжди
-/// актуальний, як і в інших репозиторіях.
+/// It does not store the token itself — it takes it from [AuthRepository]
+/// before every request, so the token is always current.
 class UserStatusRepository {
   UserStatusRepository({
     required UserStatusApi api,
@@ -20,7 +20,7 @@ class UserStatusRepository {
   Future<List<UserStatus>> fetchAll() =>
       _api.fetchStatuses(accessToken: _auth.tokenOrThrow);
 
-  /// Створює статус з назвою [name] (вже зашифрованою, якщо треба).
+  /// Creates a status named [name] (already encrypted when needed).
   Future<UserStatus> create(LocalizedValue name) =>
       _api.createStatus(accessToken: _auth.tokenOrThrow, name: name);
 

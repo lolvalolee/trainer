@@ -2,10 +2,10 @@ import '../../domain/models/encryption_key.dart';
 import '../services/encryption_key_api.dart';
 import 'auth_repository.dart';
 
-/// Джерело ключів шифрування.
+/// The source of the encryption keys.
 ///
-/// Не зберігає токен самостійно — бере його з [AuthRepository] перед запитом,
-/// тож токен завжди актуальний.
+/// It does not store the token itself — it takes it from [AuthRepository]
+/// before every request, so the token is always current.
 class EncryptionKeyRepository {
   EncryptionKeyRepository({
     required EncryptionKeyApi api,

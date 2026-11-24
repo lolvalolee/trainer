@@ -7,16 +7,17 @@ import 'api_error.dart';
 import 'auth_api.dart';
 import 'base_api.dart';
 
-/// Обгортка над `/api/custom-form/`.
+/// A wrapper over `/api/custom-form/`.
 ///
-/// Ендпоінт захищений — потрібен `access`-токен у заголовку `Authorization`.
-/// Токен приходить готовим аргументом: api-шар не знає, звідки він береться.
+/// The endpoint is protected — an `access` token in the `Authorization` header
+/// is required. The token arrives as a ready argument: the api layer does not
+/// know where it comes from.
 class CustomFormApi extends BaseApi {
   CustomFormApi({super.dio, super.baseUrl});
 
   static const String _path = '/api/custom-form/';
 
-  /// Завантажує першу сторінку списку форм (беремо лише `results`).
+  /// Loads the first page of the form list (only `results` are taken).
   Future<List<CustomForm>> fetchForms({required String accessToken}) async {
     try {
       final response = await dio.get<Map<String, dynamic>>(
@@ -34,10 +35,10 @@ class CustomFormApi extends BaseApi {
     }
   }
 
-  /// Створює форму (`POST /api/custom-form/`).
+  /// Creates a form (`POST /api/custom-form/`).
   ///
-  /// `name` — обʼєкт `{ "value": ..., "keys": [...] }`, як і в GET;
-  /// `custom_form_items` — вкладений список визначень полів.
+  /// `name` is a `{ "value": ..., "keys": [...] }` object, as in GET;
+  /// `custom_form_items` the nested list of field definitions.
   Future<CustomForm> createForm({
     required String accessToken,
     required String value,
@@ -65,7 +66,7 @@ class CustomFormApi extends BaseApi {
     }
   }
 
-  /// Видаляє форму (`DELETE /api/custom-form/{id}/`).
+  /// Deletes a form (`DELETE /api/custom-form/{id}/`).
   Future<void> deleteForm({
     required String accessToken,
     required int id,
@@ -81,5 +82,4 @@ class CustomFormApi extends BaseApi {
       throw apiException(e, what: 'apiError.formsLoadFailed'.tr());
     }
   }
-
 }

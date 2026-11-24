@@ -2,10 +2,10 @@ import '../../domain/models/condition.dart';
 import '../services/condition_api.dart';
 import 'auth_repository.dart';
 
-/// Джерело умов (`/api/condition/`).
+/// The source of conditions (`/api/condition/`).
 ///
-/// Токен бере з [AuthRepository] перед кожним запитом — тож він завжди
-/// актуальний, як і в інших репозиторіях.
+/// It does not store the token itself — it takes it from [AuthRepository]
+/// before every request, so the token is always current.
 class ConditionRepository {
   ConditionRepository({
     required ConditionApi api,
@@ -16,11 +16,11 @@ class ConditionRepository {
   final ConditionApi _api;
   final AuthRepository _auth;
 
-  /// Усі умови без фільтрів.
+  /// Every condition without filters.
   Future<List<Condition>> fetchAll() =>
       _api.fetchAllConditions(accessToken: _auth.tokenOrThrow);
 
-  /// Видаляє умову за [id].
+  /// Deletes the condition [id].
   Future<void> delete(int id) =>
       _api.deleteCondition(accessToken: _auth.tokenOrThrow, id: id);
 }

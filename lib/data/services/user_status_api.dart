@@ -8,18 +8,18 @@ import 'api_error.dart';
 import 'auth_api.dart';
 import 'base_api.dart';
 
-/// Обгортка над `/api/user-status/`.
+/// A wrapper over `/api/user-status/`.
 ///
-/// Ендпоінт захищений — потрібен `access`-токен у заголовку `Authorization`.
-/// Сервер віддає пагінований список, беремо `results`.
+/// The endpoint is protected — an `access` token in the `Authorization` header
+/// is required. The server returns a paginated list; `results` is taken.
 class UserStatusApi extends BaseApi {
   UserStatusApi({super.dio, super.baseUrl});
 
   static const String _path = '/api/user-status/';
 
-  /// Завантажує першу сторінку статусів.
+  /// Loads the first page of statuses.
   ///
-  /// Кидає [AuthApiException] при будь-якій невдачі.
+  /// Throws [AuthApiException] on any failure.
   Future<List<UserStatus>> fetchStatuses({required String accessToken}) async {
     try {
       final response = await dio.get<Map<String, dynamic>>(
@@ -38,11 +38,11 @@ class UserStatusApi extends BaseApi {
     }
   }
 
-  /// Створює статус (`POST /api/user-status/`).
+  /// Creates a status (`POST /api/user-status/`).
   ///
-  /// [name] — готовий `{value, keys}` (зашифрований, якщо вибрані ключі).
-  /// [on] не надсилаємо — сервер візьме власне значення за замовчуванням.
-  /// Кидає [AuthApiException] при невдачі.
+  /// [name] is a ready `{value, keys}` (encrypted when keys were chosen).
+  /// [on] is not sent — the server takes its own default.
+  /// Throws [AuthApiException] on failure.
   Future<UserStatus> createStatus({
     required String accessToken,
     required LocalizedValue name,
@@ -66,9 +66,9 @@ class UserStatusApi extends BaseApi {
     }
   }
 
-  /// Перемикає статус `on`/`off` (`POST /api/user-status/<pk>/switch/`).
+  /// Switches the status `on`/`off` (`POST /api/user-status/<pk>/switch/`).
   ///
-  /// Повертає оновлений статус. Кидає [AuthApiException] при невдачі.
+  /// Returns the updated status. Throws [AuthApiException] on failure.
   Future<UserStatus> switchStatus({
     required String accessToken,
     required int pk,
@@ -91,9 +91,9 @@ class UserStatusApi extends BaseApi {
     }
   }
 
-  /// Видаляє статус (`DELETE /api/user-status/<pk>/`).
+  /// Deletes a status (`DELETE /api/user-status/<pk>/`).
   ///
-  /// Кидає [AuthApiException] при невдачі.
+  /// Throws [AuthApiException] on failure.
   Future<void> deleteStatus({
     required String accessToken,
     required int pk,
@@ -109,5 +109,4 @@ class UserStatusApi extends BaseApi {
       throw apiException(e, what: 'apiError.statusesLoadFailed'.tr());
     }
   }
-
 }

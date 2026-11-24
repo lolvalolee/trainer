@@ -2,10 +2,10 @@ import '../../domain/models/api_key.dart';
 import '../services/api_key_api.dart';
 import 'auth_repository.dart';
 
-/// Джерело API-ключів (`/api/key/`).
+/// The source of the API keys (`/api/key/`).
 ///
-/// Токен бере з [AuthRepository] перед кожним запитом — тож він завжди
-/// актуальний, як і в інших репозиторіях.
+/// It does not store the token itself — it takes it from [AuthRepository]
+/// before every request, so the token is always current.
 class ApiKeyRepository {
   ApiKeyRepository({required ApiKeyApi api, required AuthRepository auth})
       : _api = api,
@@ -14,13 +14,15 @@ class ApiKeyRepository {
   final ApiKeyApi _api;
   final AuthRepository _auth;
 
-  /// Усі API-ключі користувача.
-  Future<List<ApiKey>> fetchAll() => _api.fetchKeys(accessToken: _auth.tokenOrThrow);
+  /// All of the user's API keys.
+  Future<List<ApiKey>> fetchAll() =>
+      _api.fetchKeys(accessToken: _auth.tokenOrThrow);
 
-  /// Створює ключ із [name] та [key].
+  /// Creates a key from [name] and [key].
   Future<ApiKey> create({required String name, required String key}) =>
       _api.createKey(accessToken: _auth.tokenOrThrow, name: name, key: key);
 
-  /// Видаляє ключ за [id].
-  Future<void> delete(int id) => _api.deleteKey(accessToken: _auth.tokenOrThrow, id: id);
+  /// Deletes the key [id].
+  Future<void> delete(int id) =>
+      _api.deleteKey(accessToken: _auth.tokenOrThrow, id: id);
 }

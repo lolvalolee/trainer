@@ -45,8 +45,6 @@ class AuthRepository {
 
   final _controller = StreamController<AuthSession>.broadcast();
 
-
-
   /// The last known session state. Safe to read even before [load].
   AuthSession get current => _current;
 
@@ -73,8 +71,8 @@ class AuthRepository {
     final prefs = _prefs ??= await SharedPreferences.getInstance();
     _publish(
       AuthSession(
-      access: prefs.getString(_kAccess),
-      refresh: prefs.getString(_kRefresh),
+        access: prefs.getString(_kAccess),
+        refresh: prefs.getString(_kRefresh),
       ),
     );
   }
@@ -146,4 +144,3 @@ class AuthRepository {
 
   Future<void> dispose() => _controller.close();
 }
-

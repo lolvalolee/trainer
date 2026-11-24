@@ -36,7 +36,8 @@ class RegularEventApi extends BaseApi {
           .map(RegularEvent.fromJson)
           .toList();
     } on DioException catch (e) {
-      throw apiException(e, what: 'Could not complete the regular event request');
+      throw apiException(e,
+          what: 'Could not complete the regular event request');
     }
   }
 
@@ -76,7 +77,8 @@ class RegularEventApi extends BaseApi {
       }
       return RegularEvent.fromJson(data);
     } on DioException catch (e) {
-      throw apiException(e, what: 'Could not complete the regular event request');
+      throw apiException(e,
+          what: 'Could not complete the regular event request');
     }
   }
 
@@ -115,7 +117,8 @@ class RegularEventApi extends BaseApi {
       }
       return RegularEvent.fromJson(data);
     } on DioException catch (e) {
-      throw apiException(e, what: 'Could not complete the regular event request');
+      throw apiException(e,
+          what: 'Could not complete the regular event request');
     }
   }
 
@@ -132,7 +135,8 @@ class RegularEventApi extends BaseApi {
         ),
       );
     } on DioException catch (e) {
-      throw apiException(e, what: 'Could not complete the regular event request');
+      throw apiException(e,
+          what: 'Could not complete the regular event request');
     }
   }
 
@@ -161,7 +165,8 @@ class RegularEventApi extends BaseApi {
         ),
       );
     } on DioException catch (e) {
-      throw apiException(e, what: 'Could not complete the regular event request');
+      throw apiException(e,
+          what: 'Could not complete the regular event request');
     }
   }
 
@@ -183,7 +188,8 @@ class RegularEventApi extends BaseApi {
         ),
       );
     } on DioException catch (e) {
-      throw apiException(e, what: 'Could not complete the regular event request');
+      throw apiException(e,
+          what: 'Could not complete the regular event request');
     }
   }
 
@@ -202,8 +208,8 @@ class RegularEventApi extends BaseApi {
 
       return asMapList(response.data?['results']).map(Tag.fromJson).toList();
     } on DioException catch (e) {
-      throw apiException(e, what: 'Could not complete the regular event request');
+      throw apiException(e,
+          what: 'Could not complete the regular event request');
     }
   }
-
 }

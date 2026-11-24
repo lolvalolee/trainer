@@ -144,6 +144,4 @@ class TrainingApi extends BaseApi {
       throw apiException(e, what: 'Could not load the training');
     }
   }
-
 }
-

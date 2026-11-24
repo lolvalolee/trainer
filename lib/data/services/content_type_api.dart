@@ -7,16 +7,16 @@ import 'api_error.dart';
 import 'auth_api.dart';
 import 'base_api.dart';
 
-/// Обгортка над `GET /api/content-type/`.
+/// A wrapper over `GET /api/content-type/`.
 ///
-/// Сервер віддає плаский масив типів (без пагінації). Потрібен, щоб знайти
-/// `content_type_id` за назвою — це привʼязка коментаря до обʼєкта.
+/// The server returns a flat array of types (no pagination). It is needed to
+/// find a `content_type_id` by name — the link of a comment to an object.
 class ContentTypeApi extends BaseApi {
   ContentTypeApi({super.dio, super.baseUrl});
 
   static const String _path = '/api/content-type/';
 
-  /// Завантажує всі типи контенту. Кидає [AuthApiException] при невдачі.
+  /// Loads all content types. Throws [AuthApiException] on failure.
   Future<List<ContentType>> fetchContentTypes({
     required String accessToken,
   }) async {
@@ -33,5 +33,4 @@ class ContentTypeApi extends BaseApi {
       throw apiException(e, what: 'apiError.contentTypesLoadFailed'.tr());
     }
   }
-
 }

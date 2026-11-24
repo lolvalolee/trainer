@@ -7,17 +7,18 @@ import 'api_error.dart';
 import 'auth_api.dart';
 import 'base_api.dart';
 
-/// Обгортка над `GET/POST /api/user-habit/`.
+/// A wrapper over `GET/POST /api/user-habit/`.
 ///
-/// Ендпоінт захищений — потрібен `access`-токен у заголовку `Authorization`.
+/// The endpoint is protected — an `access` token in the `Authorization` header
+/// is required.
 class HabitApi extends BaseApi {
   HabitApi({super.dio, super.baseUrl});
 
   static const String _path = '/api/user-habit/';
 
-  /// Завантажує першу сторінку списку привычок (беремо лише `results`).
+  /// Loads the first page of the habit list (only `results` are taken).
   ///
-  /// Кидає [AuthApiException] при будь-якій невдачі.
+  /// Throws [AuthApiException] on any failure.
   Future<List<Habit>> fetchHabits({required String accessToken}) async {
     try {
       final response = await dio.get<Map<String, dynamic>>(
@@ -33,9 +34,9 @@ class HabitApi extends BaseApi {
     }
   }
 
-  /// Завантажує одну привычку за id (`GET /api/user-habit/<id>/`).
+  /// Loads one habit by id (`GET /api/user-habit/<id>/`).
   ///
-  /// Кидає [AuthApiException] при будь-якій невдачі.
+  /// Throws [AuthApiException] on any failure.
   Future<Habit> fetchHabit({
     required String accessToken,
     required int id,
@@ -57,14 +58,14 @@ class HabitApi extends BaseApi {
     }
   }
 
-  /// Створює привычку (`POST /api/user-habit/`).
+  /// Creates a habit (`POST /api/user-habit/`).
   ///
-  /// `value` — назва (уже зашифрована вибраними ключами, або відкрита, якщо
-  /// ключів не вибрано), `keys` — назви цих ключів у порядку шифрування
-  /// (порожній список — без шифрування). [countPerDay] — кількість на день;
-  /// якщо `null`, поле взагалі не надсилаємо.
+  /// `value` is the name (already encrypted with the chosen keys, or open when
+  /// no key was chosen), `keys` the names of those keys in encryption order (an
+  /// empty list — no encryption). [countPerDay] is the number per day; when it
+  /// is `null` the field is not sent at all.
   ///
-  /// Кидає [AuthApiException] при будь-якій невдачі.
+  /// Throws [AuthApiException] on any failure.
   Future<Habit> createHabit({
     required String accessToken,
     required String value,
@@ -92,13 +93,12 @@ class HabitApi extends BaseApi {
     }
   }
 
-  /// Надсилає звіт про виконання привычки
-  /// (`POST /api/user-habit/<id>/report/`).
+  /// Sends a habit completion report (`POST /api/user-habit/<id>/report/`).
   ///
-  /// `date` — уже готовий ISO-рядок з офсетом зони користувача, `status` —
-  /// один зі `completed` / `skipped` / `failed`.
+  /// `date` is a ready ISO string with the user's zone offset, `status` one of
+  /// `completed` / `skipped` / `failed`.
   ///
-  /// Кидає [AuthApiException] при будь-якій невдачі.
+  /// Throws [AuthApiException] on any failure.
   Future<void> report({
     required String accessToken,
     required int id,
@@ -117,6 +117,4 @@ class HabitApi extends BaseApi {
       throw apiException(e, what: 'apiError.habitsLoadFailed'.tr());
     }
   }
-
 }
-

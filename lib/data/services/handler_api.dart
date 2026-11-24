@@ -7,21 +7,21 @@ import 'api_error.dart';
 import 'auth_api.dart';
 import 'base_api.dart';
 
-/// Обгортка над `GET /api/handler/`.
+/// A wrapper over `GET /api/handler/`.
 ///
-/// Ендпоінт захищений — потрібен `access`-токен. Сервер віддає пагінований
-/// список, беремо `results`.
+/// The endpoint is protected — an `access` token is required. The server returns
+/// a paginated list; `results` is taken.
 class HandlerApi extends BaseApi {
   HandlerApi({super.dio, super.baseUrl});
 
   static const String _path = '/api/handler/';
 
-  /// Список доступних скриптів-обробників.
+  /// The list of available handler scripts.
   ///
-  /// [search] — рядок пошуку: сервер фільтрує за назвою (`name`),
-  /// регістронезалежно, по підрядку. Порожній — без фільтра.
+  /// [search] is a search string: the server filters by name (`name`),
+  /// case-insensitively, by substring. Empty — no filter.
   ///
-  /// Кидає [AuthApiException] при будь-якій невдачі.
+  /// Throws [AuthApiException] on any failure.
   Future<List<Handler>> fetchHandlers({
     required String accessToken,
     String? search,
@@ -37,10 +37,11 @@ class HandlerApi extends BaseApi {
         ),
       );
 
-      return asMapList(response.data?['results']).map(Handler.fromJson).toList();
+      return asMapList(response.data?['results'])
+          .map(Handler.fromJson)
+          .toList();
     } on DioException catch (e) {
       throw apiException(e, what: 'apiError.scriptsLoadFailed'.tr());
     }
   }
-
 }

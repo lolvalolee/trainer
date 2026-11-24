@@ -7,21 +7,22 @@ import 'api_error.dart';
 import 'auth_api.dart';
 import 'base_api.dart';
 
-/// Обгортка над `GET /api/user-exercise/`.
+/// A wrapper over `GET /api/user-exercise/`.
 ///
-/// Ендпоінт захищений — потрібен `access`-токен у заголовку `Authorization`.
-/// Токен приходить готовим аргументом: api-шар не знає, звідки він береться,
-/// і не лізе у сховище. Це дозволяє тестувати його з будь-яким токеном.
+/// The endpoint is protected — an `access` token in the `Authorization` header
+/// is required. The token arrives as a ready argument: the api layer does not
+/// know where it comes from and does not reach into storage. That makes it
+/// testable with any token.
 class UserExerciseApi extends BaseApi {
   UserExerciseApi({super.dio, super.baseUrl});
 
   static const String _path = '/api/user-exercise/';
 
-  /// Завантажує першу сторінку списку вправ.
+  /// Loads the first page of the exercise list.
   ///
-  /// Пагінацію поки не проходимо: беремо лише `results` першої сторінки.
-  /// Кидає [AuthApiException] при будь-якій невдачі, щоб кубіт мав один тип
-  /// помилки для показу.
+  /// Pagination is not walked yet: only the first page's `results` are taken.
+  /// Throws [AuthApiException] on any failure, so the cubit has a single error
+  /// type to show.
   Future<List<UserExercise>> fetchExercises({
     required String accessToken,
   }) async {
@@ -41,11 +42,11 @@ class UserExerciseApi extends BaseApi {
     }
   }
 
-  /// Створює вправу (`POST /api/user-exercise/`).
+  /// Creates an exercise (`POST /api/user-exercise/`).
   ///
-  /// `name` — обʼєкт `{ "value": ..., "keys": [...] }`, як і віддає в GET:
-  /// `value` — текст назви (за потреби вже зашифрований), `keys` — назви
-  /// ключів шифрування. `extra_data` — довільний словник `{ name: value }`.
+  /// `name` is a `{ "value": ..., "keys": [...] }` object, as in GET: `value`
+  /// is the name text (already encrypted when needed), `keys` the encryption
+  /// key names. `extra_data` is an arbitrary map `{ name: value }`.
   Future<UserExercise> createExercise({
     required String accessToken,
     required String value,
@@ -73,17 +74,18 @@ class UserExerciseApi extends BaseApi {
     }
   }
 
-  /// Оновлює вправу (`PUT /api/user-exercise/{id}/`).
+  /// Updates an exercise (`PUT /api/user-exercise/{id}/`).
   ///
-  /// Той самий формат `name`, що й при створенні. `extra_data` шлемо порожнім.
-  /// `PUT` — полная замена, поэтому `name` уходит всегда:
+  /// The same `name` format as on creation. `extra_data` is sent empty.
+  /// `PUT` is a full replacement, so `name` always goes:
   /// - [clearName] — `"name": null`;
-  /// - [value] задано — новый `{value, keys}`;
-  /// - ни то, ни другое — текущее имя **без изменений** (передаёт [keepName]).
+  /// - [value] is given — a new `{value, keys}`;
+  /// - neither is — the current name **unchanged** (passed by [keepName]).
   ///
-  /// Отправлять «не трогали» как «не слать поле» здесь нельзя: `PUT` без
-  /// `name` обнулит его. `keepName` — `{value, keys}` как есть с сервера,
-  /// собрать его заново на клиенте невозможно (шифрование потеряет ключи).
+  /// Sending "not touched" as "do not send the field" is not allowed here:
+  /// `PUT` without `name` wipes it. `keepName` is the `{value, keys}` exactly
+  /// as it came from the server, and it cannot be rebuilt on the client
+  /// (encryption would lose the keys).
   Future<void> updateExercise({
     required String accessToken,
     required int id,
@@ -114,7 +116,7 @@ class UserExerciseApi extends BaseApi {
     }
   }
 
-  /// Видаляє вправу (`DELETE /api/user-exercise/{id}/`).
+  /// Deletes an exercise (`DELETE /api/user-exercise/{id}/`).
   Future<void> deleteExercise({
     required String accessToken,
     required int id,
@@ -130,5 +132,4 @@ class UserExerciseApi extends BaseApi {
       throw apiException(e, what: 'apiError.exercisesLoadFailed'.tr());
     }
   }
-
 }

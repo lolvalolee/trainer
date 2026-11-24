@@ -8,19 +8,20 @@ import 'api_error.dart';
 import 'auth_api.dart';
 import 'base_api.dart';
 
-/// Обгортка над `GET /api/message/`.
+/// A wrapper over `GET /api/message/`.
 ///
-/// Цікавлять лише непрочитані повідомлення десктопного каналу — фільтр
-/// `is_read=false` + `transport__name=desktop` зашито в запит.
+/// Only the unread messages of the desktop channel matter — the
+/// `is_read=false` + `transport__name=desktop` filter is hard-coded into the
+/// request.
 class MessageApi extends BaseApi {
   MessageApi({super.dio, super.baseUrl});
 
   static const String _path = '/api/message/';
 
-  /// Завантажує непрочитані десктопні повідомлення.
+  /// Loads the unread desktop messages.
   ///
-  /// Беремо і `results`, і `count` (для бейджа в панелі) — з одного відповіді.
-  /// Кидає [AuthApiException] при будь-якій невдачі.
+  /// Both `results` and `count` (for the app bar badge) come from the same
+  /// response and are taken together. Throws [AuthApiException] on any failure.
   Future<MessagesPage> fetchMessages({required String accessToken}) async {
     try {
       final response = await dio.get<Map<String, dynamic>>(
@@ -35,8 +36,7 @@ class MessageApi extends BaseApi {
       );
 
       final data = response.data;
-      final items =
-          asMapList(data?['results']).map(Message.fromJson).toList();
+      final items = asMapList(data?['results']).map(Message.fromJson).toList();
       return MessagesPage(
         count: (data?['count'] as num?)?.toInt() ?? items.length,
         items: items,
@@ -46,9 +46,9 @@ class MessageApi extends BaseApi {
     }
   }
 
-  /// Позначає повідомлення прочитаним (`POST /api/message/{id}/read/`).
+  /// Marks a message as read (`POST /api/message/{id}/read/`).
   ///
-  /// Кидає [AuthApiException] при невдачі.
+  /// Throws [AuthApiException] on failure.
   Future<void> markRead({
     required String accessToken,
     required int id,
@@ -65,11 +65,11 @@ class MessageApi extends BaseApi {
     }
   }
 
-  /// Відповідає на питання з кнопками (`POST /api/message/answer/`).
+  /// Answers a question with buttons (`POST /api/message/answer/`).
   ///
-  /// Тіло: `{'id': <id повідомлення>, 'answer': <title обраної кнопки>}`.
-  /// Сервер сам виконує `action` питання з цим [answer].
-  /// Кидає [AuthApiException] при невдачі.
+  /// The body: `{'id': <message id>, 'answer': <title of the chosen button>}`.
+  /// The server runs the question's `action` with this [answer].
+  /// Throws [AuthApiException] on failure.
   Future<void> answer({
     required String accessToken,
     required int id,
@@ -88,11 +88,11 @@ class MessageApi extends BaseApi {
     }
   }
 
-  /// Звітує про виконання привычки за повідомленням
+  /// Reports a habit completion from a message
   /// (`POST /api/message/{id}/habit-accomplish/`).
   ///
-  /// `date` — ISO-рядок з офсетом зони, `status` — один зі статусів звіту.
-  /// Кидає [AuthApiException] при невдачі.
+  /// `date` is an ISO string with the zone offset, `status` one of the report
+  /// statuses. Throws [AuthApiException] on failure.
   Future<void> habitAccomplish({
     required String accessToken,
     required int id,
@@ -111,5 +111,4 @@ class MessageApi extends BaseApi {
       throw apiException(e, what: 'apiError.messagesLoadFailed'.tr());
     }
   }
-
 }

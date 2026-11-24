@@ -42,7 +42,8 @@ class AuthApi extends BaseApi {
 
       return AuthSession(access: access, refresh: refresh);
     } on DioException catch (e) {
-      throw apiException(e, what: 'Could not sign in. Check the email and password');
+      throw apiException(e,
+          what: 'Could not sign in. Check the email and password');
     }
   }
 
@@ -65,7 +66,8 @@ class AuthApi extends BaseApi {
 
       return User.fromJson(data);
     } on DioException catch (e) {
-      throw apiException(e, what: 'Could not sign in. Check the email and password');
+      throw apiException(e,
+          what: 'Could not sign in. Check the email and password');
     }
   }
 
@@ -116,7 +118,8 @@ class AuthApi extends BaseApi {
       }
       return User.fromJson(data);
     } on DioException catch (e) {
-      throw apiException(e, what: 'Could not sign in. Check the email and password');
+      throw apiException(e,
+          what: 'Could not sign in. Check the email and password');
     }
   }
 
@@ -146,4 +149,3 @@ class AuthApiException implements Exception {
   @override
   String toString() => 'AuthApiException: $message';
 }
-

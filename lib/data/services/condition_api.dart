@@ -7,21 +7,21 @@ import 'api_error.dart';
 import 'auth_api.dart';
 import 'base_api.dart';
 
-/// Обгортка над `GET /api/condition/`.
+/// A wrapper over `GET /api/condition/`.
 ///
-/// Ендпоінт захищений — потрібен `access`-токен у заголовку `Authorization`.
-/// Сервер віддає пагінований список, беремо `results`.
+/// The endpoint is protected — an `access` token in the `Authorization` header
+/// is required. The server returns a paginated list; `results` is taken.
 class ConditionApi extends BaseApi {
   ConditionApi({super.dio, super.baseUrl});
 
   static const String _path = '/api/condition/';
 
-  /// Завантажує умови, привʼязані до обʼєкта [objectId] типу [contentType].
+  /// Loads the conditions linked to the [objectId] of type [contentType].
   ///
-  /// Фільтри `object_id` + `content_type` — саме те, що очікує сервер, щоб
-  /// віддати умови одного обʼєкта (напр. конкретної привычки).
+  /// The `object_id` + `content_type` filters are exactly what the server
+  /// expects for the conditions of a single object (a particular habit, say).
   ///
-  /// Кидає [AuthApiException] при будь-якій невдачі.
+  /// Throws [AuthApiException] on any failure.
   Future<List<Condition>> fetchConditions({
     required String accessToken,
     required int objectId,
@@ -47,9 +47,9 @@ class ConditionApi extends BaseApi {
     }
   }
 
-  /// Завантажує всі умови без фільтрів (`GET /api/condition/`).
+  /// Loads every condition without filters (`GET /api/condition/`).
   ///
-  /// Кидає [AuthApiException] при будь-якій невдачі.
+  /// Throws [AuthApiException] on any failure.
   Future<List<Condition>> fetchAllConditions({
     required String accessToken,
   }) async {
@@ -69,14 +69,14 @@ class ConditionApi extends BaseApi {
     }
   }
 
-  /// Створює умову (`POST /api/condition/`).
+  /// Creates a condition (`POST /api/condition/`).
   ///
-  /// Надсилає лише те, що потрібно правилу привычки: секцію, обʼєкт
-  /// (`object_id` + `content_type`), подію (`case`) і дію (`action`).
-  /// [extraData] — необовʼязкові параметри правила (напр. `not_reported_till`);
-  /// якщо не передано — надсилаємо порожній обʼєкт.
+  /// Only what a habit rule needs is sent: the section, the object
+  /// (`object_id` + `content_type`), the event (`case`) and the action
+  /// (`action`). [extraData] holds the optional rule parameters (e.g.
+  /// `not_reported_till`); when it is not passed an empty object is sent.
   ///
-  /// Кидає [AuthApiException] при будь-якій невдачі.
+  /// Throws [AuthApiException] on any failure.
   Future<void> createCondition({
     required String accessToken,
     required String section,
@@ -106,7 +106,7 @@ class ConditionApi extends BaseApi {
     }
   }
 
-  /// Видаляє умову (`DELETE /api/condition/<id>/`).
+  /// Deletes a condition (`DELETE /api/condition/<id>/`).
   Future<void> deleteCondition({
     required String accessToken,
     required int id,
@@ -122,5 +122,4 @@ class ConditionApi extends BaseApi {
       throw apiException(e, what: 'apiError.conditionsLoadFailed'.tr());
     }
   }
-
 }

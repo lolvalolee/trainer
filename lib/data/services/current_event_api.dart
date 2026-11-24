@@ -99,6 +99,7 @@ class CurrentEventApi extends BaseApi {
   /// Throws [AuthApiException] on any failure.
   Future<Event> createEvent({
     required String accessToken,
+
     /// `null` clears the name: the server receives `"title": null` and decides.
     required Map<String, dynamic>? title,
     String? start,
@@ -139,6 +140,7 @@ class CurrentEventApi extends BaseApi {
     required String accessToken,
     required int id,
     Map<String, dynamic>? title,
+
     /// The name was cleared on purpose: `"title": null` goes into the body.
     bool clearTitle = false,
     String? start,
@@ -252,5 +254,4 @@ class CurrentEventApi extends BaseApi {
       throw apiException(e, what: 'apiError.eventsLoadFailed'.tr());
     }
   }
-
 }

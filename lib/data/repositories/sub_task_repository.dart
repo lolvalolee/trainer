@@ -3,10 +3,10 @@ import '../../domain/models/sub_task.dart';
 import '../services/sub_task_api.dart';
 import 'auth_repository.dart';
 
-/// Джерело подзадач регулярної події (`/api/subtask/`).
+/// The source of a regular event's sub-tasks (`/api/subtask/`).
 ///
-/// Токен бере з [AuthRepository] перед кожним запитом, як і решта
-/// репозиторіїв.
+/// It does not store the token itself — it takes it from [AuthRepository]
+/// before every request, so the token is always current.
 class SubTaskRepository {
   SubTaskRepository({
     required SubTaskApi api,
@@ -37,7 +37,7 @@ class SubTaskRepository {
         status: status,
       );
 
-  /// `PUT`: сервер не приймає `PATCH`, тож надсилаємо всі поля.
+  /// `PUT`: the server accepts no `PATCH`, so every field is sent.
   Future<SubTask> update(
     int pk, {
     required LocalizedValue title,

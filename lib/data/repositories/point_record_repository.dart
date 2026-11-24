@@ -2,7 +2,7 @@ import '../../domain/models/point_record.dart';
 import '../services/point_record_api.dart';
 import 'auth_repository.dart';
 
-/// Джерело рухів балів (`/api/point-record/`).
+/// The source of the points movements (`/api/point-record/`).
 class PointRecordRepository {
   PointRecordRepository({
     required PointRecordApi api,
@@ -13,7 +13,7 @@ class PointRecordRepository {
   final PointRecordApi _api;
   final AuthRepository _auth;
 
-  /// Списує [record] балів типу [pointTypeId].
+  /// Writes off [record] points of the type [pointTypeId].
   Future<PointRecord> create({
     required int pointTypeId,
     required double record,

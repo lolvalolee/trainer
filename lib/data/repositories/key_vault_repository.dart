@@ -28,6 +28,7 @@ class KeyVaultRepository extends ChangeNotifier {
   /// disk. The method stays for the places that used to call `load()` at
   /// start.
   Future<void> load() async {}
+
   /// The password for the key named [name], when stored.
   String? passwordFor(String name) => _passwords[name];
 
@@ -53,4 +54,3 @@ class KeyVaultRepository extends ChangeNotifier {
     notifyListeners();
   }
 }
-

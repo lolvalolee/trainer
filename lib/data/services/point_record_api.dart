@@ -6,18 +6,18 @@ import 'api_error.dart';
 import 'auth_api.dart';
 import 'base_api.dart';
 
-/// Обгортка над `/api/point-record/`.
+/// A wrapper over `/api/point-record/`.
 ///
-/// Погашення нагороди — це **рух балів**: створюємо запис з типом нагород і
-/// сумою. Окремих ендпоінтів «claim» немає.
+/// Claiming a reward is a **points movement**: a record is created with the
+/// reward type and the amount. There are no separate "claim" endpoints.
 class PointRecordApi extends BaseApi {
   PointRecordApi({super.dio, super.baseUrl});
 
   static const String _path = '/api/point-record/';
 
-  /// Створює рух балів (`POST /api/point-record/`).
+  /// Creates a points movement (`POST /api/point-record/`).
   ///
-  /// [pointTypeId] — тип нагород, [record] — сума списання.
+  /// [pointTypeId] is the reward type, [record] the amount written off.
   Future<PointRecord> createRecord({
     required String accessToken,
     required int pointTypeId,

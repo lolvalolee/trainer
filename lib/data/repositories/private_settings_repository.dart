@@ -2,10 +2,10 @@ import '../../domain/models/private_settings.dart';
 import '../services/private_settings_api.dart';
 import 'auth_repository.dart';
 
-/// Джерело приватних налаштувань.
+/// The source of the private settings.
 ///
-/// Не зберігає токен самостійно — бере його з [AuthRepository] перед запитом,
-/// тож токен завжди актуальний.
+/// It does not store the token itself — it takes it from [AuthRepository]
+/// before every request, so the token is always current.
 class PrivateSettingsRepository {
   PrivateSettingsRepository({
     required PrivateSettingsApi api,
@@ -20,5 +20,6 @@ class PrivateSettingsRepository {
       _api.fetchSettings(accessToken: _auth.tokenOrThrow);
 
   Future<PrivateSettings> updateSettings({required String handlerRepo}) =>
-      _api.updateSettings(accessToken: _auth.tokenOrThrow, handlerRepo: handlerRepo);
+      _api.updateSettings(
+          accessToken: _auth.tokenOrThrow, handlerRepo: handlerRepo);
 }

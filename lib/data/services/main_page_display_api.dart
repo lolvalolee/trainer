@@ -7,20 +7,22 @@ import 'api_error.dart';
 import 'auth_api.dart';
 import 'base_api.dart';
 
-/// Обгортка над `GET /api/main-page-display/` і `POST /api/dashboard/assign/`.
+/// A wrapper over `GET /api/main-page-display/` and
+/// `POST /api/dashboard/assign/`.
 ///
-/// Ендпоінт захищений — потрібен `access`-токен у заголовку `Authorization`.
-/// Токен приходить готовим аргументом: api-шар не знає, звідки він береться.
+/// The endpoint is protected — an `access` token in the `Authorization` header
+/// is required. The token arrives as a ready argument: the api layer does not
+/// know where it comes from.
 class MainPageDisplayApi extends BaseApi {
   MainPageDisplayApi({super.dio, super.baseUrl});
 
   static const String _path = '/api/main-page-display/';
   static const String _assignPath = '/api/dashboard/assign/';
 
-  /// Завантажує першу сторінку списку «показ на головній».
+  /// Loads the first page of the "show on the main page" list.
   ///
-  /// Пагінацію поки не проходимо: беремо лише `results` першої сторінки.
-  /// Кидає [AuthApiException] при будь-якій невдачі.
+  /// Pagination is not walked yet: only the first page's `results` are taken.
+  /// Throws [AuthApiException] on any failure.
   Future<List<MainPageDisplayItem>> fetchItems({
     required String accessToken,
   }) async {
@@ -40,10 +42,10 @@ class MainPageDisplayApi extends BaseApi {
     }
   }
 
-  /// Додає обʼєкт на головну (`POST /api/dashboard/assign/`).
+  /// Puts an object on the main page (`POST /api/dashboard/assign/`).
   ///
-  /// `contentTypeId` — id типу контенту (напр. `RegularEvent`),
-  /// `objectId` — id самого обʼєкта. Кидає [AuthApiException] при невдачі.
+  /// `contentTypeId` is the content type id (e.g. `RegularEvent`), `objectId`
+  /// the object's own id. Throws [AuthApiException] on failure.
   Future<void> assign({
     required String accessToken,
     required int contentTypeId,
@@ -61,5 +63,4 @@ class MainPageDisplayApi extends BaseApi {
       throw apiException(e, what: 'apiError.dashboardLoadFailed'.tr());
     }
   }
-
 }

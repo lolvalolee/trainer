@@ -7,21 +7,22 @@ import 'api_error.dart';
 import 'auth_api.dart';
 import 'base_api.dart';
 
-/// Обгортка над `GET/POST/DELETE /api/encryption-key/`.
+/// A wrapper over `GET/POST/DELETE /api/encryption-key/`.
 ///
-/// Ендпоінт захищений — потрібен `access`-токен у заголовку `Authorization`.
-/// Токен приходить готовим аргументом: api-шар не знає про сховище.
+/// The endpoint is protected — an `access` token in the `Authorization` header
+/// is required. The token arrives as a ready argument: the api layer knows
+/// nothing about storage.
 ///
-/// Редагування (PUT/PATCH) навмисно не реалізовано — ключ або створюють,
-/// або видаляють.
+/// Editing (PUT/PATCH) is deliberately not implemented — a key is either created
+/// or deleted.
 class EncryptionKeyApi extends BaseApi {
   EncryptionKeyApi({super.dio, super.baseUrl});
 
   static const String _path = '/api/encryption-key/';
 
-  /// Завантажує першу сторінку списку ключів.
+  /// Loads the first page of the key list.
   ///
-  /// Пагінацію поки не проходимо: беремо лише `results` першої сторінки.
+  /// Pagination is not walked yet: only the first page's `results` are taken.
   Future<List<EncryptionKey>> fetchKeys({required String accessToken}) async {
     try {
       final response = await dio.get<Map<String, dynamic>>(
@@ -39,7 +40,7 @@ class EncryptionKeyApi extends BaseApi {
     }
   }
 
-  /// Створює ключ. Повертає створений обʼєкт (з `id` від сервера).
+  /// Creates a key. Returns the created object (with the server's `id`).
   Future<EncryptionKey> createKey({
     required String accessToken,
     required String name,
@@ -68,7 +69,7 @@ class EncryptionKeyApi extends BaseApi {
     }
   }
 
-  /// Видаляє ключ за id (`DELETE /api/encryption-key/{id}/`).
+  /// Deletes a key by id (`DELETE /api/encryption-key/{id}/`).
   Future<void> deleteKey({
     required String accessToken,
     required int id,
@@ -84,5 +85,4 @@ class EncryptionKeyApi extends BaseApi {
       throw apiException(e, what: 'apiError.requestFailed'.tr());
     }
   }
-
 }

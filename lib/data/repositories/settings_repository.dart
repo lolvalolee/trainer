@@ -4,10 +4,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../domain/models/app_settings.dart';
 
-/// Налаштування застосунку на пристрої.
+/// The app settings on the device.
 ///
-/// Окремий репозиторій: налаштування живуть довше за будь-який екран і
-/// потрібні всьому застосунку.
+/// A separate repository: the settings outlive any screen and the whole app
+/// needs them.
 class SettingsRepository {
   static const _kDarkMode = 'darkMode';
 
@@ -16,8 +16,8 @@ class SettingsRepository {
 
   final _controller = StreamController<AppSettings>.broadcast();
 
-  /// Останнє опубліковане значення. Читати безпечно ще до [load] — це те, що
-  /// побачив би свіжий встановлений застосунок.
+  /// The last published value. Reading it before [load] is safe — it is what a
+  /// freshly installed app would see.
   AppSettings get current => _current;
 
   Stream<AppSettings> get changes => _controller.stream;
@@ -39,4 +39,3 @@ class SettingsRepository {
 
   Future<void> dispose() => _controller.close();
 }
-

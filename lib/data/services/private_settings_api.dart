@@ -6,16 +6,16 @@ import 'api_error.dart';
 import 'auth_api.dart';
 import 'base_api.dart';
 
-/// Обгортка над `GET/POST /api/private-settings/`.
+/// A wrapper over `GET/POST /api/private-settings/`.
 ///
-/// На користувача існує лише один запис, тому тут немає `id` і немає
-/// створення/видалення — лише читання й редагування.
+/// There is only one record per user, so there is no `id` here and no creating
+/// or deleting — reading and editing only.
 class PrivateSettingsApi extends BaseApi {
   PrivateSettingsApi({super.dio, super.baseUrl});
 
   static const String _path = '/api/private-settings/';
 
-  /// Завантажує приватні налаштування поточного користувача.
+  /// Loads the private settings of the current user.
   Future<PrivateSettings> fetchSettings({required String accessToken}) async {
     try {
       final response = await dio.get<Map<String, dynamic>>(
@@ -34,7 +34,7 @@ class PrivateSettingsApi extends BaseApi {
     }
   }
 
-  /// Зберігає зміни (POST). Повертає оновлений запис від сервера.
+  /// Saves the changes (POST). Returns the updated record from the server.
   Future<PrivateSettings> updateSettings({
     required String accessToken,
     required String handlerRepo,
@@ -56,5 +56,4 @@ class PrivateSettingsApi extends BaseApi {
       throw apiException(e, what: 'apiError.privateSettingsRequestFailed'.tr());
     }
   }
-
 }

@@ -4,9 +4,10 @@ import '../services/note_api.dart';
 import 'auth_repository.dart';
 import 'content_type_repository.dart';
 
-/// Джерело записок користувача.
+/// The source of the user's notes.
 ///
-/// Сам не зберігає токен — бере його з [AuthRepository] перед кожним запитом.
+/// It does not store the token itself — it takes it from [AuthRepository]
+/// before every request, so the token is always current.
 class NoteRepository {
   NoteRepository({
     required NoteApi api,
@@ -24,20 +25,22 @@ class NoteRepository {
     return _api.fetchNotes(accessToken: _requireToken());
   }
 
-  /// Усі теги користувача — для мультиселекта у формі записки.
+  /// All of the user's tags — for the multi-select in the note form.
   Future<List<Tag>> fetchTags() {
     return _api.fetchTags(accessToken: _requireToken());
   }
 
-  /// `content_type_id` за технічною назвою типу — зі спільного довідника.
+  /// The `content_type_id` by the type's technical name — from the shared
+  /// directory.
   ///
-  /// Довідник вантажиться на старті застосунку (див. `SplashCubit`), тож тут
-  /// запитів немає. `null`, якщо типу немає або довідник ще не завантажено.
+  /// The directory is loaded at app start-up (see `SplashCubit`), so there are
+  /// no requests here. `null` when there is no such type or the directory is
+  /// not loaded yet.
   int? contentTypesIdByName(String name) => _contentTypes.idByName(name);
 
-  /// Створює записку. `value` — уже зашифрований текст, `keys` — назви ключів,
-  /// `tags` — назви тегів (відсутні сервер створить сам). `objectId` +
-  /// `contentTypeId` — необовʼязкова привʼязка до обʼєкта.
+  /// Creates a note. `value` is the already encrypted text, `keys` the key
+  /// names, `tags` the tag names (the server creates the missing ones itself).
+  /// `objectId` + `contentTypeId` optionally link it to an object.
   Future<Note> createNote({
     required String value,
     required List<String> keys,

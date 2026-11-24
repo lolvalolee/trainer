@@ -152,4 +152,3 @@ class RegularEventRepository {
     return token;
   }
 }
-

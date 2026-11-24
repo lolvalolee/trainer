@@ -7,18 +7,19 @@ import 'api_error.dart';
 import 'auth_api.dart';
 import 'base_api.dart';
 
-/// Обгортка над `GET/DELETE /api/handler/` і `POST /api/handler/<id>/execute/`.
+/// A wrapper over `GET/DELETE /api/handler/` and
+/// `POST /api/handler/<id>/execute/`.
 ///
-/// Ендпоінт захищений — потрібен `access`-токен у заголовку `Authorization`.
-/// Сервер віддає пагінований список, беремо `results`.
+/// The endpoint is protected — an `access` token in the `Authorization` header
+/// is required. The server returns a paginated list; `results` is taken.
 class ScriptApi extends BaseApi {
   ScriptApi({super.dio, super.baseUrl});
 
   static const String _path = '/api/handler/';
 
-  /// Завантажує першу сторінку списку скриптів.
+  /// Loads the first page of the script list.
   ///
-  /// Кидає [AuthApiException] при будь-якій невдачі.
+  /// Throws [AuthApiException] on any failure.
   Future<List<Script>> fetchScripts({required String accessToken}) async {
     try {
       final response = await dio.get<Map<String, dynamic>>(
@@ -34,12 +35,12 @@ class ScriptApi extends BaseApi {
     }
   }
 
-  /// Створює скрипт-обробник (`POST /api/handler/`).
+  /// Creates a handler script (`POST /api/handler/`).
   ///
-  /// `max_outgoing_requests` надсилаємо як є (може бути `null` — тоді сервер
-  /// бере власне значення за замовчуванням).
+  /// `max_outgoing_requests` is sent as it is (it may be `null` — then the
+  /// server takes its own default).
   ///
-  /// Кидає [AuthApiException] при будь-якій невдачі.
+  /// Throws [AuthApiException] on any failure.
   Future<Script> createScript({
     required String accessToken,
     required String path,
@@ -69,9 +70,9 @@ class ScriptApi extends BaseApi {
     }
   }
 
-  /// Запускає скрипт (`POST /api/handler/<id>/execute/`).
+  /// Runs a script (`POST /api/handler/<id>/execute/`).
   ///
-  /// Кидає [AuthApiException] при будь-якій невдачі.
+  /// Throws [AuthApiException] on any failure.
   Future<void> executeScript({
     required String accessToken,
     required int id,
@@ -88,7 +89,7 @@ class ScriptApi extends BaseApi {
     }
   }
 
-  /// Видаляє скрипт (`DELETE /api/handler/<id>/`).
+  /// Deletes a script (`DELETE /api/handler/<id>/`).
   Future<void> deleteScript({
     required String accessToken,
     required int id,
@@ -104,6 +105,4 @@ class ScriptApi extends BaseApi {
       throw apiException(e, what: 'apiError.scriptsLoadFailed'.tr());
     }
   }
-
 }
-

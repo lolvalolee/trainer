@@ -2,22 +2,21 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/version_api.dart';
 
-/// Версія застосунку й бекенду, а також пам'ять про вже показане
-/// попередження — щоб не нагадувати про ту саму розбіжність на кожному
-/// запуску.
+/// The app and backend versions, plus the memory of the warning already shown —
+/// so the same mismatch is not repeated on every launch.
 ///
-/// Версію фронтенду передаємо ззовні (`AppVersion.current`), а не читаємо
-/// `pubspec.yaml` у рантаймі: файлу на пристрої немає, а окремий плагін заради
-/// одного рядка не вартий залежності.
+/// The frontend version is passed in from outside (`AppVersion.current`) rather
+/// than read from `pubspec.yaml` at runtime: there is no such file on a device,
+/// and a separate plugin for one line is not worth a dependency.
 class VersionRepository {
   VersionRepository({required VersionApi api, required String appVersion})
       : _api = api,
         _appVersion = appVersion;
 
-  /// Ключ пам'яті: яку розбіжність користувач уже бачив.
+  /// The memory key: which mismatch the user has already seen.
   ///
-  /// Пишемо саме пару «фронт + бекенд»: після оновлення будь-якої зі сторін
-  /// попередження покажеться знову, а для тієї самої — ні.
+  /// The "frontend + backend" pair is stored: after an update on either side
+  /// the warning shows again, while for the same pair it does not.
   static const _kSeen = 'version.mismatch_seen';
 
   final VersionApi _api;
@@ -25,42 +24,43 @@ class VersionRepository {
 
   SharedPreferences? _prefs;
 
-  /// Версія цього клієнта, оголошена в `pubspec.yaml`.
+  /// This client's version, as declared in `pubspec.yaml`.
   String get appVersion => _appVersion;
 
-  /// Версія бекенду. Поки не завантажено — `null`.
+  /// The backend version. `null` until it is loaded.
   String? _backendVersion;
   String? get backendVersion => _backendVersion;
 
-  /// Тягне версію бекенду. Помилку не ковтає — рішення, що з нею робити,
-  /// ухвалює виклик (на старті застосунку вона не критична).
+  /// Pulls the backend version. It does not swallow the error — the caller
+  /// decides what to do with it (it is not critical at app start-up).
   Future<String> load() async {
     final version = await _api.fetchVersion();
     _backendVersion = version;
     return version;
   }
 
-  /// Чи версії розійшлися. Поки бекенд не відповів, розбіжності немає:
-  /// «невідомо» і «не збігається» — різні речі, і лякати ними не можна.
+  /// Whether the versions differ. Until the backend answers there is no
+  /// mismatch: "unknown" and "different" are not the same thing, and the user
+  /// must not be alarmed by the former.
   bool get isMismatch {
     final backend = _backendVersion;
     if (backend == null || backend.isEmpty) return false;
     return backend != _appVersion;
   }
 
-  /// Чи про цю саму розбіжність уже показували попередження.
+  /// Whether the warning about this very mismatch has already been shown.
   Future<bool> wasMismatchShown() async {
     final prefs = await _prefsOrLoad();
     return prefs.getString(_kSeen) == _mismatchKey;
   }
 
-  /// Запам'ятовує, що попередження про поточну розбіжність показано.
+  /// Remembers that the warning about the current mismatch has been shown.
   Future<void> markMismatchShown() async {
     final prefs = await _prefsOrLoad();
     await prefs.setString(_kSeen, _mismatchKey);
   }
 
-  /// Скидає пам'ять — щойно версії збіглися, старе попередження неактуальне.
+  /// Clears the memory — once the versions match, the old warning is stale.
   Future<void> clearMismatchShown() async {
     final prefs = await _prefsOrLoad();
     await prefs.remove(_kSeen);
