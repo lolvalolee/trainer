@@ -5,27 +5,28 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart';
 import 'package:pointycastle/export.dart';
 
-/// Шифрування, сумісне з `CryptoJS.AES.encrypt(phrase, key)`.
+/// Encryption compatible with `CryptoJS.AES.encrypt(phrase, key)`.
 ///
-/// Коли `key` — рядок, CryptoJS трактує його як пароль і застосовує
-/// OpenSSL-формат: випадкова сіль 8 байт, ключ і IV виводяться з пароля через
-/// EVP_BytesToKey (MD5), шифр — AES-256-CBC, а результат загортається як
-/// `"Salted__" + salt + ciphertext` і кодується в Base64. Саме тому такі рядки
-/// починаються з `U2FsdGVkX1` — це Base64 від «Salted__».
+/// When `key` is a string, CryptoJS treats it as a password and applies the
+/// OpenSSL format: a random 8-byte salt, the key and IV derived from the
+/// password via EVP_BytesToKey (MD5), the cipher AES-256-CBC, and the result
+/// wrapped as `"Salted__" + salt + ciphertext` and Base64-encoded. That is why
+/// such strings start with `U2FsdGVkX1` — it is Base64 of "Salted__".
 ///
-/// Повторюємо цей формат покроково, інакше сервер не зможе розшифрувати.
+/// This format is reproduced step by step; otherwise the server could not
+/// decrypt.
 abstract final class CryptoJsAes {
   static const int _saltLength = 8;
   static const int _keyLength = 32; // AES-256
   static const int _ivLength = 16;
-  // «Salted__» — рівно 8 байт, включно з двома підкресленнями (0x5F 0x5F).
+  // "Salted__" is exactly 8 bytes, including the two underscores (0x5F 0x5F).
   static const List<int> _saltedPrefix = [
     0x53, 0x61, 0x6C, 0x74, 0x65, 0x64, 0x5F, 0x5F,
   ];
 
-  /// Шифрує [plainText] паролем [passphrase].
+  /// Encrypts [plainText] with the [passphrase].
   ///
-  /// Повертає Base64-рядок у форматі, ідентичному `CryptoJS.AES.encrypt`.
+  /// Returns a Base64 string in the exact format of `CryptoJS.AES.encrypt`.
   static String encrypt(String plainText, String passphrase) {
     final salt = _randomBytes(_saltLength);
     final material = _evpBytesToKey(
@@ -53,7 +54,7 @@ abstract final class CryptoJsAes {
       cipher.processBlock(padded, offset, output, offset);
     }
 
-    // «Salted__» + сіль + шифротекст.
+    // "Salted__" + salt + ciphertext.
     final result = BytesBuilder()
       ..add(_saltedPrefix)
       ..add(salt)
@@ -62,21 +63,21 @@ abstract final class CryptoJsAes {
     return base64.encode(result.toBytes());
   }
 
-  /// Розшифровує рядок, створений [encrypt] (або `CryptoJS.AES.encrypt`).
+  /// Decrypts a string produced by [encrypt] (or `CryptoJS.AES.encrypt`).
   ///
-  /// Потрібен для перевірки сумісності та для сценаріїв, де треба відновити
-  /// вихідний текст із `check_phrase`.
+  /// Needed for compatibility checks and for the cases where the original text
+  /// has to be recovered from `check_phrase`.
   static String decrypt(String cipherText, String passphrase) {
     final raw = base64.decode(cipherText);
     if (raw.length < _saltedPrefix.length + _saltLength) {
-      throw const FormatException('Зашифрований рядок закороткий');
+      throw const FormatException('The cipher text is too short');
     }
 
     final hasSalt = _saltedPrefix.asMap().entries.every(
           (e) => raw[e.key] == e.value,
         );
     if (!hasSalt) {
-      throw const FormatException('Немає префікса «Salted__»');
+      throw const FormatException('No "Salted__" prefix');
     }
 
     final salt = raw.sublist(_saltedPrefix.length, _saltedPrefix.length + _saltLength);
@@ -107,9 +108,9 @@ abstract final class CryptoJsAes {
     return utf8.decode(_pkcs7Unpad(output));
   }
 
-  /// Виводить ключ+IV з пароля й солі так само, як OpenSSL EVP_BytesToKey
-  /// з однією ітерацією MD5: MD5(пароль + сіль + попередній блок), поки не
-  /// набереться [length] байт.
+  /// Derives key+IV from the password and salt exactly as OpenSSL
+  /// EVP_BytesToKey with a single MD5 iteration: MD5(password + salt + previous
+  /// block) until [length] bytes are collected.
   static List<int> _evpBytesToKey(
     List<int> passphrase,
     List<int> salt,
@@ -128,7 +129,7 @@ abstract final class CryptoJsAes {
     return result.sublist(0, length);
   }
 
-  /// Доповнює дані до кратності [blockSize] за PKCS#7.
+  /// Pads the data to a multiple of [blockSize] per PKCS#7.
   static Uint8List _pkcs7Pad(Uint8List data, int blockSize) {
     final padding = blockSize - (data.length % blockSize);
     final padded = Uint8List(data.length + padding);
@@ -139,32 +140,32 @@ abstract final class CryptoJsAes {
     return padded;
   }
 
-  /// Знімає PKCS#7-доповнення і **перевіряє його повністю**.
+  /// Removes the PKCS#7 padding and **verifies it fully**.
   ///
-  /// Перевіряти лише довжину недостатньо: з хибним паролем AES дає випадкові
-  /// байти, і приблизно в 1 випадку з 256 останній байт виглядає як законне
-  /// доповнення. Тоді `decrypt` повертав би сміття **без винятку**, а
-  /// [LocalizedValue.deciphered] кешував би його як справжній текст — і показував
-  /// би замість «not decrypted» до кінця сеансу. Тож вимагаємо, щоб усі байти
-  /// доповнення дорівнювали його довжині.
+  /// Checking the length alone is not enough: with a wrong password AES returns
+  /// random bytes, and roughly once in 256 the last byte looks like valid
+  /// padding. Then `decrypt` would return garbage **without throwing**, and
+  /// [LocalizedValue.deciphered] would cache it as real text — shown instead of
+  /// "not decrypted" until the session ends. So every padding byte is required
+  /// to equal the padding length.
   static Uint8List _pkcs7Unpad(Uint8List data) {
     if (data.isEmpty) {
-      throw const FormatException('Порожній шифротекст');
+      throw const FormatException('Empty cipher text');
     }
     final padding = data.last;
     if (padding < 1 || padding > data.length) {
-      throw const FormatException('Некоректне доповнення');
+      throw const FormatException('Invalid padding');
     }
     for (var i = data.length - padding; i < data.length; i++) {
       if (data[i] != padding) {
-        // Не наше доповнення: майже напевно хибний пароль.
+        // Not our padding: almost certainly a wrong password.
         throw const FormatException('Некоректне доповнення');
       }
     }
     return Uint8List.sublistView(data, 0, data.length - padding);
   }
 
-  /// Криптографічно випадкові байти (сіль).
+  /// Cryptographically random bytes (the salt).
   static List<int> _randomBytes(int length) {
     final random = Random.secure();
     return List<int>.generate(length, (_) => random.nextInt(256));
