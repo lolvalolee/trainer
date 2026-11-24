@@ -116,7 +116,11 @@
     "created": "Regular event created",
     "createError": "Could not create regular event",
     "start": "Start",
-    "end": "Finish"
+    "end": "Finish",
+    "editTitle": "Edit event",
+    "nameRequired": "Enter a name",
+    "updated": "Regular event updated",
+    "updateError": "Could not update the regular event"
   },
   "weekdays": {
     "sunday": "Sunday",

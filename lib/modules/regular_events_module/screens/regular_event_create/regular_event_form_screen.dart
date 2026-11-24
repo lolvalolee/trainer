@@ -10,15 +10,15 @@ import '../../../../widgets/app_core/tags_multi_select.dart';
 import '../../cubits/regular_events/regular_events_cubit.dart';
 import '../../../../widgets/app_core/submit_button.dart';
 
-/// Форма регулярної події — створення або редагування.
+/// The regular event form — creating or editing.
 ///
-/// Назва (з шифруванням, як у привычок/вправ), теги й ознака «публічна».
-/// Якщо передано [event] — це режим редагування: поля заповнюються з події,
-/// а «Зберегти» робить `PATCH`. Інакше — створення (`POST`).
+/// The name (encrypted, as for habits and exercises), the tags and the "public"
+/// flag. When [event] is passed it is the edit mode: the fields are filled in
+/// from the event and "Save" sends a `PATCH`. Otherwise it creates (`POST`).
 class RegularEventFormScreen extends StatefulWidget {
   const RegularEventFormScreen({super.key, this.event});
 
-  /// Подія для редагування; `null` — режим створення.
+  /// The event being edited; `null` means the create mode.
   final RegularEvent? event;
 
   @override
@@ -28,20 +28,20 @@ class RegularEventFormScreen extends StatefulWidget {
 class _RegularEventFormScreenState extends State<RegularEventFormScreen> {
   final RegularEventsCubit _cubit = Modular.get<RegularEventsCubit>();
 
-  /// Що поле назви віддасть у `PATCH`: не трогали / очистили / поменяли.
-  /// Вся логіка шифрування — всередині [EncryptedTextField].
+  /// What the name field hands to `PATCH`: not touched, cleared or changed. All
+  /// the encryption logic lives inside [EncryptedTextField].
   EncryptedFieldValue _name = const EncryptedValueUnchanged();
 
-  /// вибрані назви тегів.
+  /// The chosen tag names.
   final List<String> _tags = [];
 
-  /// Наявні теги — для підказок у мультиселекті.
+  /// The existing tags — suggestions for the multi-select.
   List<String> _tagSuggestions = const [];
 
   bool _public = false;
   bool _saving = false;
 
-  /// Режим редагування (передано [widget.event]).
+  /// The edit mode (an event was passed in).
   bool get _isEdit => widget.event != null;
 
   @override
@@ -49,8 +49,9 @@ class _RegularEventFormScreenState extends State<RegularEventFormScreen> {
     super.initState();
     final event = widget.event;
     if (event != null) {
-      // Режим редагування: заповнюємо решту полів з події. Назва — у
-      // `EncryptedTextField`, який сам відновить текст і ключі.
+      // The edit mode: the remaining fields are filled in from the event. The
+      // name lives in `EncryptedTextField`, which restores the text and keys
+      // itself.
       _tags.addAll(event.tags);
       _public = event.public;
     }
@@ -72,11 +73,12 @@ class _RegularEventFormScreenState extends State<RegularEventFormScreen> {
     setState(() => _saving = true);
     final bool ok;
     if (event == null) {
-      // Створення: назва обовʼязкова. Якщо її не ввели (тільки пробільні) —
-      // одразу помилка, без запиту: сервер тут нічого нового не скаже.
+      // Creating: the name is required. If it is empty (only spaces) the error
+      // is shown at once, without a request: the server has nothing to add
+      // here.
       if (change is! EncryptedValueChanged) {
         setState(() => _saving = false);
-        AppNotice.error('Введіть назву');
+        AppNotice.error('regularEvents.nameRequired'.tr());
         return;
       }
       ok = await _cubit.add(
@@ -86,7 +88,8 @@ class _RegularEventFormScreenState extends State<RegularEventFormScreen> {
         public: _public,
       );
     } else {
-      // `PATCH` — диф: не трогали — поля в тілі немає; очистили — `null`.
+      // `PATCH` is a diff: not touched — no field in the body; cleared —
+      // `null`.
       ok = await _cubit.update(
         id: event.id,
         value: change is EncryptedValueChanged ? change.value.value : null,
@@ -99,7 +102,7 @@ class _RegularEventFormScreenState extends State<RegularEventFormScreen> {
     _finish(ok, isCreate: event == null);
   }
 
-  /// Показує результат збереження й закриває форму при успіху.
+  /// Shows the result of saving and closes the form on success.
   void _finish(bool ok, {required bool isCreate}) {
     if (!mounted) return;
     setState(() => _saving = false);
@@ -118,7 +121,9 @@ class _RegularEventFormScreenState extends State<RegularEventFormScreen> {
 
   @override
   Widget build(BuildContext context) => AppPage(
-        title: _isEdit ? 'Редагувати подію' : 'regularEvents.createTitle'.tr(),
+        title: _isEdit
+            ? 'regularEvents.editTitle'.tr()
+            : 'regularEvents.createTitle'.tr(),
         child: Column(
           children: [
             Expanded(
@@ -127,7 +132,8 @@ class _RegularEventFormScreenState extends State<RegularEventFormScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Шифроване поле — уся логіка в `EncryptedTextField`.
+                    // The encrypted field — all the logic is inside
+                    // `EncryptedTextField`.
                     EncryptedTextField(
                       label: 'regularEvents.name'.tr(),
                       initialValue: widget.event?.name,
