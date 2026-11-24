@@ -11,7 +11,9 @@
     "retry": "Try again",
     "noName": "Unnamed",
     "user": "User",
-    "unknownError": "Something went wrong"
+    "unknownError": "Something went wrong",
+    "name": "Name",
+    "saveError": "Could not save"
   },
   "login": {
     "title": "Login",
@@ -144,6 +146,14 @@
     "claimError": "Could not write the points off",
     "claimTitle": "Claim reward",
     "amountLabel": "Amount",
-    "pointTypeById": "Type #{}"
+    "pointTypeById": "Type #{}",
+    "pickPointType": "Choose a reward type",
+    "priceNotNumber": "Enter the price as a number",
+    "editPriceTitle": "Edit price",
+    "newPriceTitle": "New price",
+    "priceLabel": "Price (points)",
+    "pointTypeLabel": "Reward type",
+    "createTitle": "New reward",
+    "editTitle": "Edit reward"
   }
 }

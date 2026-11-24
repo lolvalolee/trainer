@@ -11,7 +11,9 @@
     "retry": "Спробувати ще раз",
     "noName": "Без назви",
     "user": "Користувач",
-    "unknownError": "Щось пішло не так"
+    "unknownError": "Щось пішло не так",
+    "name": "Назва",
+    "saveError": "Не вдалося зберегти"
   },
   "login": {
     "title": "Вхід",
@@ -144,6 +146,14 @@
     "claimError": "Помилка списання",
     "claimTitle": "Погасити нагороду",
     "amountLabel": "Сума",
-    "pointTypeById": "Тип #{}"
+    "pointTypeById": "Тип #{}",
+    "pickPointType": "Оберіть тип нагороди",
+    "priceNotNumber": "Вкажіть ціну числом",
+    "editPriceTitle": "Редагувати ціну",
+    "newPriceTitle": "Нова ціна",
+    "priceLabel": "Ціна (бали)",
+    "pointTypeLabel": "Тип нагороди",
+    "createTitle": "Нова нагорода",
+    "editTitle": "Редагувати нагороду"
   }
 }

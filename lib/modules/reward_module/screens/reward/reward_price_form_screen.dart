@@ -13,27 +13,27 @@ import '../../../point_type_module/cubits/point_type_cubit.dart';
 import '../../cubits/reward_point_price_cubit.dart';
 import '../../../../widgets/app_core/submit_button.dart';
 
-/// Що форма ціни отримує через `arguments`.
+/// What the price form receives through `arguments`.
 ///
-/// Кубіт цін живе на екрані перегляду нагороди (він знає `rewardId`), тож
-/// форма бере його звідти — і зміна одразу потрапляє в той самий список.
+/// The price cubit lives on the reward details screen (it knows the rewardId),
+/// so the form takes it from there — and a change lands in that very list.
 class RewardPriceFormArgs {
   const RewardPriceFormArgs({required this.pricesCubit, this.price});
 
   final RewardPointPriceCubit pricesCubit;
 
-  /// Оригінал для редагування; `null` — створення.
+  /// The original being edited; `null` means create.
   final RewardPointPrice? price;
 }
 
-/// Форма ціни нагороди — спільна для створення й редагування.
+/// The reward price form — shared by creating and editing.
 ///
-/// Два поля:
-/// - **тип нагороди** — випадаючий список зі списку Point type (назва
-///   розшифрована; якщо пароля ключа немає — показуємо id);
-/// - **ціна** — число в балах типу.
+/// Two fields:
+/// - **point type** — a dropdown built from the point type list (the name is
+///   decrypted; without the key password the id is shown);
+/// - **price** — a number in the type's points.
 ///
-/// [priceId] порожній — створення.
+/// An empty [priceId] means create.
 class RewardPriceFormScreen extends StatefulWidget {
   const RewardPriceFormScreen({
     super.key,
@@ -45,7 +45,7 @@ class RewardPriceFormScreen extends StatefulWidget {
   final RewardPointPriceCubit pricesCubit;
   final int? priceId;
 
-  /// Оригінал для редагування (з `arguments`).
+  /// The original being edited (from `arguments`).
   final RewardPointPrice? price;
 
   @override
@@ -64,7 +64,7 @@ class _RewardPriceFormScreenState extends State<RewardPriceFormScreen> {
   @override
   void initState() {
     super.initState();
-    // Список типів міг ще не завантажитись — тоді недоступний вибір.
+    // The type list may not be loaded yet — then the pick is unavailable.
     if (_pointTypes.state is! PointTypeReady) _pointTypes.load();
 
     final price = widget.price;
@@ -80,18 +80,19 @@ class _RewardPriceFormScreenState extends State<RewardPriceFormScreen> {
     super.dispose();
   }
 
-  /// Зберігає ціну. `false` — сервер відмовив або не заповнено.
+  /// Saves the price. `false` means the server refused or a field was empty.
   Future<void> _save() async {
     if (_saving) return;
     final pointTypeId = _pointTypeId;
-    // Ціна дробова; кому приймаємо як десяткову точку (укр. розкладка).
+    // The price is fractional; a comma is accepted as the decimal separator (a
+    // ukrainian keyboard).
     final price = double.tryParse(_price.text.trim().replaceAll(',', '.'));
     if (pointTypeId == null) {
-      AppNotice.error('Оберіть тип нагороди');
+      AppNotice.error('rewards.pickPointType'.tr());
       return;
     }
     if (price == null) {
-      AppNotice.error('Вкажіть ціну числом');
+      AppNotice.error('rewards.priceNotNumber'.tr());
       return;
     }
 
@@ -107,13 +108,17 @@ class _RewardPriceFormScreenState extends State<RewardPriceFormScreen> {
     if (ok) {
       Modular.to.pop();
     } else {
-      AppNotice.error(widget.pricesCubit.takeError() ?? 'Помилка збереження');
+      AppNotice.error(
+        widget.pricesCubit.takeError() ?? 'common.saveError'.tr(),
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) => AppPage(
-        title: _isEdit ? 'Редагувати ціну' : 'Нова ціна',
+        title: _isEdit
+            ? 'rewards.editPriceTitle'.tr()
+            : 'rewards.newPriceTitle'.tr(),
         child: Column(
           children: [
             Expanded(
@@ -129,9 +134,9 @@ class _RewardPriceFormScreenState extends State<RewardPriceFormScreen> {
                       enabled: !_saving,
                       keyboardType:
                           const TextInputType.numberWithOptions(decimal: true),
-                      decoration: const InputDecoration(
-                        labelText: 'Ціна (бали)',
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: 'rewards.priceLabel'.tr(),
+                        border: const OutlineInputBorder(),
                       ),
                     ),
                   ],
@@ -149,7 +154,7 @@ class _RewardPriceFormScreenState extends State<RewardPriceFormScreen> {
         ),
       );
 
-  /// Випадаючий список типів нагороди (Point type).
+  /// The point type dropdown.
   Widget _pointTypeField() => BlocBuilder<PointTypeCubit, PointTypeState>(
         bloc: _pointTypes,
         builder: (context, state) {
@@ -158,16 +163,16 @@ class _RewardPriceFormScreenState extends State<RewardPriceFormScreen> {
             _ => const <PointType>[],
           };
 
-          // Вибір міг прийти з сервера раніше за список — тоді лишаємо
-          // поточне значення `_pointTypeId`, навіть якщо його нема в списку.
+          // The pick may have come from the server before the list did — then
+          // `_pointTypeId` is kept even when it is not in the list.
           final known = types.any((t) => t.id == _pointTypeId);
           final value = known ? _pointTypeId : null;
 
           return DropdownButtonFormField<int>(
             initialValue: value,
-            decoration: const InputDecoration(
-              labelText: 'Тип нагороди',
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: 'rewards.pointTypeLabel'.tr(),
+              border: const OutlineInputBorder(),
             ),
             items: [
               for (final type in types)
@@ -183,12 +188,12 @@ class _RewardPriceFormScreenState extends State<RewardPriceFormScreen> {
         },
       );
 
-  /// Підпис типу в списку: назва (`LocalizedValue`, покаже себе сама) або
-  /// готовий рядок `Тип #<id>`.
+  /// The type label in the list: the name (a `LocalizedValue`, which renders
+  /// itself) or a ready string.
   Object _typeLabel(PointType type) => type.name;
 }
 
-/// Підпис у списку: або шифроване значення, або готовий рядок.
+/// A label in the list: either an encrypted value or a ready string.
 class _LabelText extends StatelessWidget {
   const _LabelText({required this.label});
 
@@ -198,7 +203,7 @@ class _LabelText extends StatelessWidget {
   Widget build(BuildContext context) => switch (label) {
         final LocalizedValue value => DecipheredText(
             value: value,
-            emptyText: 'Тип #?',
+            emptyText: 'rewards.pointTypeById'.tr(args: ['?']),
           ),
         final String text => Text(text),
         _ => const SizedBox.shrink(),

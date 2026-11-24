@@ -11,7 +11,9 @@
     "retry": "Попробовать ещё раз",
     "noName": "Без названия",
     "user": "Пользователь",
-    "unknownError": "Что-то пошло не так"
+    "unknownError": "Что-то пошло не так",
+    "name": "Название",
+    "saveError": "Не удалось сохранить"
   },
   "login": {
     "title": "Вход",
@@ -144,6 +146,14 @@
     "claimError": "Ошибка списания",
     "claimTitle": "Погасить награду",
     "amountLabel": "Сумма",
-    "pointTypeById": "Тип #{}"
+    "pointTypeById": "Тип #{}",
+    "pickPointType": "Выберите тип награды",
+    "priceNotNumber": "Укажите цену числом",
+    "editPriceTitle": "Редактировать цену",
+    "newPriceTitle": "Новая цена",
+    "priceLabel": "Цена (баллы)",
+    "pointTypeLabel": "Тип награды",
+    "createTitle": "Новая награда",
+    "editTitle": "Редактировать награду"
   }
 }

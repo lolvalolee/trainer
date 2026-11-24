@@ -10,11 +10,11 @@ import '../../../../widgets/app_core/encrypted_text_field.dart';
 import '../../cubits/reward_cubit.dart';
 import '../../../../widgets/app_core/submit_button.dart';
 
-/// Форма нагороди — окремий екран, спільний для створення й редагування.
+/// The reward form — a standalone screen shared by creating and editing.
 ///
-/// Єдине поле — назва (шифроване). [rewardId] порожній — створення, інакше —
-/// редагування (нагороду беремо зі стану кубіта за id). Табів немає:
-/// `extra_data` у нагороди не передбачено.
+/// There is a single field, the name (encrypted). An empty [rewardId] means
+/// create, otherwise edit (the reward is taken from the cubit state by id).
+/// There are no tabs: a reward has no `extra_data`.
 class RewardFormScreen extends StatefulWidget {
   const RewardFormScreen({super.key, this.rewardId});
 
@@ -27,10 +27,11 @@ class RewardFormScreen extends StatefulWidget {
 class _RewardFormScreenState extends State<RewardFormScreen> {
   final RewardCubit _cubit = Modular.get<RewardCubit>();
 
-  /// Готове до відправки значення (або `null`, якщо поле не заповнили).
+  /// The value ready to send (or `null` when the field was not filled in).
   LocalizedValue? _name;
 
-  /// Початкова назва (для редагування) — `EncryptedTextField` показує її сам.
+  /// The original name (for editing) — `EncryptedTextField` renders it
+  /// itself.
   LocalizedValue? _initialName;
 
   bool _saving = false;
@@ -41,18 +42,19 @@ class _RewardFormScreenState extends State<RewardFormScreen> {
   void initState() {
     super.initState();
     _initialName = _findReward()?.name;
-    // Ключі завантажені на старті застосунку (`App._initialise`) — список
-    // уже є, поки користувач почне вводити назву.
+    // The keys are loaded at app start (`App._initialise`), so the list is
+    // already there by the time the user starts typing the name.
   }
 
-  /// Дістає нагороду зі стану кубіта за id (список уже завантажено).
+  /// Finds the reward in the cubit state by id (the list is already
+  /// loaded).
   Reward? _findReward() {
     final id = widget.rewardId;
     if (id == null) return null;
     return _cubit.findById(id);
   }
 
-  /// Поле змінилось: шифроване значення, «очищено» або «не трогали».
+  /// The field changed: an encrypted value, "cleared" or "not touched".
   void _onNameChanged(EncryptedFieldValue value) {
     setState(() {
       _name = switch (value) {
@@ -75,21 +77,21 @@ class _RewardFormScreenState extends State<RewardFormScreen> {
     if (ok) {
       Modular.to.pop();
     } else {
-      // Текст помилки — той, що повернув сервер (`detail`).
-      AppNotice.error(_cubit.takeError() ?? 'Помилка збереження');
+      // The error text is the one the server returned (`detail`).
+      AppNotice.error(_cubit.takeError() ?? 'common.saveError'.tr());
     }
   }
 
   @override
   Widget build(BuildContext context) => AppPage(
-        title: _isEdit ? 'Редагувати нагороду' : 'Нова нагорода',
+        title: _isEdit ? 'rewards.editTitle'.tr() : 'rewards.createTitle'.tr(),
         child: Column(
           children: [
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 child: EncryptedTextField(
-                  label: 'Назва',
+                  label: 'common.name'.tr(),
                   initialValue: _initialName,
                   autofocus: !_isEdit,
                   enabled: !_saving,
