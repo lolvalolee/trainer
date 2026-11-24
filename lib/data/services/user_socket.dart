@@ -2,15 +2,15 @@ import 'dart:async';
 
 import 'package:web_socket_channel/web_socket_channel.dart';
 
-/// Адреса WebSocket-каналу користувача.
+/// The address of the user's WebSocket channel.
 ///
-/// Перетворює базовий HTTP-URL бекенду на `ws`/`wss` і додає шлях
-/// `/ws/user/<id>/`. Авторизацію несе cookie-сесія Django — браузер надсилає
-/// її сам разом з апгрейдом, тож у URL жодних токенів не треба.
+/// Turns the backend's base HTTP URL into `ws`/`wss` and adds the path
+/// `/ws/user/<id>/`. Auth is carried by the Django cookie session — the browser
+/// sends it along with the upgrade, so no tokens are needed in the URL.
 ///
-/// Порожній [baseUrl] означає «той самий хост, що й сторінка»: беремо origin
-/// з [Uri.base] (у web це адреса застосунку) — так WS працює за ngrok/проксі
-/// без явної адреси сервера.
+/// An empty [baseUrl] means "the same host as the page": the origin comes from
+/// [Uri.base] (on web, the app address) — so the socket works behind
+/// ngrok/proxies without an explicit server address.
 Uri userSocketUri({required String baseUrl, required int userId}) {
   final raw = baseUrl.trim();
   final base = raw.isEmpty ? Uri.base : Uri.parse(raw);
@@ -25,34 +25,34 @@ Uri userSocketUri({required String baseUrl, required int userId}) {
   return base.replace(scheme: scheme, path: '/ws/user/$userId/');
 }
 
-/// Стан зʼєднання з каналом користувача.
+/// The connection state of the user's channel.
 enum UserSocketStatus { connecting, connected, disconnected }
 
-/// Тонка обгортка над WebSocket-каналом `/ws/user/<id>/`.
+/// A thin wrapper over the `/ws/user/<id>/` WebSocket channel.
 ///
-/// Сама відкриває, тримає й перевідкриває зʼєднання, а назовні віддає потік
-/// повідомлень і потік статусів. Не знає ні про авторизацію, ні про UI — це
-/// дозволяє тримати мережеву логіку в одному місці й легко її підміняти.
+/// It opens, keeps and reopens the connection itself, exposing a message stream
+/// and a status stream. It knows neither auth nor UI — that keeps the network
+/// logic in one place and easy to swap.
 ///
-/// Авторизація — **cookie Django**: браузер додає її до handshake сам. На web
-/// заголовки WebSocket задати неможливо, і не треба.
+/// Auth is the **Django cookie**: the browser adds it to the handshake itself.
+/// On web WebSocket headers cannot be set, and there is no need.
 class UserSocket {
   UserSocket({required this.baseUrl});
 
-  /// Базова HTTP-адреса бекенду (напр. `http://127.0.0.1:8000`).
+  /// The backend's base HTTP address (e.g. `http://127.0.0.1:8000`).
   final String baseUrl;
 
   WebSocketChannel? _channel;
   StreamSubscription<dynamic>? _subscription;
   Timer? _reconnectTimer;
 
-  /// Скільки разів поспіль не вдалося підключитися — для backoff.
+  /// How many connection attempts failed in a row — for the backoff.
   int _attempt = 0;
 
-  /// id користувача, для якого тримаємо канал. `null` — канал не потрібен.
+  /// The user id the channel is kept for. `null` means no channel is needed.
   int? _userId;
 
-  /// Чи користувач сам попросив розʼєднатися (тоді reconnect не потрібен).
+  /// Whether the user asked to disconnect (then no reconnect is needed).
   bool _disposed = false;
 
   final _messages = StreamController<dynamic>.broadcast();
@@ -60,18 +60,18 @@ class UserSocket {
 
   UserSocketStatus _status = UserSocketStatus.disconnected;
 
-  /// Повідомлення від сервера (зазвичай JSON-рядок).
+  /// Messages from the server (usually a JSON string).
   Stream<dynamic> get messages => _messages.stream;
 
-  /// Зміни стану зʼєднання.
+  /// Connection state changes.
   Stream<UserSocketStatus> get statuses => _statuses.stream;
 
   UserSocketStatus get status => _status;
 
-  /// Підключає канал для користувача [userId].
+  /// Connects the channel for the user [userId].
   ///
-  /// Повторний виклик із тим самим [userId] нічого не робить; з іншим —
-  /// спершу закриває попередній канал.
+  /// A repeated call with the same [userId] does nothing; with another one the
+  /// previous channel is closed first.
   void connect(int userId) {
     _disposed = false;
     if (_userId == userId && _channel != null) return;
@@ -82,7 +82,7 @@ class UserSocket {
     _open();
   }
 
-  /// Розʼєднує канал і забороняє авто-перепідключення.
+  /// Disconnects the channel and forbids automatic reconnection.
   void disconnect() {
     _disposed = true;
     _userId = null;
@@ -101,13 +101,13 @@ class UserSocket {
       final channel = WebSocketChannel.connect(uri);
       _channel = channel;
 
-      // `ready` завершується, коли handshake пройшов (або падає з помилкою).
+      // `ready` completes once the handshake is done (or fails with an error).
       channel.ready.then((_) {
         if (_disposed || _channel != channel) return;
         _attempt = 0;
         _setStatus(UserSocketStatus.connected);
       }).catchError((_) {
-        // Помилку handshake проковтуємо — про неї скаже закриття потоку.
+        // The handshake error is swallowed — the stream closing reports it.
       });
 
       _subscription = channel.stream.listen(
@@ -121,7 +121,8 @@ class UserSocket {
     }
   }
 
-  /// Канал закрився: статус і, якщо користувач не виходив, спроба відкрити знову.
+  /// The channel closed: update the status and, unless the user signed out,
+  /// try to open it again.
   void _onClosed() {
     _cancelSubscription();
     if (_disposed || _userId == null) {
@@ -134,7 +135,7 @@ class UserSocket {
 
   void _scheduleReconnect() {
     _reconnectTimer?.cancel();
-    // Простий експоненційний backoff із межею: 1с, 2с, 4с… до 30с.
+    // A simple exponential backoff with a cap: 1s, 2s, 4s… up to 30s.
     final seconds = (1 << _attempt.clamp(0, 5)).clamp(1, 30);
     _attempt++;
     _reconnectTimer = Timer(Duration(seconds: seconds), _open);
@@ -159,7 +160,7 @@ class UserSocket {
     if (!_statuses.isClosed) _statuses.add(next);
   }
 
-  /// Надсилає повідомлення в канал, якщо зʼєднання відкрите.
+  /// Sends a message into the channel when the connection is open.
   void send(Object data) {
     _channel?.sink.add(data);
   }
