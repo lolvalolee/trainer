@@ -14,14 +14,14 @@ import '../../../core/user_socket_cubit.dart';
 
 part 'regular_events_state.dart';
 
-/// Стан списку регулярних подій.
+/// The state of the regular events list.
 ///
-/// Тягне список із репозиторію, уміє створювати події, а теги (для форми)
-/// вантажить окремо — вони не залежать від списку.
+/// Pulls the list from the repository and can create events; tags (for the
+/// form) load separately — they do not depend on the list.
 ///
-/// Також слухає [UserSocketCubit]: коли канал повідомляє про зміни обʼєктів
-/// типу [RegularEvent.verboseName], список оновлюється на місці (upsert), без
-/// повторного запиту до сервера.
+/// It also listens to [UserSocketCubit]: when the socket reports changes of
+/// objects of type [RegularEvent.verboseName], the list is updated in place
+/// (upsert), without another request to the server.
 class RegularEventsCubit extends Cubit<RegularEventsState> {
   RegularEventsCubit({
     required RegularEventRepository repository,
@@ -39,18 +39,19 @@ class RegularEventsCubit extends Cubit<RegularEventsState> {
     await _fetch(showLoading: true);
   }
 
-  /// Тихо перечитує список: без [RegularEventsLoading] і без [RegularEventsFailed].
+  /// Reloads the list silently: no [RegularEventsLoading], no
+  /// [RegularEventsFailed].
   ///
-  /// Потрібен при повторному відкритті екрана: кубіт — singleton, тож у стані
-  /// уже лежить попередня копія. Показуємо її одразу, а свіжу підміняємо, коли
-  /// прийде відповідь. Помилку не показуємо: на екрані вже є дані, і замість
-  /// них краще лишити старі.
+  /// Needed when the screen is opened again: the cubit is a singleton, so the
+  /// state already holds the previous copy. It is shown at once and swapped
+  /// for the fresh one when the response arrives. The error is not shown: the
+  /// screen already has data and keeping the old list is better.
   Future<void> refresh() => _fetch(showLoading: false);
 
-  /// Спільний запит для [load] і [refresh].
+  /// The shared request for [load] and [refresh].
   ///
-  /// При `showLoading == false` помилка не змінює стан, а лише логується:
-  /// старий список лишається на екрані.
+  /// With `showLoading == false` an error does not change the state: the old
+  /// list stays on screen.
   Future<void> _fetch({required bool showLoading}) async {
     if (showLoading) emit(const RegularEventsLoading());
     try {
@@ -64,8 +65,8 @@ class RegularEventsCubit extends Cubit<RegularEventsState> {
     }
   }
 
-  /// Завантажує всі теги. Помилку ковтаємо — форма лишиться без підказок,
-  /// але користувач усе одно може вписати тег вручну.
+  /// Loads all tags. The error is swallowed — the form will have no
+  /// suggestions, but the user can still type a tag by hand.
   Future<List<Tag>> loadTags() async {
     try {
       return await _repository.fetchTags();
@@ -76,7 +77,7 @@ class RegularEventsCubit extends Cubit<RegularEventsState> {
     }
   }
 
-  /// Створює регулярну подію. Повертає `true` при успіху.
+  /// Creates a regular event. Returns `true` on success.
   Future<bool> add({
     required String value,
     required List<String> keys,
@@ -101,15 +102,17 @@ class RegularEventsCubit extends Cubit<RegularEventsState> {
       if (!isClosed) emit(RegularEventsFailed(e.message));
       return false;
     }
-    // Список не перечитуємо: сервер розішле зміну по WebSocket, і
-    // `_onSocketMessage` доллє обʼєкт у поточний стан (upsert).
+    // The list is not reloaded: the server broadcasts the change over the
+    // WebSocket and `_onSocketMessage` merges the object into the state
+    // (upsert).
     return true;
   }
 
-  /// Оновлює регулярну подію [id]. Повертає `true` при успіху.
+  /// Updates the regular event [id]. Returns `true` on success.
   ///
-  /// `PATCH` — диф: [value]/[keys] `null` = назву не чіпали (поля немає в
-  /// тілі), [clearName] = назву свідомо очищено (`"name": null`).
+  /// `PATCH` is a diff: [value]/[keys] `null` means the name was not touched
+  /// (no field in the body), [clearName] means it was cleared on purpose
+  /// (`"name": null`).
   Future<bool> update({
     required int id,
     String? value,
@@ -137,10 +140,11 @@ class RegularEventsCubit extends Cubit<RegularEventsState> {
     return true;
   }
 
-  /// Видаляє регулярну подію [id]. `true` при успіху.
+  /// Deletes the regular event [id]. `true` on success.
   ///
-  /// Список не перечитуємо: сервер розішле зміну по WebSocket. Але одразу
-  /// прибираємо подію локально, щоб інтерфейс реагував без затримки.
+  /// The list is not reloaded: the server broadcasts the change over the
+  /// WebSocket. But the event is removed locally right away so the UI reacts
+  /// without delay.
   Future<bool> delete(int id) async {
     try {
       await _repository.deleteEvent(id);
@@ -163,11 +167,11 @@ class RegularEventsCubit extends Cubit<RegularEventsState> {
     return true;
   }
 
-  /// Запускає регулярну подію [event]. `true` при успіху.
+  /// Starts the regular event [event]. `true` on success.
   ///
-  /// `title` — повна копія назви події (`value` + `keys`), як того чекає
-  /// сервер. `start` формуємо з поточного часу за зоною профілю [timezone]
-  /// (той самий формат, що й в інших datetime-полях).
+  /// `title` is a full copy of the event name (`value` + `keys`), as the
+  /// server expects. `start` is built from the current time in the profile
+  /// timezone [timezone] (the same format as other datetime fields).
   Future<bool> start({
     required RegularEvent event,
     String? timezone,
@@ -186,13 +190,13 @@ class RegularEventsCubit extends Cubit<RegularEventsState> {
       if (!isClosed) emit(RegularEventsFailed(e.message));
       return false;
     }
-    // Стан оновить WebSocket-повідомлення, а не повторний запит списку.
+    // The WebSocket message updates the state, not another list request.
     return true;
   }
 
-  /// Завершує регулярну подію [id]. `true` при успіху.
+  /// Ends the regular event [id]. `true` on success.
   ///
-  /// `end` формуємо з поточного часу за зоною профілю [timezone].
+  /// `end` is built from the current time in the profile timezone [timezone].
   Future<bool> end({required int id, String? timezone}) async {
     try {
       await _repository.endEvent(
@@ -206,12 +210,12 @@ class RegularEventsCubit extends Cubit<RegularEventsState> {
       if (!isClosed) emit(RegularEventsFailed(e.message));
       return false;
     }
-    // Стан оновить WebSocket-повідомлення, а не повторний запит списку.
+    // The WebSocket message updates the state, not another list request.
     return true;
   }
 
-  /// Реагує на повідомлення каналу: якщо це зміни регулярних подій — робимо
-  /// upsert у поточний список. Інші `objectType` ігноруємо.
+  /// Handles a socket message: if it carries regular event changes, upsert
+  /// them into the current list. Other `objectType`s are ignored.
   void _onSocketMessage(UserSocketMessage message) {
     if (message.objectType != RegularEvent.verboseName) return;
 
@@ -221,8 +225,9 @@ class RegularEventsCubit extends Cubit<RegularEventsState> {
     ];
     if (incoming.isEmpty) return;
 
-    // Оновлюємо лише коли список уже показано: інакше немає сенсу — `load()`
-    // однаково принесе свіжі дані. Поки стан інший (`loading`/`failed`) — нічого.
+    // Update only once the list is on screen: otherwise it makes no sense —
+    // `load()` brings fresh data anyway. While the state is anything else
+    // (`loading`/`failed`) we do nothing.
     final state = this.state;
     if (state is! RegularEventsReady) return;
     if (isClosed) return;
@@ -230,8 +235,8 @@ class RegularEventsCubit extends Cubit<RegularEventsState> {
     emit(RegularEventsReady(_upsert(state.events, incoming)));
   }
 
-  /// Зливає [incoming] у [current] за `id`: наявні замінює, відсутні додає.
-  /// Обʼєкти, яких немає в [incoming], лишаються як були.
+  /// Merges [incoming] into [current] by `id`: existing are replaced, missing
+  /// are added. Objects absent from [incoming] stay as they were.
   List<RegularEvent> _upsert(
     List<RegularEvent> current,
     List<RegularEvent> incoming,
