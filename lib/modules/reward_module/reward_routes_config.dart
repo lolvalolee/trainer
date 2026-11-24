@@ -1,13 +1,13 @@
 import '../../domain/models/reward_point_price.dart';
 import '../routes_interface.dart';
 
-/// Маршрути модуля нагород.
+/// The routes of the reward module.
 class RewardRoutesConfig {
   static const String route = '/';
   static const String moduleRoute = '/rewardModule/';
 }
 
-/// Список нагород. Сюди веде пункт «Награды → Список».
+/// The reward list. The "rewards → list" menu item leads here.
 class RewardListRoute extends RouteDestination {
   static const String scheme = '${RewardRoutesConfig.route}list';
 
@@ -15,10 +15,11 @@ class RewardListRoute extends RouteDestination {
   String path() => '${RewardRoutesConfig.moduleRoute}list';
 }
 
-/// Екран форми нагороди — спільний для створення й редагування.
+/// The reward form screen — shared by creating and editing.
 ///
-/// Без [rewardId] — створення; з ним — редагування (екран дістає нагороду зі
-/// стану кубіта за id). Як і у вправах, id їде **параметром шляху**.
+/// Without [rewardId] it creates; with it it edits (the screen finds the reward
+/// in the cubit state by id). As for exercises, the id travels as a **path
+/// parameter**.
 class RewardFormRoute extends RouteDestination {
   RewardFormRoute({this.rewardId});
 
@@ -33,9 +34,10 @@ class RewardFormRoute extends RouteDestination {
       : '${RewardRoutesConfig.moduleRoute}form/$rewardId';
 }
 
-/// Екран перегляду нагороди. Відкривається кліком по назві у списку.
+/// The reward details screen. Opened by a tap on the name in the list.
 ///
-/// Поки показує лише назву — усе інше додаватиметься, коли зʼявиться.
+/// For now it shows the name and the price tab; everything else is added as it
+/// appears.
 class RewardViewRoute extends RouteDestination {
   RewardViewRoute({required this.rewardId});
 
@@ -47,12 +49,11 @@ class RewardViewRoute extends RouteDestination {
   String path() => '${RewardRoutesConfig.moduleRoute}view/$rewardId';
 }
 
-/// Форма ціни нагороди — спільна для створення й редагування.
+/// The reward price form — shared by creating and editing.
 ///
-/// Живе в межах нагороди, бо ціна не існує сама по собі. [priceId] їде
-/// **параметром шляху**, а сама ціна — `arguments` (так само, як подія
-/// їде в [RegularEventFormScreen]). `pricesCubit` передає екран перегляду
-/// нагороди.
+/// It lives inside a reward, because a price does not exist on its own. The
+/// price id travels as a **path parameter**, while the price itself goes through
+/// `arguments`. The `pricesCubit` is supplied by the reward details screen.
 class RewardPriceFormRoute extends RouteDestination {
   RewardPriceFormRoute({required this.rewardId, this.price});
 
@@ -69,11 +70,11 @@ class RewardPriceFormRoute extends RouteDestination {
       : '${RewardRoutesConfig.moduleRoute}price/form/${price!.id}';
 }
 
-/// Погашення награди за конкретною ціною (`POST /api/point-record/`).
+/// Claiming a reward at a specific price (`POST /api/point-record/`).
 ///
-/// Живе в межах нагороди: списуємо за [price] (тип нагороди + сума), а кубіт
-/// цін приходить через `arguments` — щоб після погашення оновився той самий
-/// список.
+/// It lives inside a reward: the write-off is made at [price] (point type plus
+/// amount), and the price cubit comes through `arguments`, so the very same list
+/// refreshes after the claim.
 class RewardClaimRoute extends RouteDestination {
   RewardClaimRoute({required this.rewardId, required this.price});
 

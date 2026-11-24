@@ -17,10 +17,10 @@ import 'screens/reward/reward_price_form_screen.dart';
 import 'screens/reward/reward_screen.dart';
 import 'screens/reward/reward_view_screen.dart';
 
-/// Фіча «нагороди»: свій api, репозиторій, кубіт, список, форма й перегляд.
+/// The rewards feature: its own api, repository, cubit, list, form and details.
 ///
-/// Залежить від [AuthRepository] (з [CoreModule]) — щоб брати `access`-токен,
-/// і від [PointTypeModule] — заради списку типів нагороди у формі ціни.
+/// It depends on [AuthRepository] (from [CoreModule]) for the `access` token and
+/// on [PointTypeModule] for the point type list in the price form.
 class RewardModule extends Module {
   @override
   List<Module> get imports => [CoreModule(), PointTypeModule()];
@@ -37,8 +37,8 @@ class RewardModule extends Module {
     i.addLazySingleton(
       () => RewardCubit(repository: i<RewardRepository>()),
     );
-    // Ціни нагород: репозиторій спільний, кубіт створює екран під конкретну
-    // нагороду (їй передається `rewardId`).
+    // Reward prices: the repository is shared, while the cubit is created by a
+    // screen for a specific reward (it is passed the reward id).
     i.addLazySingleton(RewardPointPriceApi.new);
     i.addLazySingleton(
       () => RewardPointPriceRepository(
@@ -46,7 +46,8 @@ class RewardModule extends Module {
         auth: i<AuthRepository>(),
       ),
     );
-    // Рухи балів — це погашення нагороди (`POST /api/point-record/`).
+    // A points movement is what claiming a reward is
+    // (`POST /api/point-record/`).
     i.addLazySingleton(PointRecordApi.new);
     i.addLazySingleton(
       () => PointRecordRepository(
@@ -62,30 +63,31 @@ class RewardModule extends Module {
       RewardListRoute.scheme,
       child: (_) => const RewardScreen(),
     );
-    // Створення — без id у шляху.
+    // Creating — no id in the path.
     r.child(
       RewardFormRoute.createScheme,
       child: (_) => const RewardFormScreen(),
     );
-    // Редагування — id приходить параметром шляху (рядком).
+    // Editing — the id arrives as a path parameter (a string).
     r.child(
       RewardFormRoute.editScheme,
       child: (_) => RewardFormScreen(
         rewardId: int.parse(Modular.args.params['id'] as String),
       ),
     );
-    // Перегляд — теж id у шляху.
+    // Details — the id is in the path too.
     r.child(
       RewardViewRoute.scheme,
       child: (_) => RewardViewScreen(
         rewardId: int.parse(Modular.args.params['id'] as String),
       ),
     );
-    // Форма ціни: створення без id, редагування — id параметром шляху.
+    // The price form: creating without an id, editing with the id as a path
+    // parameter.
     //
-    // Кубіт цін і саму ціну екран-джерело передає `arguments` (як подія в
-    // форму регулярної події): кубіт живе на екрані нагороди, і тільки він
-    // знає, про яку нагороду йдеться.
+    // The source screen passes the price cubit and the price itself through
+    // `arguments` (as an event is passed to the regular event form): the cubit
+    // lives on the reward screen, and only it knows which reward is meant.
     r.child(
       RewardPriceFormRoute.createScheme,
       child: (_) {
@@ -93,8 +95,9 @@ class RewardModule extends Module {
         return RewardPriceFormScreen(pricesCubit: arg.pricesCubit);
       },
     );
-    // Погашення: форма з одним полем — сумою. Аргументи ті самі, що й у
-    // форми ціни (кубіт + ціна), бо списуємо за конкретною ціною.
+    // Claiming: a form with a single field — the amount. The arguments are the
+    // same as for the price form (cubit + price), because the write-off is made
+    // at a specific price.
     r.child(
       RewardClaimRoute.scheme,
       child: (_) {
