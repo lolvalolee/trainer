@@ -136,6 +136,14 @@
     "titlePlural": "Rewards",
     "empty": "No rewards yet",
     "deleted": "Reward deleted",
-    "byId": "Reward #{}"
+    "byId": "Reward #{}",
+    "noPointType": "The price has no reward type set",
+    "noPointTypeShort": "Type not specified",
+    "amountNotNumber": "Enter the amount as a number",
+    "pointsWrittenOff": "Points written off",
+    "claimError": "Could not write the points off",
+    "claimTitle": "Claim reward",
+    "amountLabel": "Amount",
+    "pointTypeById": "Type #{}"
   }
 }

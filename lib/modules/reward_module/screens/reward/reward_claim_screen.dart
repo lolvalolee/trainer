@@ -11,10 +11,10 @@ import '../../../point_type_module/cubits/point_type_cubit.dart';
 import '../../cubits/reward_point_price_cubit.dart';
 import '../../../../widgets/app_core/submit_button.dart';
 
-/// Погашення награди: форма з **одним** полем — сумою.
+/// Claiming a reward: a form with a **single** field — the amount.
 ///
-/// Поле передзаповнене ціною (`price.price`); сервер приймає
-/// `POST /api/point-record/` з `point_type` і `record`.
+/// The field is prefilled with the price (`price.price`); the server accepts
+/// `POST /api/point-record/` with `point_type` and `record`.
 class RewardClaimScreen extends StatefulWidget {
   const RewardClaimScreen({
     super.key,
@@ -24,7 +24,8 @@ class RewardClaimScreen extends StatefulWidget {
 
   final RewardPointPriceCubit pricesCubit;
 
-  /// Ціна, за якою погашаємо: звідси тип нагороди й сума за замовчуванням.
+  /// The price being claimed: the point type and the default amount come from
+  /// it.
   final RewardPointPrice price;
 
   @override
@@ -39,7 +40,7 @@ class _RewardClaimScreenState extends State<RewardClaimScreen> {
   @override
   void initState() {
     super.initState();
-    // Поле передзаповнене ціною — користувач може її змінити.
+    // The field is prefilled with the price — the user may change it.
     _record.text = widget.price.price?.toString() ?? '';
   }
 
@@ -54,14 +55,14 @@ class _RewardClaimScreenState extends State<RewardClaimScreen> {
 
     final pointTypeId = widget.price.pointTypeId;
     if (pointTypeId == null) {
-      AppNotice.error('У ціни не вказано тип нагороди');
+      AppNotice.error('rewards.noPointType'.tr());
       return;
     }
 
-    // Кому приймаємо як десяткову точку (укр. розкладка).
+    // A comma is accepted as the decimal separator (a ukrainian keyboard).
     final record = double.tryParse(_record.text.trim().replaceAll(',', '.'));
     if (record == null) {
-      AppNotice.error('Вкажіть суму числом');
+      AppNotice.error('rewards.amountNotNumber'.tr());
       return;
     }
 
@@ -75,15 +76,17 @@ class _RewardClaimScreenState extends State<RewardClaimScreen> {
 
     if (ok) {
       Modular.to.pop();
-      AppNotice.success('Бали списано');
+      AppNotice.success('rewards.pointsWrittenOff'.tr());
     } else {
-      AppNotice.error(widget.pricesCubit.takeError() ?? 'Помилка списання');
+      AppNotice.error(
+        widget.pricesCubit.takeError() ?? 'rewards.claimError'.tr(),
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) => AppPage(
-        title: 'Погасити нагороду',
+        title: 'rewards.claimTitle'.tr(),
         child: Column(
           children: [
             Expanded(
@@ -97,9 +100,9 @@ class _RewardClaimScreenState extends State<RewardClaimScreen> {
                       enabled: !_saving,
                       keyboardType:
                           const TextInputType.numberWithOptions(decimal: true),
-                      decoration: const InputDecoration(
-                        labelText: 'Ціна',
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: 'rewards.amountLabel'.tr(),
+                        border: const OutlineInputBorder(),
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -122,25 +125,27 @@ class _RewardClaimScreenState extends State<RewardClaimScreen> {
         ),
       );
 
-  /// Підпис типу нагороди під полем (назва — зі списку Point type).
+  /// The point type label under the field (the name comes from the point type
+  /// list).
   ///
-  /// `LocalizedValue` (назва типу, покаже себе сама) або готовий рядок.
+  /// A `LocalizedValue` (the type name, which renders itself) or a ready
+  /// string.
   Object _typeLabel() {
     final id = widget.price.pointTypeId;
-    if (id == null) return 'Тип не вказано';
+    if (id == null) return 'rewards.noPointTypeShort'.tr();
 
     final cubit = Modular.get<PointTypeCubit>();
     final state = cubit.state;
-    if (state is! PointTypeReady) return 'Тип #$id';
+    if (state is! PointTypeReady) return 'rewards.pointTypeById'.tr(args: ['$id']);
 
     for (final type in state.pointTypes) {
       if (type.id == id) return type.name;
     }
-    return 'Тип #$id';
+    return 'rewards.pointTypeById'.tr(args: ['$id']);
   }
 }
 
-/// Підпис, який може бути як шифрованим значенням, так і готовим рядком.
+/// A label that may be either an encrypted value or a ready string.
 class _LabelText extends StatelessWidget {
   const _LabelText({required this.label, this.style});
 

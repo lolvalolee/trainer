@@ -136,6 +136,14 @@
     "titlePlural": "Награды",
     "empty": "Наград пока нет",
     "deleted": "Награда удалена",
-    "byId": "Награда #{}"
+    "byId": "Награда #{}",
+    "noPointType": "У цены не указан тип награды",
+    "noPointTypeShort": "Тип не указан",
+    "amountNotNumber": "Укажите сумму числом",
+    "pointsWrittenOff": "Баллы списаны",
+    "claimError": "Ошибка списания",
+    "claimTitle": "Погасить награду",
+    "amountLabel": "Сумма",
+    "pointTypeById": "Тип #{}"
   }
 }

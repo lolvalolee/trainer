@@ -136,6 +136,14 @@
     "titlePlural": "Нагороди",
     "empty": "Нагород поки немає",
     "deleted": "Нагороду видалено",
-    "byId": "Нагорода #{}"
+    "byId": "Нагорода #{}",
+    "noPointType": "У ціни не вказано тип нагороди",
+    "noPointTypeShort": "Тип не вказано",
+    "amountNotNumber": "Вкажіть суму числом",
+    "pointsWrittenOff": "Бали списано",
+    "claimError": "Помилка списання",
+    "claimTitle": "Погасити нагороду",
+    "amountLabel": "Сума",
+    "pointTypeById": "Тип #{}"
   }
 }
