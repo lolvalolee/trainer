@@ -10,20 +10,21 @@ import '../../../../widgets/app_core/app_page.dart';
 import '../../cubits/habit_detail/habit_detail_cubit.dart';
 import '../../../../widgets/app_core/submit_button.dart';
 
-/// Форма створення умови (condition) для привычки.
+/// Form that creates a condition for a habit.
 ///
-/// Два випадаючих списки — подія (`case`) і дія (`action`). Варіанти беремо з
-/// констант ([ConditionCase], [ConditionAction]); для привычки це
-/// [ConditionCase.habit]. Дія за замовчуванням — порожня (правило без дії).
-/// Залежно від вибору показуємо додаткові поля:
-/// - `CASE_NOT_REPORTED_TILL` → поле часу (`extra_data.not_reported_till`);
-/// - `ACTION_SEND_NOTIFY` → поле тексту (`extra_data.message`);
-/// - `ACTION_RUN_SCRIPT` → вибір скрипта з `/api/handler/` (`extra_data.script`).
-/// Секцію й `content_type` кубіт підставляє сам.
+/// Two dropdowns — the event (`case`) and the action (`action`). Options come
+/// from the constants ([ConditionCase], [ConditionAction]); for a habit that
+/// is [ConditionCase.habit]. The default action is the empty one (a rule with
+/// no action). Depending on the choice extra fields are shown:
+/// - `CASE_NOT_REPORTED_TILL` → a time field (`extra_data.not_reported_till`);
+/// - `ACTION_SEND_NOTIFY` → a text field (`extra_data.message`);
+/// - `ACTION_RUN_SCRIPT` → script selection from `/api/handler/`
+///   (`extra_data.script`).
+/// The cubit fills in the section and `content_type` itself.
 class ConditionFormScreen extends StatefulWidget {
   const ConditionFormScreen({super.key, required this.habitId});
 
-  /// Id привычки — піде як `object_id` умови.
+  /// Id of the habit — sent as the condition's `object_id`.
   final int habitId;
 
   @override
@@ -34,22 +35,22 @@ class _ConditionFormScreenState extends State<ConditionFormScreen> {
   final HabitDetailCubit _cubit = Modular.get<HabitDetailCubit>();
   final HabitRepository _repository = Modular.get<HabitRepository>();
 
-  /// Варіанти подій (кандидат за замовчуванням — перший).
+  /// Event options (the default candidate is the first one).
   final List<ConditionOption> _cases = ConditionCase.habit;
 
-  /// Порожня дія — правило без дії. Стоїть першою і обрана за замовчуванням.
+  /// The empty action — a rule with no action. First in the list, the default.
   static const ConditionOption _emptyAction = ConditionOption('', '');
 
   ConditionOption? _case;
   ConditionOption? _action;
 
-  /// Час для `CASE_NOT_REPORTED_TILL` — показується лише для цієї події.
+  /// The time for `CASE_NOT_REPORTED_TILL` — shown only for that event.
   TimeOfDay? _notReportedTill;
 
-  /// Текст сповіщення для `ACTION_SEND_NOTIFY`.
+  /// Notification text for `ACTION_SEND_NOTIFY`.
   final TextEditingController _message = TextEditingController();
 
-  /// Обраний скрипт для `ACTION_RUN_SCRIPT` (його `id` іде в extra_data).
+  /// The selected script for `ACTION_RUN_SCRIPT` (its `id` goes to extra_data).
   Handler? _script;
 
   bool _saving = false;
@@ -67,28 +68,29 @@ class _ConditionFormScreenState extends State<ConditionFormScreen> {
     super.dispose();
   }
 
-  /// Чи обрано подію «не звітовано до» — від цього залежить поле часу.
+  /// Whether "not reported till" is chosen — the time field depends on it.
   bool get _needsNotReportedTill =>
       _case?.value == ConditionCase.notReportedTill;
 
-  /// Дії для випадаючого списку залежно від обраної події.
+  /// Actions for the dropdown, depending on the chosen event.
   ///
-  /// Базово — порожня + усі загальні дії. Для події «не звітовано до»
-  /// додаємо ще дію `ACTION_ASK_ACCOMPLISH`.
+  /// Basically the empty one plus all shared actions. For the "not reported
+  /// till" event `ACTION_ASK_ACCOMPLISH` is added as well.
   List<ConditionOption> get _availableActions => [
         _emptyAction,
         ...ConditionAction.all,
         if (_needsNotReportedTill) ...ConditionAction.notReportedTill,
       ];
 
-  /// Чи обрано дію «надіслати сповіщення» — від цього залежить поле тексту.
+  /// Whether "send notification" is chosen — the text field depends on it.
   bool get _needsMessage => _action?.value == ConditionAction.sendNotify;
 
-  /// Чи обрано дію «запустити скрипт» — від цього залежить вибір скрипта.
+  /// Whether "run script" is chosen — the script selection depends on it.
   bool get _needsScript => _action?.value == ConditionAction.runScript;
 
-  /// Змінює подію. Якщо вибрана дія більше не доступна для нової події
-  /// (напр. `ACTION_ASK_ACCOMPLISH` без «не звітовано до») — скидаємо її.
+  /// Changes the event. If the chosen action is no longer available for the new
+  /// event (e.g. `ACTION_ASK_ACCOMPLISH` without "not reported till") it is
+  /// reset.
   void _changeCase(ConditionOption? value) {
     setState(() {
       _case = value;
@@ -100,12 +102,12 @@ class _ConditionFormScreenState extends State<ConditionFormScreen> {
     });
   }
 
-  /// Змінює дію.
+  /// Changes the action.
   void _changeAction(ConditionOption? value) {
     setState(() => _action = value);
   }
 
-  /// Відкриває вибір часу. Початкове значення — вже обране або поточна година.
+  /// Opens the time picker. The initial value is the chosen one or now.
   Future<void> _pickTime() async {
     final picked = await showTimePicker(
       context: context,
@@ -116,7 +118,7 @@ class _ConditionFormScreenState extends State<ConditionFormScreen> {
     }
   }
 
-  /// Час у форматі `HH:mm` (з провідними нулями) — як чекає сервер.
+  /// Time as `HH:mm` (zero-padded) — as the server expects.
   String _timeString(TimeOfDay time) {
     final hh = time.hour.toString().padLeft(2, '0');
     final mm = time.minute.toString().padLeft(2, '0');
@@ -128,11 +130,12 @@ class _ConditionFormScreenState extends State<ConditionFormScreen> {
     final actionOption = _action;
     if (caseOption == null || actionOption == null || _saving) return;
 
-    // Додаткові поля збираємо в extra_data залежно від вибору.
+    // Extra fields are collected into extra_data depending on the choice.
     final extraData = <String, dynamic>{};
     if (caseOption.value == ConditionCase.notReportedTill) {
       final time = _notReportedTill;
-      // Без часу правило «не звітовано до» не має сенсу — не зберігаємо.
+      // Without a time the "not reported till" rule makes no sense — do not
+      // save.
       if (time == null) return;
       extraData[ConditionField.notReportedTill] = _timeString(time);
     }
@@ -143,7 +146,7 @@ class _ConditionFormScreenState extends State<ConditionFormScreen> {
     }
     if (actionOption.value == ConditionAction.runScript) {
       final script = _script;
-      // Скрипт треба вибрати зі списку, а не лише ввести текст.
+      // The script must be picked from the list, not just typed in.
       if (script == null) {
         AppNotice.error('habits.conditionScriptRequired'.tr());
         return;
@@ -186,7 +189,7 @@ class _ConditionFormScreenState extends State<ConditionFormScreen> {
                       options: _cases,
                       onChanged: _changeCase,
                     ),
-                    // Поле часу — лише для події «не звітовано до».
+                    // The time field — only for the "not reported till" event.
                     if (_needsNotReportedTill) ...[
                       const SizedBox(height: 16),
                       _TimeField(
@@ -202,7 +205,7 @@ class _ConditionFormScreenState extends State<ConditionFormScreen> {
                       options: _availableActions,
                       onChanged: _changeAction,
                     ),
-                    // Текст сповіщення — лише для дії «надіслати сповіщення».
+                    // Notification text — only for the "send notification" action.
                     if (_needsMessage) ...[
                       const SizedBox(height: 16),
                       TextField(
@@ -215,7 +218,7 @@ class _ConditionFormScreenState extends State<ConditionFormScreen> {
                         ),
                       ),
                     ],
-                    // Вибір скрипта — лише для дії «запустити скрипт».
+                    // Script selection — only for the "run script" action.
                     if (_needsScript) ...[
                       const SizedBox(height: 16),
                       _ScriptAutocomplete(
@@ -241,7 +244,7 @@ class _ConditionFormScreenState extends State<ConditionFormScreen> {
       );
 }
 
-/// Поле вибору часу: виглядає як текстове поле, по тапу відкриває timepicker.
+/// A time field: looks like a text field, opens the time picker on tap.
 class _TimeField extends StatelessWidget {
   const _TimeField({
     required this.label,
@@ -272,13 +275,12 @@ class _TimeField extends StatelessWidget {
   }
 }
 
-/// Автокомплит вибору скрипта-обробника (`ACTION_RUN_SCRIPT`).
+/// Autocomplete for picking a handler script (`ACTION_RUN_SCRIPT`).
 ///
-/// Реалізує серверний пошук: по введенню тексту дьоргає `fetch(search)` з
-/// невеликою затримкою (debounce), тож запити не летять на кожен символ.
-/// Закриває випадаючий список через затримку-«привид», щоб тап по підказці
-/// встиг спрацювати. Назовні віддає обраний [Handler] — його `id` іде в
-/// `extra_data.script`.
+/// Server-side search: on typing it calls `fetch(search)` with a small delay
+/// (debounce), so requests do not fly on every character. The dropdown is
+/// closed after a ghost delay so a tap on a suggestion has time to register.
+/// Emits the selected [Handler] — its `id` goes to `extra_data.script`.
 class _ScriptAutocomplete extends StatefulWidget {
   const _ScriptAutocomplete({
     required this.value,
@@ -288,7 +290,7 @@ class _ScriptAutocomplete extends StatefulWidget {
 
   final Handler? value;
 
-  /// Серверний пошук скриптів за рядком.
+  /// Server-side script search by a query string.
   final Future<List<Handler>> Function(String search) fetch;
 
   final ValueChanged<Handler?> onSelected;
@@ -298,7 +300,7 @@ class _ScriptAutocomplete extends StatefulWidget {
 }
 
 class _ScriptAutocompleteState extends State<_ScriptAutocomplete> {
-  /// Затримка перед запитом на сервер — щоб не слати запит на кожен символ.
+  /// The delay before a server request — so it is not sent on every character.
   static const Duration _debounce = Duration(milliseconds: 300);
 
   late final TextEditingController _controller =
@@ -310,8 +312,8 @@ class _ScriptAutocompleteState extends State<_ScriptAutocomplete> {
     super.dispose();
   }
 
-  /// Асинхронно шукає скрипти. Після затримки перевіряє, що текст не змінився,
-  /// інакше результат застарілий і повертає порожньо.
+  /// Searches scripts asynchronously. After the delay it checks that the text
+  /// has not changed; otherwise the result is stale and it returns empty.
   Future<Iterable<Handler>> _options(TextEditingValue value) async {
     final query = value.text;
     await Future<void>.delayed(_debounce);
@@ -323,7 +325,7 @@ class _ScriptAutocompleteState extends State<_ScriptAutocomplete> {
     }
   }
 
-  /// Вибір скрипта зі списку: зберігаємо вибір і підставляємо назву в поле.
+  /// Picking a script from the list: stores the choice and fills in the name.
   void _select(Handler? handler) {
     if (handler == null) return;
     _controller.text = handler.name.isEmpty ? handler.path : handler.name;
@@ -373,9 +375,9 @@ class _ScriptAutocompleteState extends State<_ScriptAutocomplete> {
       );
 }
 
-/// Випадаючий список варіантів умови: [value] — поточний, [options] — усі.
+/// The dropdown of condition options: [value] is the current, [options] all.
 ///
-/// Показує `label` (ключ для перекладу), а назовні віддає сам [ConditionOption].
+/// Shows `label` (a translation key) and emits the [ConditionOption] itself.
 class _OptionDropdown extends StatelessWidget {
   const _OptionDropdown({
     required this.label,
