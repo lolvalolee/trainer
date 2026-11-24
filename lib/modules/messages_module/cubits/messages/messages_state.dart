@@ -1,6 +1,6 @@
 part of 'messages_cubit.dart';
 
-/// `sealed` — компілятор простежить, щоб `switch` обробив усі стани.
+/// `sealed` — the compiler checks that a `switch` handles every state.
 sealed class MessagesState extends Equatable {
   const MessagesState();
 
@@ -17,7 +17,7 @@ class MessagesReady extends MessagesState {
 
   final List<Message> messages;
 
-  /// Загальна кількість непрочитаних — для бейджа в панелі.
+  /// The total number of unread messages — for the badge in the app bar.
   final int count;
 
   @override

@@ -9,9 +9,9 @@ import 'cubits/messages/messages_cubit.dart';
 import 'messages_routes_config.dart';
 import 'screens/messages/messages_screen.dart';
 
-/// Фіча «повідомлення»: свій api, репозиторій, кубіт і екран.
+/// The messages feature: its own api, repository, cubit and screen.
 ///
-/// Залежить від [CoreModule] — заради `AuthRepository` (щоб брати токен).
+/// It depends on [CoreModule] for `AuthRepository` (the token).
 class MessagesModule extends Module {
   @override
   List<Module> get imports => [CoreModule()];
@@ -28,7 +28,7 @@ class MessagesModule extends Module {
     i.addLazySingleton(
       () => MessagesCubit(
         repository: i<MessageRepository>(),
-        // Канал користувача з ядра: список оновлюється «наживо» на зміни.
+        // The user socket from the core: the list updates live on changes.
         userSocket: i<UserSocketCubit>(),
       ),
     );

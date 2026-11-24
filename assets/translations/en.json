@@ -319,7 +319,14 @@
     "title": "Messages",
     "empty": "No messages yet",
     "read": "Read",
-    "markRead": "Mark as read"
+    "markRead": "Mark as read",
+    "answerSent": "Answer sent",
+    "fallbackQuestion": "Question",
+    "fallbackHabitQuestion": "How did the habit go?",
+    "unknownType": "Unknown message type",
+    "completed": "Completed",
+    "failed": "Failed",
+    "skipped": "Skip"
   },
   "userStatus": {
     "title": "Status",

@@ -1,12 +1,12 @@
 import '../routes_interface.dart';
 
-/// Маршрути модуля повідомлень.
+/// The routes of the messages module.
 class MessagesRoutesConfig {
   static const String route = '/';
   static const String moduleRoute = '/messagesModule/';
 }
 
-/// Список повідомлень.
+/// The message list.
 class MessagesListRoute extends RouteDestination {
   static const String scheme = '${MessagesRoutesConfig.route}list';
 

@@ -319,7 +319,14 @@
     "title": "Сообщения",
     "empty": "Сообщений пока нет",
     "read": "Прочитано",
-    "markRead": "Отметить прочитанным"
+    "markRead": "Отметить прочитанным",
+    "answerSent": "Ответ отправлен",
+    "fallbackQuestion": "Вопрос",
+    "fallbackHabitQuestion": "Как выполнена привычка?",
+    "unknownType": "Неизвестный тип сообщения",
+    "completed": "Выполнена",
+    "failed": "Провалена",
+    "skipped": "Пропустить"
   },
   "userStatus": {
     "title": "Статус",

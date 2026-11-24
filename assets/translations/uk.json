@@ -319,7 +319,14 @@
     "title": "Повідомлення",
     "empty": "Повідомлень поки немає",
     "read": "Прочитано",
-    "markRead": "Позначити прочитаним"
+    "markRead": "Позначити прочитаним",
+    "answerSent": "Відповідь надіслано",
+    "fallbackQuestion": "Питання",
+    "fallbackHabitQuestion": "Як виконано звичку?",
+    "unknownType": "Невідомий тип повідомлення",
+    "completed": "Виконана",
+    "failed": "Провалена",
+    "skipped": "Пропустити"
   },
   "userStatus": {
     "title": "Статус",

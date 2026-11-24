@@ -126,7 +126,7 @@ class _MessageCard extends StatelessWidget {
     );
     if (!context.mounted) return;
     if (ok) {
-      AppNotice.success('Звіт надіслано');
+      AppNotice.success('habits.reportSent'.tr());
     } else {
       AppNotice.error('common.unknownError'.tr());
     }
@@ -143,7 +143,7 @@ class _MessageCard extends StatelessWidget {
     );
     if (!context.mounted) return;
     if (ok) {
-      AppNotice.success('Відповідь надіслано');
+      AppNotice.success('messages.answerSent'.tr());
     } else {
       AppNotice.error('common.unknownError'.tr());
     }
@@ -220,7 +220,9 @@ class _MessageCard extends StatelessWidget {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      message.title.isEmpty ? 'Питання' : message.title,
+                      message.title.isEmpty
+                          ? 'messages.fallbackQuestion'.tr()
+                          : message.title,
                       style: theme.textTheme.titleSmall,
                     ),
                   ),
@@ -249,8 +251,9 @@ class _MessageCard extends StatelessWidget {
         );
 
       case Message.typeHabitAskAccomplish:
-        final text =
-            message.title.isEmpty ? 'Как выполнена привычка?' : message.title;
+        final text = message.title.isEmpty
+            ? 'messages.fallbackHabitQuestion'.tr()
+            : message.title;
         return Container(
           key: ValueKey(message.id),
           decoration: BoxDecoration(
@@ -301,8 +304,8 @@ class _MessageCard extends StatelessWidget {
                   width: double.infinity,
                   child: OutlinedButton(
                     onPressed: () => _showRawJson(context, message),
-                    child: const Text(
-                      'Неизвестный тип сообщения',
+                    child: Text(
+                      'messages.unknownType'.tr(),
                       textAlign: TextAlign.center,
                     ),
                   ),
@@ -321,7 +324,7 @@ class _MessageCard extends StatelessWidget {
     return showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Неизвестный тип сообщения'),
+        title: Text('messages.unknownType'.tr()),
         content: SizedBox(
           width: double.maxFinite,
           child: SingleChildScrollView(
@@ -334,7 +337,7 @@ class _MessageCard extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Закрыть'),
+            child: Text('common.close'.tr()),
           ),
         ],
       ),
@@ -392,9 +395,9 @@ class _HabitAccomplishDialogState extends State<_HabitAccomplishDialog> {
               child: InkWell(
                 onTap: _pickTime,
                 child: InputDecorator(
-                  decoration: const InputDecoration(
-                    labelText: 'Время',
-                    suffixIcon: Icon(Icons.access_time),
+                  decoration: InputDecoration(
+                    labelText: 'common.time'.tr(),
+                    suffixIcon: const Icon(Icons.access_time),
                   ),
                   child: Text(_timeText),
                 ),
@@ -404,7 +407,7 @@ class _HabitAccomplishDialogState extends State<_HabitAccomplishDialog> {
             for (final answer in _HabitAnswer.values)
               ListTile(
                 leading: Icon(answer.icon, color: answer.color(theme)),
-                title: Text(answer.label),
+                title: Text(answer.labelKey.tr()),
                 onTap: () => Navigator.of(context).pop(
                   _HabitAccomplishResult(answer, _time),
                 ),
@@ -426,16 +429,18 @@ class _HabitAccomplishDialogState extends State<_HabitAccomplishDialog> {
 ///
 /// [status] is the status for `habit-accomplish` (`completed` / `failed` /
 /// `skipped`). For "read" the status is `null`: the message is only marked as
-/// read (`POST …/read/`). [label] is the button text.
+/// read (`POST …/read/`). [labelKey] is the translation key of the button
+/// text.
 enum _HabitAnswer {
-  completed('Выполнена', Icons.check_circle_outline, 'completed'),
-  failed('Провалена', Icons.cancel_outlined, 'failed'),
-  skipped('Пропустить', Icons.skip_next_outlined, 'skipped'),
-  read('Прочитать', Icons.done_outline, null);
+  completed('messages.completed', Icons.check_circle_outline, 'completed'),
+  failed('messages.failed', Icons.cancel_outlined, 'failed'),
+  skipped('messages.skipped', Icons.skip_next_outlined, 'skipped'),
+  read('messages.markRead', Icons.done_outline, null);
 
-  const _HabitAnswer(this.label, this.icon, this.status);
+  const _HabitAnswer(this.labelKey, this.icon, this.status);
 
-  final String label;
+  /// The translation key of the button text.
+  final String labelKey;
   final IconData icon;
 
   /// The report status for the server; `null` means "read" (mark only).
