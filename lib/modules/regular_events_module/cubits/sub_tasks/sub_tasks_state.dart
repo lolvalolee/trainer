@@ -1,10 +1,10 @@
 part of 'sub_tasks_cubit.dart';
 
-/// Стан таба «Подзадачи».
+/// The state of the sub-tasks tab.
 ///
-/// `Failed` — показывать нічого (перше завантаження не вдалося).
-/// Помилка дії після готового списку живе в [SubTasksReady.error] — список
-/// від неї не пропадає.
+/// `Failed` means there is nothing to show (the first load failed). An action
+/// error after a ready list lives in [SubTasksReady.error] — the list does not
+/// disappear because of it.
 sealed class SubTasksState extends Equatable {
   const SubTasksState();
 
@@ -28,11 +28,11 @@ class SubTasksFailed extends SubTasksState {
 class SubTasksReady extends SubTasksState {
   const SubTasksReady(this.items, {this.error});
 
-  /// Подзадачи регулярної події в порядку відповіді сервера.
+  /// The regular event's sub-tasks in the order the server returned them.
   final List<SubTask> items;
 
-  /// Ошибка последнего действия (создание, изменение, удаление); `null` —
-  /// всё прошло. Забирается один раз в экране (`takeError`).
+  /// The last action's error (creating, updating, deleting); `null` means all
+  /// went well. Taken once by the screen (`takeError`).
   final String? error;
 
   SubTasksReady copyWith({

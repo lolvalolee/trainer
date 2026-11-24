@@ -15,7 +15,9 @@
     "name": "Название",
     "saveError": "Не удалось сохранить",
     "deleted": "Удалено",
-    "close": "Закрыть"
+    "close": "Закрыть",
+    "duration": "Длительность",
+    "time": "Время"
   },
   "login": {
     "title": "Вход",
@@ -135,7 +137,6 @@
       "description": "Описание",
       "status": "Статус",
       "status_new": "Новая",
-      "status_inProgress": "В процессе",
       "status_done": "Выполнена",
       "titleRequired": "Введите заголовок",
       "created": "Подзадача создана",
@@ -143,7 +144,10 @@
       "updated": "Подзадача обновлена",
       "updateError": "Не удалось обновить подзадачу",
       "deleted": "Подзадача удалена",
-      "deleteError": "Не удалось удалить подзадачу"
+      "deleteError": "Не удалось удалить подзадачу",
+      "status_planned": "Запланирована",
+      "status_in_progress": "В процессе",
+      "status_complete": "Завершена"
     },
     "started": "Событие начато",
     "finished": "Событие завершено"
@@ -199,5 +203,17 @@
     "pointTypesEmpty": "Типов наград пока нет",
     "pointsLeft": "Остаток: {}",
     "pointsLeftEmpty": "Остаток: —"
+  },
+  "conditions": {
+    "createTitle": "Новое условие",
+    "case": "Событие",
+    "action": "Действие",
+    "till": "До времени",
+    "message": "Текст уведомления",
+    "script": "Скрипт",
+    "created": "Условие создано",
+    "pickTime": "Выберите время",
+    "durationRequired": "Введите длительность",
+    "scriptRequired": "Выберите скрипт из списка"
   }
 }

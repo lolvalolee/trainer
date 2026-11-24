@@ -15,7 +15,9 @@
     "name": "Назва",
     "saveError": "Не вдалося зберегти",
     "deleted": "Видалено",
-    "close": "Закрити"
+    "close": "Закрити",
+    "duration": "Тривалість",
+    "time": "Час"
   },
   "login": {
     "title": "Вхід",
@@ -135,7 +137,6 @@
       "description": "Опис",
       "status": "Статус",
       "status_new": "Нова",
-      "status_inProgress": "У процесі",
       "status_done": "Виконана",
       "titleRequired": "Введіть заголовок",
       "created": "Підзадачу створено",
@@ -143,7 +144,10 @@
       "updated": "Підзадачу оновлено",
       "updateError": "Не вдалося оновити підзадачу",
       "deleted": "Підзадачу видалено",
-      "deleteError": "Не вдалося видалити підзадачу"
+      "deleteError": "Не вдалося видалити підзадачу",
+      "status_planned": "Запланована",
+      "status_in_progress": "У процесі",
+      "status_complete": "Завершена"
     },
     "started": "Подію розпочато",
     "finished": "Подію завершено"
@@ -199,5 +203,17 @@
     "pointTypesEmpty": "Типів нагород поки немає",
     "pointsLeft": "Залишок: {}",
     "pointsLeftEmpty": "Залишок: —"
+  },
+  "conditions": {
+    "createTitle": "Нова умова",
+    "case": "Подія",
+    "action": "Дія",
+    "till": "До часу",
+    "message": "Текст сповіщення",
+    "script": "Скрипт",
+    "created": "Умову створено",
+    "pickTime": "Виберіть час",
+    "durationRequired": "Введіть тривалість",
+    "scriptRequired": "Виберіть скрипт зі списку"
   }
 }

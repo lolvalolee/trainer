@@ -8,31 +8,32 @@ import '../../../../domain/models/sub_task.dart';
 
 part 'sub_tasks_state.dart';
 
-/// Таб «Подзадачи» регулярної події (`GET /api/subtask/?regular_event=<id>`).
+/// The sub-tasks tab of a regular event
+/// (`GET /api/subtask/?regular_event=<id>`).
 ///
-/// Свій кубіт, а не поле в `RegularEventDetailCubit`: подзадачи мають власні
-/// дії (створити / змінити / видалити), і збій однієї з них не повинен
-/// чіпати таби «События» і «Условия».
+/// A cubit of its own rather than a field of `RegularEventDetailCubit`:
+/// sub-tasks have their own actions (create / update / delete), and a failure of
+/// one of them must not touch the events and conditions tabs.
 ///
-/// Помилки дій живуть у стані ([SubTasksReady]) і видаються один раз через
-/// [takeError] — список від цього не пропадає.
+/// Action errors live in the state ([SubTasksReady]) and are handed out once
+/// through [takeError] — the list does not disappear because of them.
 class SubTasksCubit extends Cubit<SubTasksState> {
   SubTasksCubit({required SubTaskRepository repository})
       : _repository = repository,
         super(const SubTasksLoading());
 
-  /// Ідентифікатор регулярної події, до якої привʼязані подзадачи.
+  /// The id of the regular event the sub-tasks belong to.
   ///
-  /// Встановлюється першим [load] (або змінюється, якщо екран переїхав на
-  /// іншу подію) і використовується діями `create`.
+  /// Set by the first [load] (or changed when the screen moves to another event)
+  /// and used by the `create` action.
   int _regularEventId = 0;
 
-  /// Отримує останній [load] id — для дій, яким він потрібен.
+  /// The id passed to the last [load] — for the actions that need it.
   int get regularEventId => _regularEventId;
 
   final SubTaskRepository _repository;
 
-  /// Последняя ошибка создания или изменения — отдаётся один раз.
+  /// The last create or update error — handed out once.
   String? _error;
 
   String? takeError() {
@@ -41,10 +42,10 @@ class SubTasksCubit extends Cubit<SubTasksState> {
     return error;
   }
 
-  /// Завантажує подзадачи регулярної події [regularEventId].
+  /// Loads the sub-tasks of the regular event [regularEventId].
   ///
-  /// Повторный вызов (после сохранения, удаления) не сбрасывает список в
-  /// `Loading`: старый список остаётся на экране, пока не придёт новый.
+  /// A repeated call (after saving or deleting) does not reset the list to
+  /// `Loading`: the old list stays on screen until the new one arrives.
   Future<void> load(int regularEventId) async {
     _regularEventId = regularEventId;
     if (state is! SubTasksReady) emit(const SubTasksLoading());
@@ -60,14 +61,14 @@ class SubTasksCubit extends Cubit<SubTasksState> {
       if (isClosed) return;
       _emitError(e.message);
     } catch (e) {
-      // Сбой разбора ответа тоже должен показаться, а не оставить таб в
-      // бесконечной загрузке.
+      // A response parsing failure must be shown too, not leave the tab in
+      // endless loading.
       if (isClosed) return;
       _emitError('$e');
     }
   }
 
-  /// Создаёт подзадачу и перечитывает список. `true` — успех.
+  /// Creates a sub-task and reloads the list. `true` means success.
   Future<bool> create({
     required LocalizedValue title,
     LocalizedValue? description,
@@ -95,7 +96,8 @@ class SubTasksCubit extends Cubit<SubTasksState> {
     return true;
   }
 
-  /// Обновляет подзадачу [pk] (`PUT`, полная замена) и перечитывает список.
+  /// Updates the sub-task [pk] (`PUT`, a full replacement) and reloads the
+  /// list.
   Future<bool> update(
     int pk, {
     required LocalizedValue title,
@@ -124,7 +126,7 @@ class SubTasksCubit extends Cubit<SubTasksState> {
     return true;
   }
 
-  /// Удаляет подзадачу [pk] и перечитывает список.
+  /// Deletes the sub-task [pk] and reloads the list.
   Future<bool> delete(int pk) async {
     _error = null;
     try {
@@ -143,8 +145,8 @@ class SubTasksCubit extends Cubit<SubTasksState> {
     return true;
   }
 
-  /// Кладёт ошибку в готовый список; в `Loading`/`Failed` — переводит в
-  /// `Failed`, потому что показывать больше нечего.
+  /// Puts the error into a ready list; in `Loading`/`Failed` it switches to
+  /// `Failed`, because there is nothing left to show.
   void _emitError(String message) {
     final current = state;
     if (current is SubTasksReady) {

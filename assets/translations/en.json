@@ -15,7 +15,9 @@
     "name": "Name",
     "saveError": "Could not save",
     "deleted": "Deleted",
-    "close": "Close"
+    "close": "Close",
+    "duration": "Duration",
+    "time": "Time"
   },
   "login": {
     "title": "Login",
@@ -135,7 +137,6 @@
       "description": "Description",
       "status": "Status",
       "status_new": "New",
-      "status_inProgress": "In progress",
       "status_done": "Done",
       "titleRequired": "Enter a title",
       "created": "Sub-task created",
@@ -143,7 +144,10 @@
       "updated": "Sub-task updated",
       "updateError": "Could not update the sub-task",
       "deleted": "Sub-task deleted",
-      "deleteError": "Could not delete the sub-task"
+      "deleteError": "Could not delete the sub-task",
+      "status_planned": "Planned",
+      "status_in_progress": "In progress",
+      "status_complete": "Complete"
     },
     "started": "Event started",
     "finished": "Event finished"
@@ -199,5 +203,17 @@
     "pointTypesEmpty": "No reward types yet",
     "pointsLeft": "Left: {}",
     "pointsLeftEmpty": "Left: —"
+  },
+  "conditions": {
+    "createTitle": "New condition",
+    "case": "Event",
+    "action": "Action",
+    "till": "Until",
+    "message": "Notification text",
+    "script": "Script",
+    "created": "Condition created",
+    "pickTime": "Pick a time",
+    "durationRequired": "Enter a duration",
+    "scriptRequired": "Pick a script from the list"
   }
 }

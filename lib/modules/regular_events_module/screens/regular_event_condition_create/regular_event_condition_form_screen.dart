@@ -193,7 +193,7 @@ class _RegularEventConditionFormScreenState
       // The rule "not started before" makes no sense without a time — do not
       // save.
       if (till == null) {
-        AppNotice.error('Виберить час');
+        AppNotice.error('conditions.pickTime'.tr());
         return;
       }
       extraData[ConditionField.to] = _timeString(till);
@@ -202,7 +202,7 @@ class _RegularEventConditionFormScreenState
       final duration = _duration;
       // A time without a value makes no sense — do not save.
       if (duration == null) {
-        AppNotice.error('Виберить час');
+        AppNotice.error('conditions.pickTime'.tr());
         return;
       }
       extraData[ConditionField.duration] = _secondsOfDay(duration);
@@ -212,7 +212,7 @@ class _RegularEventConditionFormScreenState
       // here. The server takes `int` seconds.
       final seconds = _ongoingDuration.inSeconds;
       if (seconds <= 0) {
-        AppNotice.error('Введіть тривалість');
+        AppNotice.error('conditions.durationRequired'.tr());
         return;
       }
       extraData[ConditionField.duration] = seconds;
@@ -225,7 +225,7 @@ class _RegularEventConditionFormScreenState
     if (actionOption.value == ConditionAction.runScript) {
       final script = _script;
       if (script == null) {
-        AppNotice.error('Виберить скрипт зі списку');
+        AppNotice.error('conditions.scriptRequired'.tr());
         return;
       }
       extraData[ConditionField.script] = script.id;
@@ -242,7 +242,7 @@ class _RegularEventConditionFormScreenState
 
     setState(() => _saving = false);
     if (ok) {
-      AppNotice.success('Умову створено');
+      AppNotice.success('conditions.created'.tr());
       Navigator.of(context).pop();
     } else {
       // The text from the server; no wording of our own.
@@ -252,7 +252,7 @@ class _RegularEventConditionFormScreenState
 
   @override
   Widget build(BuildContext context) => AppPage(
-        title: 'Нова умова',
+        title: 'conditions.createTitle'.tr(),
         child: Column(
           children: [
             Expanded(
@@ -262,7 +262,7 @@ class _RegularEventConditionFormScreenState
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _OptionDropdown(
-                      label: 'Подія',
+                      label: 'conditions.case'.tr(),
                       value: _case,
                       options: _cases,
                       onChanged: (value) => setState(() => _case = value),
@@ -271,7 +271,7 @@ class _RegularEventConditionFormScreenState
                     if (_needsTill) ...[
                       const SizedBox(height: 16),
                       _TimeField(
-                        label: 'До часу',
+                        label: 'conditions.till'.tr(),
                         value: _till,
                         onTap: _pickTill,
                       ),
@@ -281,7 +281,7 @@ class _RegularEventConditionFormScreenState
                     if (_needsOngoingDuration) ...[
                       const SizedBox(height: 16),
                       DurationField(
-                        label: 'Тривалість',
+                        label: 'common.duration'.tr(),
                         initial: _ongoingDuration,
                         onChanged: (value) =>
                             setState(() => _ongoingDuration = value),
@@ -292,14 +292,14 @@ class _RegularEventConditionFormScreenState
                     if (_needsDuration) ...[
                       const SizedBox(height: 16),
                       _TimeField(
-                        label: 'Час',
+                        label: 'common.time'.tr(),
                         value: _duration,
                         onTap: _pickDuration,
                       ),
                     ],
                     const SizedBox(height: 16),
                     _OptionDropdown(
-                      label: 'Дія',
+                      label: 'conditions.action'.tr(),
                       value: _action,
                       options: _availableActions,
                       onChanged: (value) => setState(() => _action = value),
@@ -311,8 +311,8 @@ class _RegularEventConditionFormScreenState
                         minLines: 1,
                         maxLines: 4,
                         textCapitalization: TextCapitalization.sentences,
-                        decoration: const InputDecoration(
-                          labelText: 'Текст сповіщення',
+                        decoration: InputDecoration(
+                          labelText: 'conditions.message'.tr(),
                         ),
                       ),
                     ],
@@ -399,7 +399,7 @@ class _ScriptDropdown extends StatelessWidget {
         initialValue: value,
         isExpanded: true,
         decoration: InputDecoration(
-          labelText: 'Скрипт',
+          labelText: 'conditions.script'.tr(),
           suffixIcon: loading
               ? const Padding(
                   padding: EdgeInsets.all(12),
