@@ -13,14 +13,15 @@ import '../../../core/auth_cubit.dart';
 import '../../cubits/calendar/calendar_cubit.dart';
 import '../../calendar_routes_config.dart';
 
-/// Режими показу календаря.
+/// Calendar display modes.
 enum _CalendarMode { week, day, month }
 
-/// Екран «События»: календар у стилі Google Calendar.
+/// The events screen: a calendar in Google Calendar style.
 ///
-/// Тиждень/день — часова сітка, де подія малюється блоком висотою за
-/// тривалістю; місяць — сітка з мітками. Дані тягне [CalendarCubit] рівно за
-/// видимий діапазон: свайп на інший тиждень/місяць = новий запит.
+/// Week/day are a time grid where an event is drawn as a block whose height is
+/// its duration; month is a grid with markers. [CalendarCubit] pulls data for
+/// exactly the visible range: a swipe to another week/month means a new
+/// request.
 class CalendarScreen extends StatefulWidget {
   const CalendarScreen({super.key});
 
@@ -32,15 +33,15 @@ class _CalendarScreenState extends State<CalendarScreen> {
   final CalendarCubit _cubit = Modular.get<CalendarCubit>();
   final AuthCubit _auth = Modular.get<AuthCubit>();
 
-  /// Контролер подій пакета: сам розкладає їх по днях і годинах.
+  /// The package's event controller: it lays events out by day and hour.
   final EventController<Event> _events = EventController<Event>();
 
   _CalendarMode _mode = _CalendarMode.week;
 
-  /// День, навколо якого будується видимий діапазон.
+  /// The day the visible range is built around.
   late DateTime _anchor = _today();
 
-  /// Чи поточний стан кубіта вже розкладено в [_events].
+  /// Whether the cubit's current state is already laid out in [_events].
   bool _applied = false;
 
   @override
@@ -60,10 +61,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
     return DateTime(now.year, now.month, now.day);
   }
 
-  /// Межі видимого діапазону для режиму [_mode] навколо [anchor].
+  /// The visible range bounds for [_mode] around [anchor].
   ///
-  /// Тиждень починається з понеділка (як у понеділок-першого `WeekView`),
-  /// місяць — з першого числа до першого числа наступного.
+  /// A week starts on Monday (as with a Monday-first `WeekView`), a month runs
+  /// from the first day to the first day of the next one.
   (DateTime, DateTime) _rangeFor(_CalendarMode mode, DateTime anchor) =>
       switch (mode) {
         _CalendarMode.week => (
@@ -80,10 +81,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
           ),
       };
 
-  /// Вантажить діапазон для поточного режиму.
+  /// Loads the range for the current mode.
   ///
-  /// Зону профілю бере з ядра: без неї межі дня/тижня йшли б з офсетом
-  /// локальної машини, а не користувача.
+  /// The profile timezone comes from the core: without it the day/week bounds
+  /// would go out with the local machine's offset, not the user's.
   Future<void> _loadForMode(DateTime anchor) async {
     if (_auth.state.user == null) {
       await _auth.loadProfile();
@@ -94,14 +95,14 @@ class _CalendarScreenState extends State<CalendarScreen> {
     await _cubit.loadRange(from, until, timezone: _auth.state.user?.timezone);
   }
 
-  /// Перемикає режим і тягне дані під нього.
+  /// Switches the mode and pulls data for it.
   void _setMode(_CalendarMode mode) {
     if (mode == _mode) return;
     setState(() => _mode = mode);
     _loadForMode(_anchor);
   }
 
-  /// Переходить на сусідній тиждень/день/місяць (кнопки ‹ › у заголовку).
+  /// Moves to the neighbouring week/day/month (the ‹ › buttons in the header).
   void _shift(int delta) {
     final next = switch (_mode) {
       _CalendarMode.week => DateTime(_anchor.year, _anchor.month, _anchor.day + 7 * delta),
@@ -112,30 +113,30 @@ class _CalendarScreenState extends State<CalendarScreen> {
     _loadForMode(next);
   }
 
-  /// Відкриває форму створення события на обраний (або поточний) день.
+  /// Opens the event creation form for the chosen (or current) day.
   Future<void> _openCreate() async {
     final result = await Modular.to.pushNamed(EventCreateRoute().path());
     if (!mounted) return;
-    // Повернулось створене событие — перечитаємо видимий діапазон.
+    // An event came back from creation — reload the visible range.
     if (result is Event) _loadForMode(_anchor);
   }
 
-  /// Відкриває форму редагування события [id].
+  /// Opens the edit form for the event [id].
   Future<void> _openEdit(int id) async {
     final result = await Modular.to.pushNamed(EventEditRoute(id).path());
     if (!mounted) return;
     if (result is Event) _loadForMode(_anchor);
   }
 
-  /// Кладе всі завантажені події в контролер пакета.
+  /// Puts all loaded events into the package controller.
   ///
-  /// Викликається з `build`, але лише один раз на новий стан — інакше
-  /// `notifyListeners` контролера зациклив би перемальовку.
+  /// Called from `build`, but only once per new state — otherwise the
+  /// controller's `notifyListeners` would loop the repaint.
   void _applyEvents(List<Event> source) {
     if (_applied) return;
     _applied = true;
-    // Відкладаємо на кадр: у самому `build` чужий контролер ще не має
-    // слухачів, а `notifyListeners` під час побудови небезпечний.
+    // Deferred to a frame: inside `build` the foreign controller has no
+    // listeners yet, and `notifyListeners` during a build is unsafe.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _events.clear();
@@ -143,7 +144,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     });
   }
 
-  /// Перетворює доменну подію на `CalendarEventData` пакета.
+  /// Converts a domain event into the package's `CalendarEventData`.
   CalendarEventData<Event> _toCalendarEvent(Event event) {
     final start = _parse(event.start);
     final end = _parse(event.end);
@@ -153,10 +154,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
     return CalendarEventData<Event>(
       event: event,
       date: day,
-      // Назву в сітці малює `_eventTileBuilder` з `DecipheredText` за
-      // `event.event`; поле пакета обовʼязкове, але не використовується.
+      // The grid title is drawn by `_eventTileBuilder` via `DecipheredText`
+      // from `event.event`; the package field is required but unused.
       title: '',
-      // Гранична подія без часу старту — «весь день», щоб не зникла з сітки.
+      // An edge event without a start time is an "all day" one, so it does not
+      // disappear from the grid.
       startTime: start,
       endTime: end ?? start?.add(const Duration(hours: 1)),
       color: event.canceled
@@ -173,7 +175,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     return DateTime.tryParse(iso);
   }
 
-  /// «10:00 — 11:30» для підпису блоку.
+  /// "10:00 — 11:30" for the block label.
   String? _timeRange(DateTime? start, DateTime? end) {
     String hhmm(DateTime value) =>
         '${value.hour.toString().padLeft(2, '0')}:${value.minute.toString().padLeft(2, '0')}';
@@ -250,7 +252,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
               headerTextStyle: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
             ),
             onPageChange: (date, page) {
-              // Свайп на сусідній тиждень: тягнемо його дані.
+              // A swipe to the neighbouring week: pull its data.
               _anchor = date;
               _loadForMode(date);
             },
@@ -290,7 +292,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
     );
   }
 
-  /// Блок події в тижні/дні: назва + час, колір — акцент теми.
+  /// An event block in the week/day view: title + time, coloured by the theme
+  /// accent.
   Widget _eventTileBuilder(
     DateTime date,
     List<CalendarEventData<Event>> events,
@@ -314,9 +317,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Джерело назви — `event` самого пакета (`CalendarEventData.event`),
-          // а не рядок `title`: текст має показувати себе сам, щоб
-          // перебудуватися на введений пароль.
+          // The title source is the package's own `event`
+          // (`CalendarEventData.event`), not the `title` string: the text has
+          // to render itself so it rebuilds when a password is entered.
           DecipheredText(
             value: domain?.title ?? const LocalizedValue(value: ''),
             emptyText: 'common.noName'.tr(),
@@ -346,7 +349,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
   }
 }
 
-/// Перемикач «День | Тиждень | Місяць» у заголовку.
+/// The "Day | Week | Month" switcher in the header.
 class _ModeSwitcher extends StatelessWidget {
   const _ModeSwitcher({required this.mode, required this.onChanged});
 
