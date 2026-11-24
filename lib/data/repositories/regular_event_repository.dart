@@ -7,11 +7,11 @@ import '../services/handler_api.dart';
 import '../services/regular_event_api.dart';
 import 'auth_repository.dart';
 
-/// Джерело регулярних подій користувача.
+/// The source of the user's regular events.
 ///
-/// Токен бере з [AuthRepository] перед запитом, тож він завжди актуальний.
-/// Також уміє тягти **умови** регулярної події через спільний [ConditionApi]
-/// (той самий ендпоінт `/api/condition/`, що й у привычок).
+/// The token is taken from [AuthRepository] before every request, so it is always
+/// current. It also pulls the **conditions** of a regular event through the
+/// shared [ConditionApi] (the same `/api/condition/` endpoint the habits use).
 class RegularEventRepository {
   RegularEventRepository({
     required RegularEventApi api,
@@ -28,7 +28,7 @@ class RegularEventRepository {
   final HandlerApi _handlerApi;
   final AuthRepository _auth;
 
-  /// Скрипти-обробники для дії `ACTION_RUN_SCRIPT` (`/api/handler/`).
+  /// Script handlers for the `ACTION_RUN_SCRIPT` action (`/api/handler/`).
   Future<List<Handler>> fetchHandlers({String? search}) {
     return _handlerApi.fetchHandlers(
       accessToken: _requireToken(),
@@ -40,8 +40,8 @@ class RegularEventRepository {
     return _api.fetchEvents(accessToken: _requireToken());
   }
 
-  /// Умови, привʼязані до регулярної події [objectId] типу [contentType]
-  /// (`GET /api/condition/?object_id=&content_type=`).
+  /// Conditions attached to the regular event [objectId] of the content type
+  /// [contentType] (`GET /api/condition/?object_id=&content_type=`).
   Future<List<Condition>> fetchConditions({
     required int objectId,
     required int contentType,
@@ -53,7 +53,7 @@ class RegularEventRepository {
     );
   }
 
-  /// Створює умову для регулярної події (`POST /api/condition/`).
+  /// Creates a condition for a regular event (`POST /api/condition/`).
   Future<void> createCondition({
     required int objectId,
     required int contentType,
@@ -72,13 +72,13 @@ class RegularEventRepository {
     );
   }
 
-  /// Усі теги користувача — для мультиселекта у формі події.
+  /// All the user's tags — for the multi-select in the event form.
   Future<List<Tag>> fetchTags() {
     return _api.fetchTags(accessToken: _requireToken());
   }
 
-  /// Створює регулярну подію. `value` — назва (за потреби зашифрована),
-  /// `keys` — назви вибраних ключів, `tags` — назви тегів.
+  /// Creates a regular event. `value` is the name (encrypted when needed),
+  /// `keys` are the chosen key names, `tags` are the tag names.
   Future<RegularEvent> createEvent({
     required String value,
     required List<String> keys,
@@ -98,8 +98,9 @@ class RegularEventRepository {
     );
   }
 
-  /// Запускає регулярну подію [id]. `title`/`titleKeys` — повна копія назви
-  /// події (`{value, keys}`), `start` — час старту з офсетом зони профілю.
+  /// Starts the regular event [id]. `title`/`titleKeys` are a full copy of the
+  /// event name (`{value, keys}`); `start` is the start time with the profile
+  /// timezone offset.
   Future<void> startEvent({
     required int id,
     required String title,
@@ -115,12 +116,13 @@ class RegularEventRepository {
     );
   }
 
-  /// Завершує регулярну подію [id]. `end` — час завершення з офсетом зони.
+  /// Ends the regular event [id]. `end` is the end time with the timezone
+  /// offset.
   Future<void> endEvent({required int id, required String end}) {
     return _api.endEvent(accessToken: _requireToken(), id: id, end: end);
   }
 
-  /// Оновлює регулярну подію [id] (`PATCH`).
+  /// Updates the regular event [id] (`PATCH`).
   Future<RegularEvent> updateEvent({
     required int id,
     String? value,
@@ -140,7 +142,7 @@ class RegularEventRepository {
     );
   }
 
-  /// Видаляє регулярну подію [id].
+  /// Deletes the regular event [id].
   Future<void> deleteEvent(int id) {
     return _api.deleteEvent(accessToken: _requireToken(), id: id);
   }

@@ -22,10 +22,10 @@ import 'screens/regular_event_create/regular_event_form_screen.dart';
 import 'screens/regular_event_detail/regular_event_detail_screen.dart';
 import 'screens/regular_events/regular_events_screen.dart';
 
-/// Фіча «регулярні події»: свій api, репозиторій, кубіт і екрани.
+/// The regular events feature: its own api, repository, cubit and screens.
 ///
-/// Залежить від [CoreModule] — заради `AuthRepository` (токен). Ключі
-/// шифрування бере з глобального інжектора, як і форма привычки.
+/// It depends on [CoreModule] for `AuthRepository` (the token). Encryption keys
+/// are taken from the global injector, as in the habit form.
 class RegularEventsModule extends Module {
   @override
   List<Module> get imports => [CoreModule()];
@@ -33,7 +33,7 @@ class RegularEventsModule extends Module {
   @override
   void binds(i) {
     i.addLazySingleton(RegularEventApi.new);
-    // Умови ті самі, що й у привычок — спільний `/api/condition/`.
+    // Conditions are the same as for habits — the shared `/api/condition/`.
     i.addLazySingleton(ConditionApi.new);
     i.addLazySingleton(HandlerApi.new);
     i.addLazySingleton(
@@ -47,12 +47,12 @@ class RegularEventsModule extends Module {
     i.addLazySingleton(
       () => RegularEventsCubit(
         repository: i<RegularEventRepository>(),
-        // Канал користувача з ядра: список оновлюється «наживо» на зміни.
+        // The user socket from the core: the list updates live on changes.
         userSocket: i<UserSocketCubit>(),
       ),
     );
-    // Події регулярної події (`GET /api/event/?regular_event=`) + кубіт
-    // екрана деталей (таби «События» / «Условия»).
+    // Events of a regular event (`GET /api/event/?regular_event=`) plus the
+    // cubit of the details screen (the events and conditions tabs).
     i.addLazySingleton(CurrentEventApi.new);
     i.addLazySingleton(
       () => CurrentEventRepository(
@@ -67,8 +67,8 @@ class RegularEventsModule extends Module {
         contentTypes: i<ContentTypeRepository>(),
       ),
     );
-    // Подзадачи регулярної події (`/api/subtask/?regular_event=`). Кубіт
-    // спільний для екрана деталей: таб лише читає його стан.
+    // Sub-tasks of a regular event (`/api/subtask/?regular_event=`). The cubit
+    // is shared by the details screen: the tab only reads its state.
     i.addLazySingleton(SubTaskApi.new);
     i.addLazySingleton(
       () => SubTaskRepository(
@@ -90,7 +90,7 @@ class RegularEventsModule extends Module {
     r.child(
       RegularEventCreateRoute.scheme,
       child: (context) {
-        // Аргументом може прийти [RegularEvent] — тоді це режим редагування.
+        // The argument may be a [RegularEvent] — then it is the edit mode.
         final arg = Modular.args.data;
         return RegularEventFormScreen(
           event: arg is RegularEvent ? arg : null,
