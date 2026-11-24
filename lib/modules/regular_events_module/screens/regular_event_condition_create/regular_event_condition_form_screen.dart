@@ -11,28 +11,28 @@ import '../../../../widgets/app_core/duration_field.dart';
 import '../../cubits/regular_event_detail/regular_event_detail_cubit.dart';
 import '../../../../widgets/app_core/submit_button.dart';
 
-/// Форма створення умови (condition) для регулярної події.
+/// Form that creates a condition for a regular event.
 ///
-/// Два випадаючих списки — подія (`case`) і дія (`action`). Події беруться з
-/// [ConditionCase.eventRegular] (секція `SECTION_EVENT_REGULAR`), дії — зі
-/// спільних [ConditionAction.all]. Залежно від вибору показуємо додаткові поля:
-/// - `CASE_NOT_STARTED` → час (`extra_data.to`);
-/// - `CASE_REGULAR_EVENT_POST_FINISHED` → час (`extra_data.duration`,
-///   секунди від початку доби);
-/// - `CASE_ONGOING_DURATION_GREATER` → тривалість у хвилинах
-///   (`extra_data.duration`, **ціле число секунд** — сервер приймає тільки
-///   `int`);
-/// - `ACTION_SEND_NOTIFY` → текст (`extra_data.message`);
-/// - `ACTION_RUN_SCRIPT` → вибір скрипта (`extra_data.script`).
+/// Two dropdowns — the event (`case`) and the action (`action`). Events come
+/// from [ConditionCase.eventRegular] (section `SECTION_EVENT_REGULAR`),
+/// actions from the shared [ConditionAction.all]. Depending on the choice extra
+/// fields are shown:
+/// - `CASE_NOT_STARTED` → time (`extra_data.to`);
+/// - `CASE_REGULAR_EVENT_POST_FINISHED` → time (`extra_data.duration`,
+///   seconds since midnight);
+/// - `CASE_ONGOING_DURATION_GREATER` → duration
+///   (`extra_data.duration`, **whole seconds** — the server takes `int` only);
+/// - `ACTION_SEND_NOTIFY` → text (`extra_data.message`);
+/// - `ACTION_RUN_SCRIPT` → script selection (`extra_data.script`).
 ///
-/// Секцію та `content_type` підставляє кубіт/репозиторій.
+/// The section and `content_type` are filled in by the cubit/repository.
 class RegularEventConditionFormScreen extends StatefulWidget {
   const RegularEventConditionFormScreen({
     super.key,
     required this.eventId,
   });
 
-  /// Id регулярної події — піде як `object_id` умови.
+  /// Id of the regular event — sent as the condition's `object_id`.
   final int eventId;
 
   @override
@@ -46,42 +46,42 @@ class _RegularEventConditionFormScreenState
   final RegularEventRepository _repository =
       Modular.get<RegularEventRepository>();
 
-  /// Варіанти подій регулярної події.
+  /// The event options of a regular event.
   final List<ConditionOption> _cases = ConditionCase.eventRegular;
 
-  /// Порожня дія — правило без дії. Стоїть першою і обрана за замовчуванням.
+  /// The empty action — a rule with no action. First in the list, the default.
   static const ConditionOption _emptyAction = ConditionOption('', '');
 
   ConditionOption? _case;
   ConditionOption? _action;
 
-  /// Текст сповіщення для `ACTION_SEND_NOTIFY`.
+  /// Notification text for `ACTION_SEND_NOTIFY`.
   final TextEditingController _message = TextEditingController();
 
-  /// Обраний скрипт для `ACTION_RUN_SCRIPT` (його `id` іде в extra_data).
+  /// The selected script for `ACTION_RUN_SCRIPT` (its `id` goes to extra_data).
   Handler? _script;
 
-  /// Усі скрипти-обробники для випадаючого списку.
+  /// All handler scripts for the dropdown.
   List<Handler> _scripts = const [];
 
-  /// Чи вантажаться скрипти (для стану поля).
+  /// Whether the scripts are loading (the field state).
   bool _scriptsLoading = false;
 
-  /// Час «till» для `CASE_NOT_STARTED` — іде в `extra_data.to`.
+  /// The "till" time for `CASE_NOT_STARTED` — goes to `extra_data.to`.
   TimeOfDay? _till;
 
-  /// Час для `CASE_REGULAR_EVENT_POST_FINISHED`.
+  /// The time for `CASE_REGULAR_EVENT_POST_FINISHED`.
   ///
-  /// Іде в `extra_data.duration` **цілими секундами** (секунди від початку
-  /// доби): сервер рахує `now - end - duration` і порівнює з вікном
-  /// спрацювання.
+  /// Goes to `extra_data.duration` as **whole seconds** (seconds since
+  /// midnight): the server computes `now - end - duration` and compares it
+  /// with the trigger window.
   TimeOfDay? _duration;
 
-  /// Тривалість для `CASE_ONGOING_DURATION_GREATER`: дні, години, хвилини.
+  /// The duration for `CASE_ONGOING_DURATION_GREATER`: days, hours, minutes.
   ///
-  /// Рахунок робить [DurationField]; тут лише перетворення в
-  /// `extra_data.duration` — **цілі секунди** (`Duration.inSeconds`), як
-  /// чекає сервер.
+  /// [DurationField] does the arithmetic; here it is only converted into
+  /// `extra_data.duration` — **whole seconds** (`Duration.inSeconds`), as the
+  /// server expects.
   Duration _ongoingDuration = Duration.zero;
 
   bool _saving = false;
@@ -94,7 +94,7 @@ class _RegularEventConditionFormScreenState
     _loadScripts();
   }
 
-  /// Тягне список скриптів для випадаючого списку `ACTION_RUN_SCRIPT`.
+  /// Pulls the script list for the `ACTION_RUN_SCRIPT` dropdown.
   Future<void> _loadScripts() async {
     setState(() => _scriptsLoading = true);
     try {
@@ -103,7 +103,7 @@ class _RegularEventConditionFormScreenState
       setState(() {
         _scripts = scripts;
         _scriptsLoading = false;
-        // Обраного скрипта могло не стати — скидаємо вибір.
+        // The selected script may be gone — reset the choice.
         if (_script != null &&
             !scripts.any((script) => script.id == _script!.id)) {
           _script = null;
@@ -124,31 +124,32 @@ class _RegularEventConditionFormScreenState
     super.dispose();
   }
 
-  /// Дії для випадаючого списку: порожня + усі загальні.
+  /// Actions for the dropdown: the empty one plus all shared ones.
   List<ConditionOption> get _availableActions => [
         _emptyAction,
         ...ConditionAction.all,
       ];
 
-  /// Чи обрано дію «надіслати сповіщення» — від цього залежить поле тексту.
+  /// Whether "send notification" is chosen — the text field depends on it.
   bool get _needsMessage => _action?.value == ConditionAction.sendNotify;
 
-  /// Чи обрано дію «запустити скрипт» — від цього залежить вибір скрипта.
+  /// Whether "run script" is chosen — the script selection depends on it.
   bool get _needsScript => _action?.value == ConditionAction.runScript;
 
-  /// Чи обрано подію «не запущено» — тоді показуємо поле часу `till`.
+  /// Whether "not started" is chosen — the `till` time field is shown then.
   bool get _needsTill => _case?.value == ConditionCase.notStarted;
 
-  /// Чи обрано подію «завершено, але не повідомлено» — тоді показуємо поле
-  /// часу `duration`.
+  /// Whether "finished but not notified" is chosen — the `duration` time field
+  /// is shown then.
   bool get _needsDuration =>
       _case?.value == ConditionCase.regularEventPostFinished;
 
-  /// Чи обрано подію «тривалість більша за» — тоді показуємо поле хвилин.
+  /// Whether "duration greater than" is chosen — the duration field is shown
+  /// then.
   bool get _needsOngoingDuration =>
       _case?.value == ConditionCase.ongoingDurationGreater;
 
-  /// Відкриває вибір часу. Початкове значення — вже обране або поточна година.
+  /// Opens the time picker. The initial value is the chosen one or now.
   Future<void> _pickTill() async {
     final picked = await showTimePicker(
       context: context,
@@ -159,7 +160,7 @@ class _RegularEventConditionFormScreenState
     }
   }
 
-  /// Вибір часу для `CASE_REGULAR_EVENT_POST_FINISHED`
+  /// Time picking for `CASE_REGULAR_EVENT_POST_FINISHED`
   /// (`extra_data.duration`).
   Future<void> _pickDuration() async {
     final picked = await showTimePicker(
@@ -171,10 +172,10 @@ class _RegularEventConditionFormScreenState
     }
   }
 
-  /// Час у **секундах від початку доби** — як чекає сервер у `duration`.
+  /// Time in **seconds since midnight** — as the server expects in `duration`.
   int _secondsOfDay(TimeOfDay time) => time.hour * 3600 + time.minute * 60;
 
-  /// Час у форматі `HH:mm` (з провідними нулями) — як чекає сервер.
+  /// Time as `HH:mm` (zero-padded) — as the server expects.
   String _timeString(TimeOfDay time) {
     final hh = time.hour.toString().padLeft(2, '0');
     final mm = time.minute.toString().padLeft(2, '0');
@@ -189,7 +190,8 @@ class _RegularEventConditionFormScreenState
     final extraData = <String, dynamic>{};
     if (caseOption.value == ConditionCase.notStarted) {
       final till = _till;
-      // Правило «не запущено до» без часу не має сенсу — не зберігаємо.
+      // The rule "not started before" makes no sense without a time — do not
+      // save.
       if (till == null) {
         AppNotice.error('Виберить час');
         return;
@@ -198,7 +200,7 @@ class _RegularEventConditionFormScreenState
     }
     if (caseOption.value == ConditionCase.regularEventPostFinished) {
       final duration = _duration;
-      // Час без значення не має сенсу — не зберігаємо.
+      // A time without a value makes no sense — do not save.
       if (duration == null) {
         AppNotice.error('Виберить час');
         return;
@@ -206,8 +208,8 @@ class _RegularEventConditionFormScreenState
       extraData[ConditionField.duration] = _secondsOfDay(duration);
     }
     if (caseOption.value == ConditionCase.ongoingDurationGreater) {
-      // Дні + години + хвилини рахує поле; сюди приходить готовий `Duration`.
-      // Сервер приймає `int` секунд.
+      // The field does days + hours + minutes; a ready `Duration` arrives
+      // here. The server takes `int` seconds.
       final seconds = _ongoingDuration.inSeconds;
       if (seconds <= 0) {
         AppNotice.error('Введіть тривалість');
@@ -243,7 +245,7 @@ class _RegularEventConditionFormScreenState
       AppNotice.success('Умову створено');
       Navigator.of(context).pop();
     } else {
-      // Текст с сервера, своих фраз не придумываем.
+      // The text from the server; no wording of our own.
       AppNotice.error(_cubit.takeConditionError() ?? 'common.unknownError'.tr());
     }
   }
@@ -265,7 +267,7 @@ class _RegularEventConditionFormScreenState
                       options: _cases,
                       onChanged: (value) => setState(() => _case = value),
                     ),
-                    // Поле часу — лише для події «не запущено».
+                    // The time field — only for the "not started" event.
                     if (_needsTill) ...[
                       const SizedBox(height: 16),
                       _TimeField(
@@ -274,8 +276,8 @@ class _RegularEventConditionFormScreenState
                         onTap: _pickTill,
                       ),
                     ],
-                    // Тривалість днями/годинами/хвилинами — лише для події
-                    // «тривалість більша за».
+                    // Duration in days/hours/minutes — only for the
+                    // "duration greater than" event.
                     if (_needsOngoingDuration) ...[
                       const SizedBox(height: 16),
                       DurationField(
@@ -285,8 +287,8 @@ class _RegularEventConditionFormScreenState
                             setState(() => _ongoingDuration = value),
                       ),
                     ],
-                    // Поле часу — лише для події «завершено, але не
-                    // повідомлено».
+                    // The time field — only for the "finished but not
+                    // notified" event.
                     if (_needsDuration) ...[
                       const SizedBox(height: 16),
                       _TimeField(
@@ -339,7 +341,7 @@ class _RegularEventConditionFormScreenState
       );
 }
 
-/// Поле вибору часу: виглядає як текстове поле, по тапу відкриває timepicker.
+/// A time field: looks like a text field, opens the time picker on tap.
 class _TimeField extends StatelessWidget {
   const _TimeField({
     required this.label,
@@ -370,10 +372,11 @@ class _TimeField extends StatelessWidget {
   }
 }
 
-/// Випадаючий список скриптів-обробників (`ACTION_RUN_SCRIPT`).
+/// The handler script dropdown (`ACTION_RUN_SCRIPT`).
 ///
-/// Скрипти вантажить форма й передає сюди. Поки список вантажиться — поле
-/// вимкнене. Назовні віддає обраний [Handler] (його `id` іде в extra_data).
+/// The form loads the scripts and passes them here. While the list is loading
+/// the field is disabled. Emits the selected [Handler] (its `id` goes to
+/// extra_data).
 class _ScriptDropdown extends StatelessWidget {
   const _ScriptDropdown({
     required this.value,
@@ -387,7 +390,7 @@ class _ScriptDropdown extends StatelessWidget {
   final bool loading;
   final ValueChanged<Handler?> onChanged;
 
-  /// Підпис скрипта: назва, а якщо порожня — шлях.
+  /// Script label: the name, or the path when the name is empty.
   String _label(Handler handler) =>
       handler.name.isEmpty ? handler.path : handler.name;
 
@@ -416,7 +419,7 @@ class _ScriptDropdown extends StatelessWidget {
       );
 }
 
-/// Випадаючий список варіантів умови.
+/// The dropdown of condition options.
 class _OptionDropdown extends StatelessWidget {
   const _OptionDropdown({
     required this.label,
