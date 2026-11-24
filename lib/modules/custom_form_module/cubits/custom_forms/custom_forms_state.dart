@@ -1,6 +1,6 @@
 part of 'custom_forms_cubit.dart';
 
-/// `sealed` — компілятор простежить, щоб `switch` обробив усі стани.
+/// `sealed` — the compiler makes sure a `switch` handles every state.
 sealed class CustomFormsState extends Equatable {
   const CustomFormsState();
 

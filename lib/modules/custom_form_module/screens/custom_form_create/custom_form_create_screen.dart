@@ -9,11 +9,11 @@ import '../../../../widgets/app_core/encrypted_text_field.dart';
 import '../../cubits/custom_forms/custom_forms_cubit.dart';
 import '../../../../widgets/app_core/submit_button.dart';
 
-/// Екран створення произвольной форми.
+/// The custom form creation screen.
 ///
-/// Шифрування назви — вся логіка в [EncryptedTextField] (вибір ключів,
-/// disabled без пароля, зашифроване значення). Форма лише збирає визначення
-/// полів і шле в кубіт.
+/// Encryption of the name — the whole logic lives in [EncryptedTextField] (key
+/// selection, disabled without a password, the encrypted value). The form only
+/// collects the field definitions and sends them to the cubit.
 class CustomFormCreateScreen extends StatefulWidget {
   const CustomFormCreateScreen({super.key});
 
@@ -24,21 +24,21 @@ class CustomFormCreateScreen extends StatefulWidget {
 class _CustomFormCreateScreenState extends State<CustomFormCreateScreen> {
   final CustomFormsCubit _cubit = Modular.get<CustomFormsCubit>();
 
-  /// Что поле отправит в `name`: не трогали / очистили / поменяли.
+  /// What the field will send as `name`: untouched / cleared / changed.
   EncryptedFieldValue _name = const EncryptedValueUnchanged();
 
-  /// Поля форми з унікальним id для стабільних ключів у списку.
+  /// The form fields, each with a unique id for stable keys in the list.
   final List<_ItemEntry> _items = [];
   int _nextItemId = 0;
 
   bool _saving = false;
 
   Future<void> _save() async {
-    // Здесь только создание: «не трогали» = пусто, отправлять нечего.
+    // Creation only: "untouched" means empty, there is nothing to send.
     final name = _name;
     if (name is! EncryptedValueChanged || _saving) return;
 
-    // Беручи лише заповнені визначення полів.
+    // Only the filled-in field definitions are taken.
     final items = [
       for (final entry in _items)
         if (entry.item.name.trim().isNotEmpty) entry.item,
@@ -70,7 +70,7 @@ class _CustomFormCreateScreenState extends State<CustomFormCreateScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Шифроване поле + вибір ключів — разом, як один блок.
+              // The encrypted field + key selection — together, as one block.
               EncryptedTextField(
                 label: 'customForms.name'.tr(),
                 autofocus: true,
@@ -103,7 +103,7 @@ class _CustomFormCreateScreenState extends State<CustomFormCreateScreen> {
       );
 }
 
-/// Визначення поля з унікальним id для стабільного ключа у списку.
+/// A field definition with a unique id for a stable key in the list.
 class _ItemEntry {
   const _ItemEntry(this.uid, this.item);
 
@@ -114,7 +114,7 @@ class _ItemEntry {
       _ItemEntry(uid, item ?? this.item);
 }
 
-/// Редактор визначень полів форми.
+/// The editor of the form's field definitions.
 class _ItemsEditor extends StatelessWidget {
   const _ItemsEditor({
     required this.entries,

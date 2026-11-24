@@ -1,12 +1,12 @@
 import '../routes_interface.dart';
 
-/// Маршрути модуля произвольных форм.
+/// The routes of the custom forms module.
 class CustomFormRoutesConfig {
   static const String route = '/';
   static const String moduleRoute = '/customFormModule/';
 }
 
-/// Список произвольных форм.
+/// The custom form list.
 class CustomFormsListRoute extends RouteDestination {
   static const String scheme = '${CustomFormRoutesConfig.route}list';
 
@@ -14,7 +14,7 @@ class CustomFormsListRoute extends RouteDestination {
   String path() => '${CustomFormRoutesConfig.moduleRoute}list';
 }
 
-/// Екран створення форми (редагування поки не передбачено).
+/// The form creation screen (editing is not provided yet).
 class CustomFormCreateRoute extends RouteDestination {
   static const String scheme = '${CustomFormRoutesConfig.route}create';
 

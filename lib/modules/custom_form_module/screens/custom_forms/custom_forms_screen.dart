@@ -11,9 +11,9 @@ import '../../../../widgets/app_core/deciphered_text.dart';
 import '../../custom_form_routes_config.dart';
 import '../../cubits/custom_forms/custom_forms_cubit.dart';
 
-/// Список произвольных форм: перегляд і видалення.
+/// The custom form list: viewing and deleting.
 ///
-/// Редагування поки не передбачено — лише створення (FAB) і видалення.
+/// Editing is not provided yet — creating (FAB) and deleting only.
 class CustomFormsScreen extends StatefulWidget {
   const CustomFormsScreen({super.key});
 
@@ -27,13 +27,14 @@ class _CustomFormsScreenState extends State<CustomFormsScreen> {
   @override
   void initState() {
     super.initState();
-    // Вантажимо самі, якщо даних ще немає. Сподіватись на dashboard не варто:
-    // якщо екран відкрили, а список ще в `Loading` — показувався б вічний
-    // спіннер. Якщо ж стан уже `Ready` — зайвий запит не робимо.
+    // Load by ourselves when there is no data yet. Relying on the dashboard
+    // is unwise: if the screen is opened while the list is still `Loading`, an
+    // endless spinner would show. When the state is already `Ready` no
+    // unnecessary request is made.
     if (_cubit.state is! CustomFormsReady) _cubit.load();
   }
 
-  // Перечитуємо список після повернення з форми створення.
+  // Re-read the list after coming back from the creation form.
 
   Future<void> _openCreateForm() async {
     await Modular.to.pushNamed(CustomFormCreateRoute().path());
@@ -108,7 +109,7 @@ class _CustomFormsScreenState extends State<CustomFormsScreen> {
       );
 }
 
-/// Список форм: рядок з назвою та кнопкою видалення.
+/// The form list: a row with the name and the delete button.
 class _FormsList extends StatelessWidget {
   const _FormsList({
     required this.forms,
@@ -117,7 +118,7 @@ class _FormsList extends StatelessWidget {
 
   final List<CustomForm> forms;
 
-  /// Пароль ключа за його назвою — щоб розшифрувати назву форми.
+  /// The key password by its name — to decipher the form name.
   final ValueChanged<CustomForm> onDelete;
 
   @override

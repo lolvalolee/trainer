@@ -10,11 +10,11 @@ import 'custom_form_routes_config.dart';
 import 'screens/custom_form_create/custom_form_create_screen.dart';
 import 'screens/custom_forms/custom_forms_screen.dart';
 
-/// Фіча «произвольные форми»: свій api, репозиторій, кубіт і екрани.
+/// The "custom forms" feature: its own api, repository, cubit and screens.
 ///
-/// Залежить від [AuthRepository] (з [CoreModule]) — щоб брати `access`-токен,
-/// і від [EncryptionKeysModule] — заради `EncryptionKeysCubit` (вибір ключів
-/// шифрування у формі).
+/// It depends on [AuthRepository] (from [CoreModule]) — to take the `access`
+/// token, and on [EncryptionKeysModule] — for `EncryptionKeysCubit` (choosing
+/// the encryption keys in the form).
 class CustomFormModule extends Module {
   @override
   List<Module> get imports => [CoreModule(), EncryptionKeysModule()];
