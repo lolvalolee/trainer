@@ -12,11 +12,11 @@ import '../../../../widgets/app_core/deciphered_text.dart';
 import '../../cubits/reward_cubit.dart';
 import '../../reward_routes_config.dart';
 
-/// Список нагород (`GET /api/reward/`).
+/// The reward list (`GET /api/reward/`).
 ///
-/// Кожен рядок: назва (шифроване поле) і шестерінка. Клік по назві відкриває
-/// екран перегляду нагороди; шестерінка — модальне вікно з діями
-/// «Редактировать» і «Удалить».
+/// Every row has a name (an encrypted field) and an action icon. A tap on the
+/// name opens the reward details screen; the icon opens an action dialog with
+/// edit and delete.
 class RewardScreen extends StatefulWidget {
   const RewardScreen({super.key});
 
@@ -33,32 +33,32 @@ class _RewardScreenState extends State<RewardScreen> {
     _cubit.load();
   }
 
-  /// Відкриває форму створення або редагування ([reward] порожній — створення).
+  /// Opens the create or edit form ([reward] empty means create).
   Future<void> _openForm([Reward? reward]) async {
     await Modular.to.pushNamed(
       RewardFormRoute(rewardId: reward?.id).path(),
     );
   }
 
-  /// Відкриває екран перегляду нагороди.
+  /// Opens the reward details screen.
   Future<void> _openView(Reward reward) async {
     await Modular.to.pushNamed(
       RewardViewRoute(rewardId: reward.id).path(),
     );
   }
 
-  /// Модальне вікно дій над нагородою.
+  /// The action dialog for a reward.
   Future<void> _openActions(Reward reward) async {
     final action = await showActionsDialog<_RewardAction>(
       context,
-      actions: const [
+      actions: [
         DialogAction(
-          label: 'Редактировать',
+          label: 'common.edit'.tr(),
           icon: Icons.edit_outlined,
           value: _RewardAction.edit,
         ),
         DialogAction(
-          label: 'Удалить',
+          label: 'common.delete'.tr(),
           icon: Icons.delete_outline,
           destructive: true,
           value: _RewardAction.delete,
@@ -74,14 +74,14 @@ class _RewardScreenState extends State<RewardScreen> {
         final ok = await _cubit.delete(reward.id);
         if (!mounted) return;
         if (ok) {
-          AppNotice.success('Нагорода удалена');
+          AppNotice.success('rewards.deleted'.tr());
         } else {
           _showError();
         }
     }
   }
 
-  /// Показує текст останньої помилки — той, що повернув сервер (`detail`).
+  /// Shows the last error text — the one the server returned (`detail`).
   void _showError() {
     final error = _cubit.takeError();
     if (error != null) AppNotice.error(error);
@@ -89,7 +89,7 @@ class _RewardScreenState extends State<RewardScreen> {
 
   @override
   Widget build(BuildContext context) => AppPage(
-        title: 'Награды',
+        title: 'rewards.titlePlural'.tr(),
         floatingActionButton: FloatingActionButton.extended(
           onPressed: _openForm,
           icon: const Icon(Icons.add),
@@ -103,15 +103,15 @@ class _RewardScreenState extends State<RewardScreen> {
               ),
             RewardFailed(:final message) => AppMessage(
                 icon: Icons.error_outline,
-                title: 'Помилка',
+                title: 'common.unknownError'.tr(),
                 subtitle: message,
-                actionLabel: 'Повторити',
+                actionLabel: 'common.retry'.tr(),
                 onAction: _cubit.load,
               ),
             RewardReady(:final rewards) => rewards.isEmpty
-                ? const AppMessage(
+                ? AppMessage(
                     icon: Icons.card_giftcard,
-                    title: 'Нагород поки немає',
+                    title: 'rewards.empty'.tr(),
                   )
                 : RefreshIndicator(
                     onRefresh: _cubit.load,
@@ -131,10 +131,11 @@ class _RewardScreenState extends State<RewardScreen> {
       );
 }
 
-/// Що вибрали в модальному вікні дій.
+/// What was chosen in the action dialog.
 enum _RewardAction { edit, delete }
 
-/// Картка однієї нагороди: назва (клік — перегляд) і шестерінка.
+/// A single reward card: the name (a tap opens details) and the action
+/// icon.
 class _RewardCard extends StatelessWidget {
   const _RewardCard({
     required this.reward,
@@ -144,10 +145,10 @@ class _RewardCard extends StatelessWidget {
 
   final Reward reward;
 
-  /// Клік по назві — екран перегляду.
+  /// A tap on the name opens the details screen.
   final VoidCallback onOpen;
 
-  /// Шестерінка — модальне вікно дій.
+  /// The icon opens the action dialog.
   final VoidCallback onActions;
 
   @override
@@ -163,23 +164,23 @@ class _RewardCard extends StatelessWidget {
             Icon(Icons.card_giftcard, color: theme.colorScheme.primary),
             const SizedBox(width: 12),
             Expanded(
-              // Уся площа назви — зона переходу в перегляд.
+              // The whole name area is the target that opens details.
               child: InkWell(
                 onTap: onOpen,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 12),
-                  // Перебудовується сама, коли вводять пароль ключа.
+                  // Rebuilds itself when a key password is entered.
                   child: DecipheredText(
                     value: reward.name,
                     style: theme.textTheme.titleSmall,
-                    emptyText: 'Нагорода #${reward.id}',
+                    emptyText: 'rewards.byId'.tr(args: ['${reward.id}']),
                   ),
                 ),
               ),
             ),
             IconButton(
               icon: const Icon(Icons.settings_outlined),
-              tooltip: 'Налаштування',
+              tooltip: 'common.edit'.tr(),
               onPressed: onActions,
             ),
           ],

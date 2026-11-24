@@ -132,6 +132,10 @@
     "pricesTab": "Prices",
     "pricesEmpty": "No prices yet",
     "priceDeleted": "Price deleted",
-    "claim": "Claim reward"
+    "claim": "Claim reward",
+    "titlePlural": "Rewards",
+    "empty": "No rewards yet",
+    "deleted": "Reward deleted",
+    "byId": "Reward #{}"
   }
 }
