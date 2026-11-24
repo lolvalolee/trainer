@@ -20,7 +20,8 @@
     "time": "Время",
     "settings": "Настройки",
     "error": "Ошибка",
-    "description": "Описание"
+    "description": "Описание",
+    "saved": "Сохранено"
   },
   "login": {
     "title": "Вход",
@@ -112,7 +113,17 @@
       "uk": "Українська",
       "en": "English",
       "ru": "Русский"
-    }
+    },
+    "profile": "Профиль",
+    "privateSettings": "Приватные настройки",
+    "profileSaved": "Профиль сохранён",
+    "profileSaveError": "Не удалось сохранить профиль",
+    "firstName": "Имя",
+    "lastName": "Фамилия",
+    "telegramNick": "Telegram ник",
+    "timezone": "Часовой пояс",
+    "handlerRepo": "Репозиторий обработчиков",
+    "handlerRepoHint": "Путь к git-репозиторию в формате owner/repository"
   },
   "extraData": {
     "title": "Дополнительные данные (extra_data)",

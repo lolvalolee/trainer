@@ -12,7 +12,7 @@ class SettingsRoute extends RouteDestination {
   String path() => '${SettingsRoutesConfig.moduleRoute}settings';
 }
 
-/// Екран редагування профілю.
+/// The profile editing screen.
 class ProfileEditRoute extends RouteDestination {
   static const String scheme = '${SettingsRoutesConfig.route}profile/edit';
 

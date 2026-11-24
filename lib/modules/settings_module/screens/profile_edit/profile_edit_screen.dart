@@ -21,17 +21,17 @@ class ProfileEditScreen extends StatelessWidget {
   const ProfileEditScreen({super.key});
 
   @override
-  Widget build(BuildContext context) => const DefaultTabController(
+  Widget build(BuildContext context) => DefaultTabController(
         length: 3,
         child: AppPage(
-          title: 'Профіль',
+          title: 'settings.profile'.tr(),
           child: Column(
             children: [
               TabBar(
                 tabs: [
-                  Tab(text: 'Профіль'),
-                  Tab(text: 'Приватні налаштування'),
-                  Tab(text: 'Налаштування'),
+                  Tab(text: 'settings.profile'.tr()),
+                  Tab(text: 'settings.privateSettings'.tr()),
+                  Tab(text: 'common.settings'.tr()),
                 ],
               ),
               Expanded(
@@ -122,9 +122,11 @@ class _ProfileTabState extends State<_ProfileTab>
     if (!mounted) return;
     setState(() => _saving = false);
     if (ok) {
-      AppNotice.success('Профіль збережено');
+      AppNotice.success('settings.profileSaved'.tr());
     } else {
-      AppNotice.error(_auth.state.error ?? 'Не вдалося зберегти профіль');
+      AppNotice.error(
+        _auth.state.error ?? 'settings.profileSaveError'.tr(),
+      );
     }
   }
 
@@ -178,18 +180,23 @@ class _ProfileTabState extends State<_ProfileTab>
                     const SizedBox(height: 16),
                     TextField(
                       controller: _firstName,
-                      decoration: const InputDecoration(labelText: "Ім'я"),
+                      decoration: InputDecoration(
+                        labelText: 'settings.firstName'.tr(),
+                      ),
                     ),
                     const SizedBox(height: 16),
                     TextField(
                       controller: _lastName,
-                      decoration: const InputDecoration(labelText: 'Прізвище'),
+                      decoration: InputDecoration(
+                        labelText: 'settings.lastName'.tr(),
+                      ),
                     ),
                     const SizedBox(height: 16),
                     TextField(
                       controller: _telegram,
-                      decoration:
-                          const InputDecoration(labelText: 'Telegram нік'),
+                      decoration: InputDecoration(
+                        labelText: 'settings.telegramNick'.tr(),
+                      ),
                     ),
                     const SizedBox(height: 16),
                     DropdownButtonFormField<String>(
@@ -199,8 +206,9 @@ class _ProfileTabState extends State<_ProfileTab>
                           DropdownMenuItem(value: zone, child: Text(zone)),
                       ],
                       isExpanded: true,
-                      decoration:
-                          const InputDecoration(labelText: 'Часовий пояс'),
+                      decoration: InputDecoration(
+                        labelText: 'settings.timezone'.tr(),
+                      ),
                       onChanged: zoneItems.isEmpty
                           ? null
                           : (v) => setState(() => _timezone = v),
@@ -212,7 +220,9 @@ class _ProfileTabState extends State<_ProfileTab>
                         for (final lang in _languages)
                           DropdownMenuItem(value: lang, child: Text(lang)),
                       ],
-                      decoration: const InputDecoration(labelText: 'Мова'),
+                      decoration: InputDecoration(
+                        labelText: 'settings.language'.tr(),
+                      ),
                       onChanged: (v) => setState(() => _language = v),
                     ),
                   ],
@@ -221,7 +231,7 @@ class _ProfileTabState extends State<_ProfileTab>
             ),
             const SizedBox(height: 12),
             SubmitButton(
-              label: 'Зберегти',
+              label: 'common.save'.tr(),
               saving: _saving || state.busy,
               onPressed: _saving || state.busy ? null : _save,
             ),
@@ -280,7 +290,7 @@ class _PrivateSettingsTabState extends State<_PrivateSettingsTab>
     if (!mounted) return;
     setState(() => _busy = false);
     if (ok) {
-      AppNotice.success('Збережено');
+      AppNotice.success('common.saved'.tr());
     } else {
       // The server's text; no wording of our own.
       AppNotice.error(
@@ -306,7 +316,7 @@ class _PrivateSettingsTabState extends State<_PrivateSettingsTab>
                 const SizedBox(height: 12),
                 FilledButton(
                   onPressed: _cubit.load,
-                  child: const Text('Повторити'),
+                  child: Text('common.retry'.tr()),
                 ),
               ],
             ),
@@ -329,14 +339,14 @@ class _PrivateSettingsTabState extends State<_PrivateSettingsTab>
                 autocorrect: false,
                 textInputAction: TextInputAction.done,
                 onSubmitted: (_) => _save(),
-                decoration: const InputDecoration(
-                  labelText: 'Репозиторій обробників',
+                decoration: InputDecoration(
+                  labelText: 'settings.handlerRepo'.tr(),
                   hintText: 'owner/repository',
                 ),
               ),
               const SizedBox(height: 8),
               Text(
-                'Шлях git-репозиторію у форматі owner/repository',
+                'settings.handlerRepoHint'.tr(),
                 style: Theme.of(context).textTheme.labelSmall,
               ),
             ],
@@ -344,7 +354,7 @@ class _PrivateSettingsTabState extends State<_PrivateSettingsTab>
         ),
         const SizedBox(height: 12),
         SubmitButton(
-          label: 'Зберегти',
+          label: 'common.save'.tr(),
           saving: _busy,
           onPressed: _busy ? null : _save,
         ),

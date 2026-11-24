@@ -6,11 +6,11 @@ import 'package:flutter_modular/flutter_modular.dart';
 import '../../../../widgets/app_core/app_page.dart';
 import '../../../core/settings_cubit.dart';
 
-/// Тема й мова.
+/// Theme and language.
 ///
-/// Показує дві речі одразу: спільний кубіт із `CoreModule` для теми — і те, що
-/// мову міняє сам `easy_localization` через `context.setLocale`, без нашого
-/// стану посередині.
+/// It shows two things at once: the shared cubit from `CoreModule` for the
+/// theme — and the fact that the language is changed by `easy_localization`
+/// itself through `context.setLocale`, with no state of ours in between.
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
@@ -21,7 +21,8 @@ class SettingsScreen extends StatelessWidget {
       );
 }
 
-/// Вміст налаштувань застосунку без [AppPage] — щоб вбудувати в таб профілю.
+/// The app settings content without [AppPage], so it can be embedded in the
+/// profile tab.
 class SettingsBody extends StatelessWidget {
   const SettingsBody({super.key});
 
@@ -47,8 +48,8 @@ class SettingsBody extends StatelessWidget {
               style: Theme.of(context).textTheme.labelSmall,
             ),
           ),
-          // Вибір групи задає предок RadioGroup, а не кожен пункт окремо:
-          // так неможливо випадково лишити два «увімкнених» радіо.
+          // The selection is owned by the enclosing RadioGroup, not by each
+          // item, so two "on" radios cannot be left by accident.
           RadioGroup<String>(
             groupValue: context.locale.languageCode,
             onChanged: (code) {

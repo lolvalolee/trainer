@@ -7,13 +7,14 @@ import 'screens/profile_edit/profile_edit_screen.dart';
 import 'screens/settings/settings_screen.dart';
 import 'settings_routes_config.dart';
 
-/// Модуль на один екран — і це нормально.
+/// A module for one screen — and that is fine.
 ///
-/// Власних binds не оголошує: усе, що йому треба ([SettingsCubit]), уже живе
-/// в [CoreModule], бо тему й мову споживає весь застосунок.
-/// [EncryptionKeysModule] імпортовано заради `EncryptionKeysCubit` — його
-/// читає іконка ключів у панелі ([AppPage]). [PrivateSettingsModule] —
-/// заради `PrivateSettingsCubit`, який використовує таб приватних налаштувань.
+/// It declares no binds of its own: everything it needs ([SettingsCubit])
+/// already lives in [CoreModule], because the whole app consumes the theme and
+/// the language. [EncryptionKeysModule] is imported for
+/// `EncryptionKeysCubit` — the key icon in the app bar ([AppPage]) reads it.
+/// [PrivateSettingsModule] is imported for `PrivateSettingsCubit`, which the
+/// private settings tab uses.
 class SettingsModule extends Module {
   @override
   List<Module> get imports => [

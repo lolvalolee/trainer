@@ -20,7 +20,8 @@
     "time": "Time",
     "settings": "Settings",
     "error": "Error",
-    "description": "Description"
+    "description": "Description",
+    "saved": "Saved"
   },
   "login": {
     "title": "Login",
@@ -112,7 +113,17 @@
       "uk": "Українська",
       "en": "English",
       "ru": "Русский"
-    }
+    },
+    "profile": "Profile",
+    "privateSettings": "Private settings",
+    "profileSaved": "Profile saved",
+    "profileSaveError": "Could not save the profile",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "telegramNick": "Telegram nick",
+    "timezone": "Timezone",
+    "handlerRepo": "Handler repository",
+    "handlerRepoHint": "Path to the git repository in the owner/repository format"
   },
   "extraData": {
     "title": "Additional data (extra_data)",
