@@ -3,10 +3,11 @@ import 'package:equatable/equatable.dart';
 import '../../utils/json.dart';
 import 'localized_value.dart';
 
-/// Пара «значення + підпис» для випадаючих списків умов.
+/// A "value + label" pair for condition dropdowns.
 ///
-/// Відповідає `{value, label}` з API-контракту. [label] — ключ перекладу
-/// (сам текст додамо пізніше), [value] — технічне значення для сервера.
+/// Matches `{value, label}` from the API contract. [label] is a translation key
+/// (the text itself comes later), [value] is the technical value for the
+/// server.
 class ConditionOption extends Equatable {
   const ConditionOption(this.value, this.label);
 
@@ -17,7 +18,7 @@ class ConditionOption extends Equatable {
   List<Object?> get props => [value, label];
 }
 
-/// Секції умов (`section`). Значення — те, що чекає сервер.
+/// Condition sections (`section`). The values are what the server expects.
 abstract final class ConditionSection {
   static const String eventRegular = 'SECTION_EVENT_REGULAR';
   static const String calendar = 'SECTION_CALENDAR';
@@ -28,7 +29,7 @@ abstract final class ConditionSection {
   static const String training = 'SECTION_TRAINING';
   static const String stock = 'SECTION_STOCK';
 
-  /// Усі секції для випадаючого списку, у порядку як на сервері.
+  /// All sections for the dropdown, in the server's order.
   static const List<ConditionOption> all = [
     ConditionOption(eventRegular, 'Regular event'),
     ConditionOption(calendar, 'Calendar'),
@@ -41,7 +42,7 @@ abstract final class ConditionSection {
   ];
 }
 
-/// Події (`case`), за яких спрацьовує умова.
+/// Events (`case`) that trigger a condition.
 abstract final class ConditionCase {
   static const String notStarted = 'CASE_NOT_STARTED';
   static const String regularEventFinished = 'CASE_REGULAR_EVENT_FINISHED';
@@ -62,7 +63,7 @@ abstract final class ConditionCase {
   static const String regularCanceled = 'CASE_REGULAR_CANCELED';
   static const String userStockRoomItemAdded = 'CASE_USER_STOCK_ROOM_ITEM_ADDED';
 
-  /// Події для регулярних подій.
+  /// Events for regular events.
   static const List<ConditionOption> eventRegular = [
     ConditionOption(notStarted, 'Not started'),
     ConditionOption(regularEventStarted, 'Started'),
@@ -73,62 +74,62 @@ abstract final class ConditionCase {
     ConditionOption(regularIncoming, 'Event incoming'),
   ];
 
-  /// Загальні події (точний час, бездіяльність).
+  /// Common events (exact time, inaction).
   static const List<ConditionOption> common = [
     ConditionOption(exactTime, 'Case exact time'),
     ConditionOption(exactTimeCron, 'Case exact time(cron)'),
     ConditionOption(inaction, 'Inactive'),
   ];
 
-  /// Події для привычок.
+  /// Events for habits.
   static const List<ConditionOption> habit = [
     ConditionOption(reported, 'Reported'),
     ConditionOption(notReportedTill, 'Not reported till'),
   ];
 
-  /// Події для харчування.
+  /// Events for meals.
   static const List<ConditionOption> meal = [
     ConditionOption(mealCompleted, 'Completed'),
     ConditionOption(mealCompletedWithDebt, 'Completed with debt'),
   ];
 
-  /// Події для параметрів.
+  /// Events for parameters.
   static const List<ConditionOption> param = [
     ConditionOption(reported, 'Reported'),
   ];
 
-  /// Події для тренувань.
+  /// Events for trainings.
   static const List<ConditionOption> training = [
     ConditionOption(trainingFinished, 'Finished'),
   ];
 
-  /// Події для складу (stock).
+  /// Events for stock.
   static const List<ConditionOption> stock = [
     ConditionOption(userStockRoomItemAdded, 'Stock room item added'),
   ];
 }
 
-/// Дії (`action`), які виконує умова.
+/// Actions (`action`) a condition performs.
 abstract final class ConditionAction {
   static const String sendNotify = 'ACTION_SEND_NOTIFY';
   static const String runScript = 'ACTION_RUN_SCRIPT';
   static const String applyPoints = 'ACTION_APPLY_POINTS';
   static const String askAccomplish = 'ACTION_ASK_ACCOMPLISH';
 
-  /// Усі дії для випадаючого списку.
+  /// All actions for the dropdown.
   static const List<ConditionOption> all = [
     ConditionOption(sendNotify, 'Send notify'),
     ConditionOption(runScript, 'Run script'),
     ConditionOption(applyPoints, 'Apply points'),
   ];
 
-  /// Дії, доступні лише для події `CASE_NOT_REPORTED_TILL`.
+  /// Actions available only for the `CASE_NOT_REPORTED_TILL` event.
   static const List<ConditionOption> notReportedTill = [
     ConditionOption(askAccomplish, 'Ask accomplish'),
   ];
 }
 
-/// Імена полів у `extra_data` (і споріднених місцях).
+/// Field names in `extra_data` (and related places).
 abstract final class ConditionField {
   static const String exactTime = 'exact_time';
   static const String inactionDuration = 'inaction_duration';
@@ -146,14 +147,15 @@ abstract final class ConditionField {
   static const String notReportedTill = 'not_reported_till';
 }
 
-/// Умова (condition) з `GET /api/condition/`.
+/// A condition from `GET /api/condition/`.
 ///
-/// Сервер віддає пагінований список. Умова описує правило: до якого обʼєкта
-/// привʼязана (`section`/`object`/`content_type`), за якої події спрацьовує
-/// (`case`) і що робить (`action`). Додаткові параметри дії — у `extra_data`.
+/// The server returns a paginated list. A condition describes a rule: which
+/// object it is bound to (`section`/`object`/`content_type`), which event
+/// triggers it (`case`) and what it does (`action`). Extra action parameters
+/// live in `extra_data`.
 ///
-/// `object` — поліморофний: у нього є `id` і `name` (обʼєкт `{value, keys}`,
-/// тож може бути зашифрованим). `name` показуємо як підпис умови.
+/// `object` is polymorphic: it has `id` and `name` (a `{value, keys}` object,
+/// so it may be encrypted). `name` is shown as the condition's label.
 class Condition extends Equatable {
   const Condition({
     required this.id,
@@ -182,32 +184,33 @@ class Condition extends Equatable {
 
   final int id;
 
-  /// Назва розділу правила (напр. `SECTION_HABIT`).
+  /// The rule's section name (e.g. `SECTION_HABIT`).
   final String section;
 
-  /// Подія, за якої спрацьовує правило (напр. `CASE_REPORTED`).
+  /// The event that triggers the rule (e.g. `CASE_REPORTED`).
   final String caseValue;
 
-  /// Дія правила (напр. `ACTION_RUN_SCRIPT`).
+  /// The rule's action (e.g. `ACTION_RUN_SCRIPT`).
   final String action;
 
-  /// `id` обʼєкта, до якого привʼязана умова (у нашому випадку — привычки).
+  /// `id` of the object the condition is bound to (a habit, in our case).
   final int? objectId;
 
-  /// Тип обʼєкта (`content_type_id`), напр. `UserHabit`.
+  /// Object type (`content_type_id`), e.g. `UserHabit`.
   final int? contentType;
 
-  /// Назва привʼязаного обʼєкта (обʼєкт `{value, keys}`, може бути зашифрована).
+  /// Name of the bound object (a `{value, keys}` object, may be encrypted).
   final LocalizedValue objectName;
 
-  /// Довільні параметри дії. Сервер може віддати `null` або обʼєкт.
+  /// Free-form action parameters. The server may return `null` or an object.
   final Map<String, dynamic>? extraData;
 
-  /// Читабельний опис умови — перенос логіки з фронтенду.
+  /// A readable description of the condition — the frontend logic.
   ///
-  /// Складається з опису дії ([_actionDescription]) і опису події/обʼєкта
-  /// залежно від [section]. Фрази поки англійською (ключі для майбутнього
-  /// перекладу); [passwordFor] потрібен, щоб розшифрувати назву обʼєкта.
+  /// Built from the action description ([_actionDescription]) and the
+  /// event/object description depending on [section]. The phrases are in
+  /// English for now (translation keys come later); [passwordFor] is needed to
+  /// decrypt the object name.
   String description(String? Function(String name) passwordFor) {
     return switch (section) {
       ConditionSection.eventRegular =>
@@ -220,7 +223,7 @@ class Condition extends Equatable {
     };
   }
 
-  /// Опис дії. Для кожного `action` — своя фраза.
+  /// Description of the action. Each `action` has its own phrase.
   String _actionDescription() {
     switch (action) {
       case ConditionAction.runScript:
@@ -239,7 +242,7 @@ class Condition extends Equatable {
     }
   }
 
-  /// `SECTION_COMMON`: точний час, cron або бездіяльність.
+  /// `SECTION_COMMON`: exact time, cron or inaction.
   String _describeCommon() {
     switch (caseValue) {
       case ConditionCase.exactTime:
@@ -257,7 +260,7 @@ class Condition extends Equatable {
     }
   }
 
-  /// `SECTION_HABIT`: дія + назва привычки + умова події.
+  /// `SECTION_HABIT`: action + habit name + event condition.
   String _describeHabit(String? Function(String name) passwordFor) {
     final habit = objectName.deciphered(passwordFor);
     final caseDescription = caseValue == ConditionCase.notReportedTill
@@ -268,14 +271,14 @@ class Condition extends Equatable {
         '$habit $caseDescription';
   }
 
-  /// `SECTION_PARAM`: стала фраза.
+  /// `SECTION_PARAM`: a fixed phrase.
   String _describeParam() => '${_actionDescription()} if param reported';
 
-  /// `SECTION_TRAINING`: стала фраза.
+  /// `SECTION_TRAINING`: a fixed phrase.
   String _describeTraining() =>
       '${_actionDescription()} if training finished';
 
-  /// `SECTION_EVENT_REGULAR`: дія + назва події + умова події.
+  /// `SECTION_EVENT_REGULAR`: action + event name + event condition.
   String _describeEventRegular(String? Function(String name) passwordFor) {
     final event = objectName.deciphered(passwordFor);
     final caseDescription = switch (caseValue) {
@@ -297,21 +300,21 @@ class Condition extends Equatable {
         '$event $caseDescription';
   }
 
-  /// Рядкове значення з `extra_data` за [key]; `''`, якщо немає.
+  /// String value from `extra_data` by [key]; `''` when absent.
   String _extraString(String key) {
     final value = extraData?[key];
     return value == null ? '' : '$value';
   }
 
-  /// Секунди з `extra_data` за [key], перетворені на людяний рядок
-  /// (напр. «5 minutes»). Порожньо, якщо значення немає.
+  /// Seconds from `extra_data` by [key], turned into a human string (e.g.
+  /// "5 minutes"). Empty when absent.
   String _extraDuration(String key) {
     final value = extraData?[key];
     if (value is! num) return '';
     return _humanizeSeconds(value.toInt());
   }
 
-  /// Хвилини з `extra_data` за [key] (секунди / 60), як число.
+  /// Minutes from `extra_data` by [key] (seconds / 60) as a number.
   num _extraMinutes(String key) {
     final value = extraData?[key];
     if (value is! num) return 0;
@@ -331,7 +334,7 @@ class Condition extends Equatable {
       ];
 }
 
-/// Фрази-заглушки для опису умови (ключі для майбутнього перекладу).
+/// Placeholder phrases describing a condition (translation keys come later).
 const String phraseExecuteScript = 'execute script';
 const String phraseSendNotify = 'send notify';
 const String phraseAskAccomplish = 'ask accomplish';
@@ -351,10 +354,10 @@ const String phraseStarted = 'started';
 const String phraseCanceled = 'canceled';
 const String phraseFinishedAgo = 'finished %s ago';
 
-/// Перетворює секунди на людяний рядок на кшталт moment.duration(...).humanize().
+/// Turns seconds into a human string, like moment.duration(...).humanize().
 ///
-/// Підтримує найпоширеніші одиниці (секунди/хвилини/години/дні). Для точності
-/// як у `moment` тут не потрібно — достатньо, щоб опис читався.
+/// Supports the common units (seconds/minutes/hours/days). `moment`-level
+/// precision is not needed here — the description only has to read well.
 String _humanizeSeconds(int seconds) {
   final abs = seconds.abs();
   if (abs < 60) return '$abs ${_plural(abs, 'second')}';
@@ -366,5 +369,5 @@ String _humanizeSeconds(int seconds) {
   return '$days ${_plural(days, 'day')}';
 }
 
-/// Просте множення слова за англійськими правилами (`1 minute`, `2 minutes`).
+/// Simple pluralisation by English rules (`1 minute`, `2 minutes`).
 String _plural(int value, String unit) => value == 1 ? unit : '${unit}s';
