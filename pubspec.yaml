@@ -1,5 +1,6 @@
 name: flutter_starter
-description: Базовий каркас Flutter-застосунку — модулі, шари, стан, локалізація.
+description: Flutter client for personal planning — modules, layers, state,
+  localisation.
 publish_to: 'none'
 version: 0.0.1+1
 
@@ -10,41 +11,44 @@ dependencies:
   flutter:
     sdk: flutter
 
-  # Роутинг + DI одним пакетом. Кожен модуль сам оголошує свої маршрути й
-  # залежності, тож нова фіча — це нова тека, а не правка центрального роутера.
+  # Routing + DI in one package. Every module declares its own routes and
+  # dependencies, so a new feature is a new folder, not an edit of a central
+  # router.
   flutter_modular: ^6.3.4
 
-  # Стан. Беремо Cubit (спрощений Bloc): екран слухає потік станів,
-  # а логіка живе поза віджетом і тестується без UI.
+  # State. Cubit (a simplified Bloc) is used: the screen listens to the stream
+  # of states, while the logic lives outside the widget and is tested without
+  # the UI.
   flutter_bloc: ^9.1.1
 
-  # Порівняння значень за вмістом, а не за посиланням. Без нього кожен
-  # emit() нового об'єкта перемальовував би екран, навіть якщо дані ті самі.
+  # Value equality by content, not by reference. Without it every emit() of a
+  # new object would repaint the screen even when the data is the same.
   equatable: ^3.0.0
 
-  # Тексти в JSON, а не в коді. Мова перемикається в рантаймі й зберігається.
+  # Texts in JSON, not in code. The language switches at runtime and is
+  # persisted.
   easy_localization: ^3.0.7
 
-  # Key-value сховище на пристрої: налаштування, токен, дрібний кеш.
+  # On-device key-value storage: settings, the token, small caches.
   shared_preferences: ^2.3.2
   dio: ^5.11.1
 
-  # Шифрування check_phrase сумісно з CryptoJS.AES.encrypt(phrase, key):
-  # AES-256-CBC + EVP_BytesToKey(MD5) у форматі OpenSSL «Salted__».
+  # check_phrase encryption compatible with CryptoJS.AES.encrypt(phrase, key):
+  # AES-256-CBC + EVP_BytesToKey(MD5) in the OpenSSL "Salted__" format.
   crypto: ^3.0.6
   pointycastle: ^4.0.0
   timezone: ^0.11.1
   web_socket_channel: ^3.0.3
 
-  # Сітка місяця для екрана «Календар»: дні з мітками подій, свайп між
-  # місяцями, повністю кастомні білдери (стиль лишається наш).
+  # The month grid for the calendar screen: days with event markers, swiping
+  # between months, fully custom builders (the look stays ours).
   calendar_view: 2.0.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
 
-  # Правила статичного аналізу. Дивись analysis_options.yaml.
+  # Static analysis rules. See analysis_options.yaml.
   flutter_lints: ^6.0.0
 
 flutter:
