@@ -3,10 +3,10 @@ import '../../domain/models/reward.dart';
 import '../services/reward_api.dart';
 import 'auth_repository.dart';
 
-/// Джерело нагород (`/api/reward/`).
+/// The reward source (`/api/reward/`).
 ///
-/// Токен бере з [AuthRepository] перед кожним запитом — тож він завжди
-/// актуальний, як і в інших репозиторіях.
+/// The token is taken from [AuthRepository] before every request, so it is
+/// always current, as in the other repositories.
 class RewardRepository {
   RewardRepository({
     required RewardApi api,
@@ -20,11 +20,11 @@ class RewardRepository {
   Future<List<Reward>> fetchAll() =>
       _api.fetchRewards(accessToken: _auth.tokenOrThrow);
 
-  /// Створює нагороду з назвою [name] (вже зашифрованою, якщо треба).
+  /// Creates a reward with the name [name] (already encrypted when needed).
   Future<Reward> create(LocalizedValue name) =>
       _api.createReward(accessToken: _auth.tokenOrThrow, name: name);
 
-  /// Оновлює назву нагороди [pk].
+  /// Updates the name of the reward [pk].
   Future<Reward> update(int pk, LocalizedValue name) =>
       _api.updateReward(accessToken: _auth.tokenOrThrow, pk: pk, name: name);
 

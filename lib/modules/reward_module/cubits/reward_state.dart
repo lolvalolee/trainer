@@ -1,6 +1,6 @@
 part of 'reward_cubit.dart';
 
-/// `sealed` — компілятор простежить, щоб `switch` обробив усі стани.
+/// `sealed` — the compiler checks that a `switch` handles every state.
 sealed class RewardState extends Equatable {
   const RewardState();
 
@@ -17,8 +17,8 @@ class RewardReady extends RewardState {
 
   final List<Reward> rewards;
 
-  /// Текст останньої невдалої дії. Екран показує його один раз через
-  /// [RewardCubit.takeError]. `null` — помилок немає.
+  /// The last failed action's text. The screen shows it once through
+  /// [RewardCubit.takeError]. `null` means no errors.
   final String? error;
 
   RewardReady withError(String? error) => RewardReady(rewards, error: error);
@@ -32,7 +32,7 @@ class RewardFailed extends RewardState {
 
   final String message;
 
-  /// Помилка доступу (401/403 або немає токена) — екран запропонує вхід.
+  /// An access problem (401/403 or no token) — the screen offers signing in.
   final bool isAuthProblem;
 
   @override

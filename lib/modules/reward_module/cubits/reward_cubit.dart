@@ -8,10 +8,10 @@ import '../../../domain/models/reward.dart';
 
 part 'reward_state.dart';
 
-/// Список нагород (`GET /api/reward/`).
+/// The reward list (`GET /api/reward/`).
 ///
-/// Дії з екрана: створити, змінити назву, видалити. Після кожної — перечитуємо
-/// список.
+/// Screen actions: create, rename, delete. Each one is followed by a reload of
+/// the list.
 class RewardCubit extends Cubit<RewardState> {
   RewardCubit({required RewardRepository repository})
       : _repository = repository,
@@ -19,14 +19,14 @@ class RewardCubit extends Cubit<RewardState> {
 
   final RewardRepository _repository;
 
-  /// Перечитує список. Якщо дані вже є — не скидаємо в `Loading`, щоб не
-  /// блимати спінером на кожному оновленні.
+  /// Reloads the list. When data is already there it is not reset to
+  /// `Loading`, so the spinner does not blink on every refresh.
   Future<void> load() async {
     if (state is! RewardReady) emit(const RewardLoading());
     await _reload();
   }
 
-  /// Текст останньої невдалої дії. Екран забирає його **один раз**.
+  /// The last failed action's text. The screen takes it **once**.
   String? takeError() {
     final current = state;
     if (current is! RewardReady || current.error == null) return null;
@@ -41,7 +41,7 @@ class RewardCubit extends Cubit<RewardState> {
     if (current is RewardReady) emit(current.withError(message));
   }
 
-  /// Знаходить нагороду за [id] у поточному стані.
+  /// Finds a reward by [id] in the current state.
   Reward? findById(int id) {
     final current = state;
     if (current is! RewardReady) return null;
@@ -51,8 +51,8 @@ class RewardCubit extends Cubit<RewardState> {
     return null;
   }
 
-  /// Створює ([id] == `null`) або оновлює нагороду. `false`, якщо сервер
-  /// відмовив.
+  /// Creates (`id == null`) or updates a reward. `false` when the server
+  /// refused.
   Future<bool> save({int? id, required LocalizedValue name}) async {
     try {
       if (id == null) {
@@ -72,7 +72,7 @@ class RewardCubit extends Cubit<RewardState> {
     return true;
   }
 
-  /// Видаляє нагороду [id]. `false`, якщо сервер відмовив.
+  /// Deletes the reward [id]. `false` when the server refused.
   Future<bool> delete(int id) async {
     try {
       await _repository.delete(id);
@@ -105,7 +105,8 @@ class RewardCubit extends Cubit<RewardState> {
         emit(RewardFailed(e.message, isAuthProblem: e.isAuthProblem));
       }
     } on StateError catch (e) {
-      // `tokenOrThrow` кидає `StateError`, коли токена немає — теж про доступ.
+      // `tokenOrThrow` throws `StateError` when there is no token — also an
+      // access problem.
       if (!isClosed) emit(RewardFailed(e.message, isAuthProblem: true));
     }
   }
