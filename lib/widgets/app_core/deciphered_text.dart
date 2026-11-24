@@ -8,24 +8,24 @@ import '../../domain/models/localized_value.dart';
 import '../../modules/encryption_keys_module/cubits/encryption_keys_cubit.dart';
 import 'decrypt_key_dialog.dart';
 
-/// Текст зашифрованого поля, який сам оновлюється після введення пароля.
+/// Text of an encrypted field that refreshes itself once a password is entered.
 ///
-/// Показує `value.deciphered(...)`: розшифрований текст, а якщо пароля немає —
-/// заглушку `"not decrypted"`. Коли користувач уводить пароль,
-/// [KeyVaultRepository] повідомляє слухачів, і **лише цей** текст
-/// перебудовується: екран цілком перемальовувати не треба.
+/// Shows `value.deciphered(...)`: the decrypted text, or the `"not decrypted"`
+/// placeholder when no password is available. When the user enters a password,
+/// [KeyVaultRepository] notifies its listeners and **only this** text rebuilds:
+/// the whole screen does not have to be repainted.
 ///
-/// Чому не через `EncryptionKeysCubit`: кубіт знає тільки список ключів
-/// (`id`, назва, контрольна фраза) і на введення пароля не емітить нічого.
-/// Паролі живуть у [KeyVaultRepository] — він і є джерелом подій.
+/// Why not through `EncryptionKeysCubit`: the cubit holds only the key list
+/// (`id`, name, check phrase) and emits nothing when a password is typed.
+/// Passwords live in [KeyVaultRepository] — it is the source of events.
 ///
-/// Коли пароля немає, поруч із заглушкою показується іконка замка — **окрема**
-/// кнопка вводу пароля ([DecryptKeyDialog]). Після успіху текст перебудовується
-/// на місці, із екрана йти не треба.
+/// With no password a lock icon appears next to the placeholder — a **separate**
+/// password entry button ([DecryptKeyDialog]). After success the text rebuilds
+/// in place; there is no need to leave the screen.
 ///
-/// Сам текст лишається некликабельним: якщо батько обгорнув його в посилання
-/// (рядок списку, що веде на екран перегляду), тап по тексту має робити те, що
-/// робить посилання, а не відкривати модалку.
+/// The text itself stays non-clickable: if the parent wrapped it in a link (a
+/// list row leading to a details screen), a tap on the text should do what the
+/// link does, not open a dialog.
 ///
 /// ```dart
 /// DecipheredText(value: reward.name, style: theme.textTheme.bodyMedium)
@@ -42,23 +42,23 @@ class DecipheredText extends StatefulWidget {
     this.textKey,
   });
 
-  /// Значення з моделі: `name`, `title`, `description` — усе, що
-  /// [LocalizedValue].
+  /// The value from the model: `name`, `title`, `description` — anything that
+  /// is a [LocalizedValue].
   final LocalizedValue value;
 
-  /// Стиль тексту. `null` — бере [`DefaultTextStyle`] батька.
+  /// The text style. `null` inherits the parent's `DefaultTextStyle`.
   final TextStyle? style;
 
-  /// Скільки рядків показувати; `null` — скільки влізе.
+  /// How many lines to show; `null` means as many as fit.
   final int? maxLines;
   final TextOverflow? overflow;
   final TextAlign? textAlign;
 
-  /// Що показати, якщо розшифрований текст порожній (наприклад `common.noName`).
-  /// `null` — показати порожній рядок як є.
+  /// What to show when the decrypted text is empty (e.g. `common.noName`).
+  /// `null` shows the empty string as is.
   final String? emptyText;
 
-  /// Ключ для самого `Text` (пошук у тестах і `find.text`).
+  /// A key for the `Text` itself (lookup in tests and `find.text`).
   final Key? textKey;
 
   @override
@@ -66,7 +66,8 @@ class DecipheredText extends StatefulWidget {
 }
 
 class _DecipheredTextState extends State<DecipheredText> {
-  /// Заглушка для значення без пароля — те саме, що дає `deciphered`.
+  /// The placeholder for a value without a password — what `deciphered`
+  /// returns.
   static const String _placeholder = 'not decrypted';
 
   late final KeyVaultRepository _vault = Modular.get<KeyVaultRepository>();
@@ -83,15 +84,15 @@ class _DecipheredTextState extends State<DecipheredText> {
     super.dispose();
   }
 
-  /// Пароль ввели або стерли — перерахувати цей текст.
+  /// A password was entered or removed — recompute this text.
   ///
-  /// Порожній `setState` перебудовує лише цей елемент; `deciphered` віддасть
-  /// готове з кеша, тож зайвого AES не буде.
+  /// The empty `setState` rebuilds this element only; `deciphered` returns a
+  /// cached result, so no extra AES runs.
   void _onPasswordsChanged() {
     if (mounted) setState(() {});
   }
 
-  /// Перший ключ, пароля для якого немає. `null` — паролі є для всіх.
+  /// The first key with no password. `null` means every key has one.
   String? get _missingPasswordKey {
     for (final name in widget.value.keys ?? const <String>[]) {
       final password = _vault.passwordFor(name);
@@ -100,10 +101,10 @@ class _DecipheredTextState extends State<DecipheredText> {
     return null;
   }
 
-  /// Просить пароль для ключа, якого бракує.
+  /// Asks for the password of the missing key.
   ///
-  /// Контрольна фраза береться зі списку ключів ([EncryptionKeysCubit]);
-  /// без неї перевірити пароль неможливо — тоді нічого не робимо.
+  /// The check phrase comes from the key list ([EncryptionKeysCubit]); without
+  /// it a password cannot be verified, so nothing is done.
   Future<void> _askPassword(String keyName) async {
     final keysCubit = Modular.tryGet<EncryptionKeysCubit>();
     final state = keysCubit?.state;
@@ -127,7 +128,7 @@ class _DecipheredTextState extends State<DecipheredText> {
       ),
     );
     if (password == null) return;
-    // Сховище повідомить слухачів — текст перебудується сам.
+    // The vault notifies its listeners — the text rebuilds itself.
     await _vault.save(key.name, password);
   }
 
@@ -146,12 +147,12 @@ class _DecipheredTextState extends State<DecipheredText> {
       textAlign: widget.textAlign,
     );
 
-    // Текст лишається некликабельним: тап по ньому робить те, що зробив
-    // батько (рядок списку веде на екран перегляду).
+    // The text stays non-clickable: a tap on it does what the parent does (a
+    // list row leads to a details screen).
     final missingKey = text == _placeholder ? _missingPasswordKey : null;
     if (missingKey == null) return content;
 
-    // Замок — окрема кнопка вводу пароля, поруч із заглушкою.
+    // The lock is a separate password entry button, next to the placeholder.
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
