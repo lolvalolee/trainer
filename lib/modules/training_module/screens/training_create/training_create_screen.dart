@@ -20,10 +20,11 @@ import '../../cubits/training/training_cubit.dart';
 import '../../training_routes_config.dart';
 import '../../../../widgets/app_core/submit_button.dart';
 
-/// Екран створення тренування.
+/// The training creation screen.
 ///
-/// Два таби: «Вправи» (список вправ) і «Подія» (зашифрований заголовок і
-/// час початку/кінця). Збереження — на `POST /api/user-training/`.
+/// Three tabs: exercises (the list of exercises), event (an encrypted title
+/// and the start/end time) and the home-page display range. Saving goes to
+/// `POST /api/user-training/`.
 class TrainingCreateScreen extends StatefulWidget {
   const TrainingCreateScreen({super.key});
 
@@ -38,24 +39,26 @@ class _TrainingCreateScreenState extends State<TrainingCreateScreen> {
   final RegularEventsCubit _regularEvents = Modular.get<RegularEventsCubit>();
   final KeyVaultRepository _keyVault = Modular.get<KeyVaultRepository>();
 
-  /// Что поле отправит в `title`: не трогали / очистили / поменяли.
+  /// What the field will send in `title`: not touched / cleared / changed.
   EncryptedFieldValue _title = const EncryptedValueUnchanged();
 
-  /// Что подставить в поле заголовка программно (выбор регулярной події).
+  /// What to inject into the title field programmatically (a regular event
+  /// pick).
   EncryptedFieldPrefill? _titlePrefill;
 
-  /// Обраний час початку й завершення події — локальні дати без зони.
+  /// The picked event start and end — local dates without a zone.
   DateTime? _start;
   DateTime? _end;
 
-  /// id обраної регулярної події, якщо користувач її вибрав.
+  /// Id of the chosen regular event, when the user picked one.
   int? _regularEventId;
 
-  /// Межі показу на головній (ISO з офсетом) — з таба «assign to main page».
+  /// The home-page display range (ISO with an offset) — from the
+  /// "assign to main page" tab.
   String? _displayFrom;
   String? _displayTo;
 
-  /// Вправи тренування з унікальним id для стабільних ключів у списку.
+  /// The training exercises with a unique id for stable list keys.
   final List<_TrainEntry> _entries = [];
   int _nextEntryId = 0;
 
@@ -64,9 +67,9 @@ class _TrainingCreateScreenState extends State<TrainingCreateScreen> {
   @override
   void initState() {
     super.initState();
-    // Вправи й регулярні події могли ще не завантажитись — підстрахуємось.
-    // Кубіти — singleton, тож якщо дані вже є, показуємо їх і тихо перечитуємо
-    // (без спінера), а повну загрузку робимо лише на перший раз.
+    // Exercises and regular events may not be loaded yet — make sure they
+    // are. The cubits are singletons, so if data is already there it is shown
+    // and silently refreshed (no spinner); a full load happens only once.
     _ensureLoaded(
       ready: _exercises.state is ExercisesReady,
       load: _exercises.load,
@@ -79,7 +82,8 @@ class _TrainingCreateScreenState extends State<TrainingCreateScreen> {
     );
   }
 
-  /// Перший захід — повна загрузка зі спінером; повторний — тихе оновлення.
+  /// The first visit does a full load with a spinner; later ones refresh
+  /// silently.
   void _ensureLoaded({
     required bool ready,
     required Future<void> Function() load,
@@ -92,14 +96,14 @@ class _TrainingCreateScreenState extends State<TrainingCreateScreen> {
     }
   }
 
-  /// Застосовує обране регулярне событие: копіює його назву в поле заголовка
-  /// й обирає його ключі шифрування.
+  /// Applies the chosen regular event: copies its title into the title field
+  /// and selects its encryption keys.
   ///
-  /// Назву копіюємо лише якщо вона **розшифрована** — інакше показувати
-  /// заглушку «not decrypted» у полі безглуздо. Ключі передаємо завжди, щоб
-  /// заголовок шифрувався так само, як було зашифровано джерело.
+  /// The title is copied only when it is **decrypted** — otherwise the
+  /// "not decrypted" placeholder would be pointless in the field. The keys are
+  /// always passed, so the title is encrypted exactly as its source was.
   void _applyRegularEvent(RegularEvent event) {
-    // Тут потрібен саме текст, а не віджет: він іде в поле вводу.
+    // The text itself is needed here, not a widget: it goes into an input.
     final deciphered = event.name.deciphered(_keyVault.passwordFor);
     final usable = deciphered.isNotEmpty && deciphered != 'not decrypted';
 
@@ -112,17 +116,19 @@ class _TrainingCreateScreenState extends State<TrainingCreateScreen> {
     });
   }
 
-  /// ISO-рядок з офсетом зони профілю; якщо час не обрано — `null`.
+  /// An ISO string with the profile timezone offset; `null` when no time is
+  /// picked.
   String? _iso(DateTime? value, String? timezone) =>
       value == null ? null : toIsoWithTimezone(value, timezone);
 
-  /// Збирає обʼєкт події або `null`, якщо жодного поля не заповнено.
+  /// Builds the event object, or `null` when no field is filled in.
   Map<String, dynamic>? _buildEvent(String? timezone) {
     final title = _title;
     final start = _iso(_start, timezone);
     final end = _iso(_end, timezone);
 
-    // Пустое (после trim) имя — `null`: сервер сам решает, принять ли это.
+    // An empty (after trim) name is `null`: the server decides whether to
+    // accept it.
     final titleJson = title is EncryptedValueChanged ? title.value.toJson() : null;
     final cleared = title is EncryptedValueCleared;
 
@@ -142,7 +148,8 @@ class _TrainingCreateScreenState extends State<TrainingCreateScreen> {
     };
   }
 
-  /// Збирає payload і відправляє форму. Порожні рядки вправ ігноруємо.
+  /// Builds the payload and submits the form. Empty exercise rows are
+  /// ignored.
   Future<void> _save() async {
     if (_saving) return;
 
@@ -168,7 +175,7 @@ class _TrainingCreateScreenState extends State<TrainingCreateScreen> {
 
     setState(() => _saving = false);
     if (ok) {
-      // Успіх — коротке сповіщення й перехід на список тренувань.
+      // Success — a short notice and a jump to the training list.
       AppNotice.success('training.created'.tr());
       Modular.to.navigate(TrainingListRoute().path());
     } else {
@@ -182,7 +189,7 @@ class _TrainingCreateScreenState extends State<TrainingCreateScreen> {
         child: AppPage(
           title: 'training.createTitle'.tr(),
           bottom: TabBar(
-            // Табів може ставати більше — дозволяємо горизонтальний скрол.
+            // The number of tabs may grow — allow horizontal scrolling.
             isScrollable: true,
             tabs: [
               Tab(text: 'training.tabExercises'.tr()),
@@ -202,7 +209,7 @@ class _TrainingCreateScreenState extends State<TrainingCreateScreen> {
                 ),
               ),
               const SizedBox(height: 12),
-              // Кнопка збереження — спільна, внизу, поза табами.
+              // The save button is shared, at the bottom, outside the tabs.
               SubmitButton(
                 label: 'common.save'.tr(),
                 saving: _saving,
@@ -214,7 +221,7 @@ class _TrainingCreateScreenState extends State<TrainingCreateScreen> {
         ),
       );
 
-  /// Обʼєкт показу на головній або `null`, якщо обидві межі не задані.
+  /// The home-page display object, or `null` when neither bound is set.
   Map<String, dynamic>? _buildMainPageDisplay() {
     if (_displayFrom == null && _displayTo == null) return null;
     return {
@@ -223,9 +230,10 @@ class _TrainingCreateScreenState extends State<TrainingCreateScreen> {
     };
   }
 
-  /// Таб «assign to main page» — універсальний блок із межами показу.
+  /// The "assign to main page" tab — a shared widget with the display range.
   ///
-  /// Результат (ISO з офсетом) складаємо у власні поля — вони підуть у payload.
+  /// Its result (ISO with an offset) is stored in local fields — it goes into
+  /// the payload.
   Widget _assignTab() => AssignToMainPageTab(
         initialFrom: _displayFrom,
         initialTo: _displayTo,
@@ -235,7 +243,7 @@ class _TrainingCreateScreenState extends State<TrainingCreateScreen> {
         }),
       );
 
-  /// Таб «Вправи» — список вправ тренування.
+  /// The exercises tab — the list of training exercises.
   Widget _exercisesTab() => BlocBuilder<ExercisesCubit, ExercisesState>(
         bloc: _exercises,
         builder: (context, state) {
@@ -277,7 +285,7 @@ class _TrainingCreateScreenState extends State<TrainingCreateScreen> {
         },
       );
 
-  /// Таб «Подія» — регулярна подія, зашифрований заголовок і час.
+  /// The event tab — a regular event, the encrypted title and the time.
   Widget _eventTab() => SingleChildScrollView(
         padding: const EdgeInsets.symmetric(vertical: 16),
         child: Column(
@@ -297,7 +305,7 @@ class _TrainingCreateScreenState extends State<TrainingCreateScreen> {
               },
             ),
             const SizedBox(height: 16),
-            // Шифроване поле + вибір ключів — разом, як один блок.
+            // The encrypted field + key selection — together, as one block.
             EncryptedTextField(
               label: 'training.title'.tr(),
               enabled: !_saving,
@@ -321,7 +329,7 @@ class _TrainingCreateScreenState extends State<TrainingCreateScreen> {
       );
 }
 
-/// Одна вправа тренування: вибір вправи та кількість.
+/// One training exercise: the exercise pick and the count.
 class _TrainEntry {
   _TrainEntry(this.uid, {this.exerciseId, this.count = ''});
 
@@ -336,7 +344,7 @@ class _TrainEntry {
       );
 }
 
-/// Рядок: випадаючий список вправ і поле кількості.
+/// A row: the exercise dropdown and the count field.
 class _ExerciseRow extends StatelessWidget {
   const _ExerciseRow({
     super.key,
@@ -405,10 +413,10 @@ class _ExerciseRow extends StatelessWidget {
   }
 }
 
-/// Випадаючий список регулярних подій — першим полем таба «Подія».
+/// The regular event dropdown — the first field of the event tab.
 ///
-/// Показує розшифровані назви; вибір віддає батько ([onChanged]).
-/// Показується завжди, навіть поки список порожній.
+/// Shows decrypted titles; the choice is reported to the parent
+/// ([onSelected]). Always shown, even while the list is empty.
 class _RegularEventPicker extends StatelessWidget {
   const _RegularEventPicker({
     required this.events,
