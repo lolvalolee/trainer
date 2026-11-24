@@ -18,7 +18,9 @@
     "close": "Close",
     "duration": "Duration",
     "time": "Time",
-    "settings": "Settings"
+    "settings": "Settings",
+    "error": "Error",
+    "description": "Description"
   },
   "login": {
     "title": "Login",
@@ -129,7 +131,17 @@
   },
   "scripts": {
     "title": "Scripts",
-    "empty": "No scripts yet"
+    "empty": "No scripts yet",
+    "run": "Run",
+    "started": "Script started",
+    "createTitle": "New handler",
+    "path": "Path",
+    "description": "Description",
+    "maxOutgoing": "Max outgoing requests",
+    "disabled": "Disabled",
+    "handlerCreated": "Handler created",
+    "pathAndNameRequired": "Fill in the path and the name",
+    "limitNotNumber": "The request limit must be a number"
   },
   "regularEvents": {
     "title": "Regular events",

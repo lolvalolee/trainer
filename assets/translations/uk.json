@@ -18,7 +18,9 @@
     "close": "Закрити",
     "duration": "Тривалість",
     "time": "Час",
-    "settings": "Налаштування"
+    "settings": "Налаштування",
+    "error": "Помилка",
+    "description": "Опис"
   },
   "login": {
     "title": "Вхід",
@@ -129,7 +131,17 @@
   },
   "scripts": {
     "title": "Скрипти",
-    "empty": "Поки що немає скриптів"
+    "empty": "Поки що немає скриптів",
+    "run": "Запустити",
+    "started": "Скрипт запущено",
+    "createTitle": "Новий обробник",
+    "path": "Шлях",
+    "description": "Опис",
+    "maxOutgoing": "Макс. вихідних запитів",
+    "disabled": "Вимкнений",
+    "handlerCreated": "Обробник створено",
+    "pathAndNameRequired": "Заповніть шлях і назву",
+    "limitNotNumber": "Ліміт запитів має бути числом"
   },
   "regularEvents": {
     "title": "Регулярні події",

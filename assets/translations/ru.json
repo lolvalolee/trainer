@@ -18,7 +18,9 @@
     "close": "Закрыть",
     "duration": "Длительность",
     "time": "Время",
-    "settings": "Настройки"
+    "settings": "Настройки",
+    "error": "Ошибка",
+    "description": "Описание"
   },
   "login": {
     "title": "Вход",
@@ -129,7 +131,17 @@
   },
   "scripts": {
     "title": "Скрипты",
-    "empty": "Пока нет скриптов"
+    "empty": "Пока нет скриптов",
+    "run": "Запустить",
+    "started": "Скрипт запущен",
+    "createTitle": "Новый обработчик",
+    "path": "Путь",
+    "description": "Описание",
+    "maxOutgoing": "Макс. исходящих запросов",
+    "disabled": "Выключен",
+    "handlerCreated": "Обработчик создан",
+    "pathAndNameRequired": "Заполните путь и название",
+    "limitNotNumber": "Лимит запросов должен быть числом"
   },
   "regularEvents": {
     "title": "Регулярные события",

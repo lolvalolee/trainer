@@ -1,6 +1,6 @@
 part of 'scripts_cubit.dart';
 
-/// `sealed` — компілятор простежить, щоб `switch` обробив усі стани.
+/// `sealed` — the compiler checks that a `switch` handles every state.
 sealed class ScriptsState extends Equatable {
   const ScriptsState();
 
@@ -17,9 +17,8 @@ class ScriptsReady extends ScriptsState {
 
   final List<Script> scripts;
 
-  /// Текст останньої невдалої дії (запуск, видалення, перечитування).
-  /// Екран показує його один раз через [ScriptsCubit.takeError].
-  /// `null` — помилок немає.
+  /// The text of the last failed action (a run, a delete, a reload). The screen
+  /// shows it once through [ScriptsCubit.takeError]. `null` means no errors.
   final String? error;
 
   ScriptsReady withError(String? error) =>

@@ -8,14 +8,14 @@ import '../../../../widgets/app_core/app_page.dart';
 import '../../cubits/scripts/scripts_cubit.dart';
 import '../../../../widgets/app_core/submit_button.dart';
 
-/// Форма створення скрипта-обробника.
+/// The form creating a script handler.
 ///
-/// Поля відповідають контракту `POST /api/handler/`:
-/// - `path` — шлях скрипта (обовʼязковий);
-/// - `name` — назва (обовʼязкова);
-/// - `description` — опис (необовʼязковий);
-/// - `max_outgoing_requests` — ліміт запитів (`null`, якщо не задано);
-/// - `disabled` — чи вимкнений скрипт.
+/// The fields follow the `POST /api/handler/` contract:
+/// - `path` — the script path (required);
+/// - `name` — the name (required);
+/// - `description` — the description (optional);
+/// - `max_outgoing_requests` — the request limit (`null` when not set);
+/// - `disabled` — whether the script is disabled.
 class ScriptCreateScreen extends StatefulWidget {
   const ScriptCreateScreen({super.key});
 
@@ -31,7 +31,7 @@ class _ScriptCreateScreenState extends State<ScriptCreateScreen> {
   final TextEditingController _description = TextEditingController();
   final TextEditingController _maxOutgoingRequests = TextEditingController();
 
-  /// Чи вимкнений скрипт. За замовчуванням — увімкнений.
+  /// Whether the script is disabled. Enabled by default.
   bool _disabled = false;
 
   bool _saving = false;
@@ -51,15 +51,15 @@ class _ScriptCreateScreenState extends State<ScriptCreateScreen> {
     final path = _path.text.trim();
     final name = _name.text.trim();
     if (path.isEmpty || name.isEmpty) {
-      AppNotice.error('Заповніть шлях і назву');
+      AppNotice.error('scripts.pathAndNameRequired'.tr());
       return;
     }
 
-    // Порожній ліміт — надсилаємо `null` (сервер бере своє значення).
+    // An empty limit is sent as `null` (the server falls back to its own).
     final maxRaw = _maxOutgoingRequests.text.trim();
     final maxOutgoingRequests = maxRaw.isEmpty ? null : int.tryParse(maxRaw);
     if (maxRaw.isNotEmpty && maxOutgoingRequests == null) {
-      AppNotice.error('Ліміт запитів має бути числом');
+      AppNotice.error('scripts.limitNotNumber'.tr());
       return;
     }
 
@@ -75,17 +75,17 @@ class _ScriptCreateScreenState extends State<ScriptCreateScreen> {
 
     setState(() => _saving = false);
     if (ok) {
-      AppNotice.success('Обробник створено');
+      AppNotice.success('scripts.handlerCreated'.tr());
       Navigator.of(context).pop();
     } else {
-      // Текст помилки — той, що повернув сервер (`detail`).
-      AppNotice.error(_cubit.takeError() ?? 'Помилка створення');
+      // The error text is the server's own (`detail`).
+      AppNotice.error(_cubit.takeError() ?? 'common.error'.tr());
     }
   }
 
   @override
   Widget build(BuildContext context) => AppPage(
-        title: 'Новий обробник',
+        title: 'scripts.createTitle'.tr(),
         child: Column(
           children: [
             Expanded(
@@ -96,8 +96,8 @@ class _ScriptCreateScreenState extends State<ScriptCreateScreen> {
                   children: [
                     TextField(
                       controller: _path,
-                      decoration: const InputDecoration(
-                        labelText: 'Шлях',
+                      decoration: InputDecoration(
+                        labelText: 'scripts.path'.tr(),
                         hintText: 'dev/test.py',
                       ),
                     ),
@@ -105,7 +105,9 @@ class _ScriptCreateScreenState extends State<ScriptCreateScreen> {
                     TextField(
                       controller: _name,
                       textCapitalization: TextCapitalization.sentences,
-                      decoration: const InputDecoration(labelText: 'Назва'),
+                      decoration: InputDecoration(
+                        labelText: 'common.name'.tr(),
+                      ),
                     ),
                     const SizedBox(height: 16),
                     TextField(
@@ -113,7 +115,9 @@ class _ScriptCreateScreenState extends State<ScriptCreateScreen> {
                       minLines: 1,
                       maxLines: 4,
                       textCapitalization: TextCapitalization.sentences,
-                      decoration: const InputDecoration(labelText: 'Опис'),
+                      decoration: InputDecoration(
+                        labelText: 'common.description'.tr(),
+                      ),
                     ),
                     const SizedBox(height: 16),
                     TextField(
@@ -122,14 +126,14 @@ class _ScriptCreateScreenState extends State<ScriptCreateScreen> {
                       inputFormatters: [
                         FilteringTextInputFormatter.digitsOnly,
                       ],
-                      decoration: const InputDecoration(
-                        labelText: 'Макс. вихідних запитів',
+                      decoration: InputDecoration(
+                        labelText: 'scripts.maxOutgoing'.tr(),
                       ),
                     ),
                     const SizedBox(height: 8),
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
-                      title: const Text('Вимкнений'),
+                      title: Text('scripts.disabled'.tr()),
                       value: _disabled,
                       onChanged: (value) =>
                           setState(() => _disabled = value),

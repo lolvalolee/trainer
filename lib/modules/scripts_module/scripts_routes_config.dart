@@ -1,12 +1,12 @@
 import '../routes_interface.dart';
 
-/// Маршрути модуля скриптів.
+/// The routes of the scripts module.
 class ScriptsRoutesConfig {
   static const String route = '/';
   static const String moduleRoute = '/scriptsModule/';
 }
 
-/// Список скриптів.
+/// The script list.
 class ScriptsListRoute extends RouteDestination {
   static const String scheme = '${ScriptsRoutesConfig.route}list';
 
@@ -14,7 +14,7 @@ class ScriptsListRoute extends RouteDestination {
   String path() => '${ScriptsRoutesConfig.moduleRoute}list';
 }
 
-/// Екран створення скрипта-обробника.
+/// The screen creating a script handler.
 class ScriptCreateRoute extends RouteDestination {
   static const String scheme = '${ScriptsRoutesConfig.route}create';
 

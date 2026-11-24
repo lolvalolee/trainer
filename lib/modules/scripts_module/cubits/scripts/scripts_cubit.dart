@@ -7,9 +7,9 @@ import '../../../../domain/models/script.dart';
 
 part 'scripts_state.dart';
 
-/// Стан списку скриптів.
+/// The state of the script list.
 ///
-/// Лише тягне список із репозиторію й перекладає результат у стан.
+/// It only pulls the list from the repository and turns the result into state.
 class ScriptsCubit extends Cubit<ScriptsState> {
   ScriptsCubit({required ScriptRepository repository})
       : _repository = repository,
@@ -17,7 +17,8 @@ class ScriptsCubit extends Cubit<ScriptsState> {
 
   final ScriptRepository _repository;
 
-  /// Перечитує список. Якщо дані вже є — не скидаємо в `Loading`.
+  /// Reloads the list. When the data is already there it does not fall back to
+  /// `Loading`.
   Future<void> load() async {
     if (state is! ScriptsReady) emit(const ScriptsLoading());
     try {
@@ -31,7 +32,7 @@ class ScriptsCubit extends Cubit<ScriptsState> {
     }
   }
 
-  /// Текст останньої невдалої дії. Екран забирає його **один раз**.
+  /// The text of the last failed action. The screen takes it **once**.
   String? takeError() {
     final current = state;
     if (current is! ScriptsReady || current.error == null) return null;
@@ -40,16 +41,16 @@ class ScriptsCubit extends Cubit<ScriptsState> {
     return error;
   }
 
-  /// Запамʼятовує текст помилки в стані, не втрачаючи список.
+  /// Remembers the error text in the state without losing the list.
   void _rememberError(String message) {
     if (isClosed) return;
     final current = state;
     if (current is ScriptsReady) emit(current.withError(message));
   }
 
-  /// Створює скрипт-обробник і перечитує список.
+  /// Creates a script handler and reloads the list.
   ///
-  /// Повертає `true` при успіху.
+  /// Returns `true` on success.
   Future<bool> create({
     required String path,
     required String name,
@@ -76,7 +77,7 @@ class ScriptsCubit extends Cubit<ScriptsState> {
     return true;
   }
 
-  /// Запускає скрипт [id]. Повертає `true` при успіху.
+  /// Runs the script [id]. Returns `true` on success.
   Future<bool> execute(int id) async {
     try {
       await _repository.executeScript(id);
@@ -90,9 +91,9 @@ class ScriptsCubit extends Cubit<ScriptsState> {
     }
   }
 
-  /// Видаляє скрипт [id]. `true` при успіху.
+  /// Deletes the script [id]. `true` on success.
   ///
-  /// Одразу прибираємо зі списку, щоб інтерфейс реагував без затримки.
+  /// It is removed from the list at once, so the UI reacts without a delay.
   Future<bool> delete(int id) async {
     try {
       await _repository.deleteScript(id);

@@ -9,9 +9,9 @@ import 'scripts_routes_config.dart';
 import 'screens/script_create/script_create_screen.dart';
 import 'screens/scripts/scripts_screen.dart';
 
-/// Фіча «скрипти»: свій api, репозиторій, кубіт і екран.
+/// The scripts feature: its own api, repository, cubit and screens.
 ///
-/// Залежить від [CoreModule] — заради `AuthRepository` (щоб брати токен).
+/// It depends on [CoreModule] for `AuthRepository` (the token).
 class ScriptsModule extends Module {
   @override
   List<Module> get imports => [CoreModule()];
