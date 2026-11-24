@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -80,7 +81,7 @@ class _DurationFieldState extends State<DurationField> {
             Expanded(
               child: _NumberBox(
                 key: const ValueKey('duration-days'),
-                label: 'Дні',
+                label: 'common.days'.tr(),
                 controller: _days,
                 max: null,
                 enabled: widget.enabled,
@@ -91,7 +92,7 @@ class _DurationFieldState extends State<DurationField> {
             Expanded(
               child: _NumberBox(
                 key: const ValueKey('duration-hours'),
-                label: 'Години',
+                label: 'common.hours'.tr(),
                 controller: _hours,
                 max: 23,
                 enabled: widget.enabled,
@@ -102,7 +103,7 @@ class _DurationFieldState extends State<DurationField> {
             Expanded(
               child: _NumberBox(
                 key: const ValueKey('duration-minutes'),
-                label: 'Хвилини',
+                label: 'common.minutes'.tr(),
                 controller: _minutes,
                 max: 59,
                 enabled: widget.enabled,

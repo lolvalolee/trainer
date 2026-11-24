@@ -21,7 +21,10 @@
     "settings": "Налаштування",
     "error": "Помилка",
     "description": "Опис",
-    "saved": "Збережено"
+    "saved": "Збережено",
+    "days": "Дні",
+    "hours": "Години",
+    "minutes": "Хвилини"
   },
   "login": {
     "title": "Вхід",
@@ -363,5 +366,34 @@
     "key": "Ключ",
     "copy": "Копіювати",
     "copied": "Ключ скопійовано"
+  },
+  "appDrawer": {
+    "home": "Головна",
+    "habits": "Звички",
+    "training": "Тренування",
+    "exercises": "Вправи",
+    "rewards": "Нагороди",
+    "rewardTypes": "Типи нагород",
+    "rewardList": "Список нагород",
+    "calendar": "Календар",
+    "events": "Події",
+    "regularEvents": "Регулярні події",
+    "personal": "Особисте",
+    "status": "Статус",
+    "tools": "Інструменти",
+    "conditions": "Умови",
+    "encryptionKeys": "Ключі шифрування",
+    "scripts": "Скрипти",
+    "apiKeys": "API ключі",
+    "customForms": "Власні форми"
+  },
+  "accountMenu": {
+    "profile": "Профіль"
+  },
+  "versionMismatch": {
+    "message": "Версія застосунку ({}) не збігається з версією сервера ({}). Деякі функції можуть працювати некоректно."
+  },
+  "encryptedField": {
+    "encrypted": "Зашифровано"
   }
 }

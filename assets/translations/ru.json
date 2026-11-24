@@ -21,7 +21,10 @@
     "settings": "Настройки",
     "error": "Ошибка",
     "description": "Описание",
-    "saved": "Сохранено"
+    "saved": "Сохранено",
+    "days": "Дни",
+    "hours": "Часы",
+    "minutes": "Минуты"
   },
   "login": {
     "title": "Вход",
@@ -363,5 +366,34 @@
     "key": "Ключ",
     "copy": "Копировать",
     "copied": "Ключ скопирован"
+  },
+  "appDrawer": {
+    "home": "Главная",
+    "habits": "Привычки",
+    "training": "Тренировки",
+    "exercises": "Упражнения",
+    "rewards": "Награды",
+    "rewardTypes": "Типы наград",
+    "rewardList": "Список наград",
+    "calendar": "Календарь",
+    "events": "События",
+    "regularEvents": "Регулярные события",
+    "personal": "Личное",
+    "status": "Статус",
+    "tools": "Инструменты",
+    "conditions": "Условия",
+    "encryptionKeys": "Ключи шифрования",
+    "scripts": "Скрипты",
+    "apiKeys": "API ключи",
+    "customForms": "Свои формы"
+  },
+  "accountMenu": {
+    "profile": "Профиль"
+  },
+  "versionMismatch": {
+    "message": "Версия приложения ({}) не совпадает с версией сервера ({}). Некоторые функции могут работать некорректно."
+  },
+  "encryptedField": {
+    "encrypted": "Зашифровано"
   }
 }

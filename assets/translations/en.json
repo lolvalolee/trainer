@@ -21,7 +21,10 @@
     "settings": "Settings",
     "error": "Error",
     "description": "Description",
-    "saved": "Saved"
+    "saved": "Saved",
+    "days": "Days",
+    "hours": "Hours",
+    "minutes": "Minutes"
   },
   "login": {
     "title": "Login",
@@ -363,5 +366,34 @@
     "key": "Key",
     "copy": "Copy",
     "copied": "Key copied"
+  },
+  "appDrawer": {
+    "home": "Home",
+    "habits": "Habits",
+    "training": "Training",
+    "exercises": "Exercises",
+    "rewards": "Rewards",
+    "rewardTypes": "Reward types",
+    "rewardList": "Reward list",
+    "calendar": "Calendar",
+    "events": "Events",
+    "regularEvents": "Regular events",
+    "personal": "Personal",
+    "status": "Status",
+    "tools": "Tools",
+    "conditions": "Conditions",
+    "encryptionKeys": "Encryption keys",
+    "scripts": "Scripts",
+    "apiKeys": "API keys",
+    "customForms": "Custom forms"
+  },
+  "accountMenu": {
+    "profile": "Profile"
+  },
+  "versionMismatch": {
+    "message": "The app version ({}) does not match the server version ({}). Some features may misbehave."
+  },
+  "encryptedField": {
+    "encrypted": "Encrypted"
   }
 }

@@ -17,17 +17,18 @@ import '../../modules/scripts_module/scripts_routes_config.dart';
 import '../../modules/training_module/training_routes_config.dart';
 import '../../modules/user_status_module/user_status_routes_config.dart';
 
-/// Бокове меню верхньої панелі.
+/// The app bar's side menu.
 ///
-/// Веде на головні розділи застосунку. Пункти описані списком, щоб додати
-/// новий було однією строчкою, а не копією `ListTile`.
+/// It leads to the main sections of the app. The items are described as lists,
+/// so adding one is a single line rather than a copy of `ListTile`.
 class AppDrawer extends StatelessWidget {
   const AppDrawer({super.key});
 
   @override
   Widget build(BuildContext context) => Drawer(
-        // ПРОБНО: без висоти й бокової тіні. Тіньовий Material перекомпоновує
-        // шар щокадру анімації — на web це могло гальмувати виїзд меню.
+        // EXPERIMENT: no elevation and no side shadow. A shadowed Material
+        // recomposites the layer on every animation frame — on web that could
+        // make the drawer slide lag.
         elevation: 0,
         shape: const Border(),
         child: SafeArea(
@@ -40,10 +41,10 @@ class AppDrawer extends StatelessWidget {
                   title: Text(item.label),
                   onTap: () => _go(context, item.route),
                 ),
-              // «Тренировки» — розкривний пункт із власними підпунктами.
+              // "Training" — an expanding item with its own sub-items.
               ExpansionTile(
                 leading: const Icon(Icons.fitness_center),
-                title: const Text('Тренировки'),
+                title: Text('appDrawer.training'.tr()),
                 childrenPadding: const EdgeInsets.only(left: 16),
                 children: [
                   for (final item in _trainingItems)
@@ -54,10 +55,10 @@ class AppDrawer extends StatelessWidget {
                     ),
                 ],
               ),
-              // «Награды» — розкривний пункт із власними підпунктами.
+              // "Rewards" — an expanding item with its own sub-items.
               ExpansionTile(
                 leading: const Icon(Icons.card_giftcard),
-                title: const Text('Награды'),
+                title: Text('appDrawer.rewards'.tr()),
                 childrenPadding: const EdgeInsets.only(left: 16),
                 children: [
                   for (final item in _rewardItems)
@@ -68,10 +69,10 @@ class AppDrawer extends StatelessWidget {
                     ),
                 ],
               ),
-              // «Календар» — розкривний пункт із власними підпунктами.
+              // "Calendar" — an expanding item with its own sub-items.
               ExpansionTile(
                 leading: const Icon(Icons.calendar_month_outlined),
-                title: const Text('Календарь'),
+                title: Text('appDrawer.calendar'.tr()),
                 childrenPadding: const EdgeInsets.only(left: 16),
                 children: [
                   for (final item in _calendarItems)
@@ -82,10 +83,10 @@ class AppDrawer extends StatelessWidget {
                     ),
                 ],
               ),
-              // «Личное» — розкривний пункт із власними підпунктами.
+              // "Personal" — an expanding item with its own sub-items.
               ExpansionTile(
                 leading: const Icon(Icons.person_outline),
-                title: const Text('Личное'),
+                title: Text('appDrawer.personal'.tr()),
                 childrenPadding: const EdgeInsets.only(left: 16),
                 children: [
                   for (final item in _personalItems)
@@ -96,10 +97,10 @@ class AppDrawer extends StatelessWidget {
                     ),
                 ],
               ),
-              // «Інструменти» — розкривний пункт із власними підпунктами.
+              // "Tools" — an expanding item with its own sub-items.
               ExpansionTile(
                 leading: const Icon(Icons.build_outlined),
-                title: const Text('Інструменти'),
+                title: Text('appDrawer.tools'.tr()),
                 childrenPadding: const EdgeInsets.only(left: 16),
                 children: [
                   for (final item in _toolItems)
@@ -115,14 +116,14 @@ class AppDrawer extends StatelessWidget {
         ),
       );
 
-  /// Перехід із закриттям меню: спершу ховаємо drawer, потім навігуємо.
+  /// A navigation that closes the menu: the drawer goes first, then the route.
   void _go(BuildContext context, String path) {
     Navigator.of(context).pop();
     Modular.to.pushNamed(path);
   }
 }
 
-/// Пункт бокового меню.
+/// A side menu item.
 class _DrawerItem {
   const _DrawerItem(this.icon, this.label, this.route);
 
@@ -131,7 +132,7 @@ class _DrawerItem {
   final String route;
 }
 
-/// Розділи меню. Локалізацію читаємо тут — під час побудови.
+/// The menu sections. Localisation is read here, while building.
 List<_DrawerItem> get _items => [
       _DrawerItem(
         Icons.home_outlined,
@@ -145,35 +146,35 @@ List<_DrawerItem> get _items => [
       ),
     ];
 
-/// Підпункти розділу «Тренировки».
+/// The sub-items of the "Training" section.
 List<_DrawerItem> get _trainingItems => [
       _DrawerItem(
         Icons.event_note_outlined,
-        'Список тренировок',
+        'training.listTitle'.tr(),
         TrainingListRoute().path(),
       ),
       _DrawerItem(
         Icons.fitness_center,
-        'Упражнения',
+        'exercises.title'.tr(),
         ExercisesListRoute().path(),
       ),
     ];
 
-/// Підпункти розділу «Награды».
+/// The sub-items of the "Rewards" section.
 List<_DrawerItem> get _rewardItems => [
       _DrawerItem(
         Icons.stars_outlined,
-        'Point type',
+        'rewards.pointTypeTitle'.tr(),
         PointTypeListRoute().path(),
       ),
       _DrawerItem(
         Icons.card_giftcard,
-        'Список',
+        'rewards.titlePlural'.tr(),
         RewardListRoute().path(),
       ),
     ];
 
-/// Підпункти розділу «Календар».
+/// The sub-items of the "Calendar" section.
 List<_DrawerItem> get _calendarItems => [
       _DrawerItem(
         Icons.event_available_outlined,
@@ -182,25 +183,25 @@ List<_DrawerItem> get _calendarItems => [
       ),
       _DrawerItem(
         Icons.calendar_month_outlined,
-        'События',
+        'calendar.title'.tr(),
         CalendarRoute().path(),
       ),
     ];
 
-/// Підпункти розділу «Личное».
+/// The sub-items of the "Personal" section.
 List<_DrawerItem> get _personalItems => [
       _DrawerItem(
         Icons.toggle_on_outlined,
-        'Статус',
+        'userStatus.title'.tr(),
         UserStatusListRoute().path(),
       ),
     ];
 
-/// Підпункти розділу «Інструменти».
+/// The sub-items of the "Tools" section.
 List<_DrawerItem> get _toolItems => [
       _DrawerItem(
         Icons.rule_outlined,
-        'Условия',
+        'conditions.title'.tr(),
         ConditionsListRoute().path(),
       ),
       _DrawerItem(
@@ -215,7 +216,7 @@ List<_DrawerItem> get _toolItems => [
       ),
       _DrawerItem(
         Icons.key_outlined,
-        'API ключі',
+        'apiKeys.title'.tr(),
         ApiKeysListRoute().path(),
       ),
       _DrawerItem(

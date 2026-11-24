@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:equatable/equatable.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
@@ -392,7 +393,8 @@ class _EncryptedTextFieldState extends State<EncryptedTextField> {
           onChanged: (_) => _emit(),
           decoration: InputDecoration(
             labelText: widget.label,
-            hintText: _isEdit && !_canEdit ? 'Зашифровано' : null,
+            hintText:
+                _isEdit && !_canEdit ? 'encryptedField.encrypted'.tr() : null,
             border: widget.border,
             alignLabelWithHint: widget.alignLabelWithHint,
           ),

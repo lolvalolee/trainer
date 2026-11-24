@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 /// Постійна смуга попередження про розбіжність версій фронтенду й бекенду.
@@ -37,9 +38,10 @@ class VersionMismatchNotice extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  'Версія застосунку ($appVersion) не збігається з версією '
-                  'сервера ($backendVersion). Деякі функції можуть працювати '
-                  'некоректно.',
+                  'versionMismatch.message'.tr(args: [
+                    appVersion,
+                    backendVersion,
+                  ]),
                   style: TextStyle(
                     color: colorScheme.onErrorContainer,
                     fontSize: 13,
@@ -48,7 +50,7 @@ class VersionMismatchNotice extends StatelessWidget {
               ),
               IconButton(
                 onPressed: onDismiss,
-                tooltip: 'Закрити',
+                tooltip: 'common.close'.tr(),
                 icon: Icon(
                   Icons.close,
                   color: colorScheme.onErrorContainer,

@@ -130,7 +130,7 @@ class _AccountMenuButton extends StatelessWidget {
             leadingIcon: const Icon(Icons.person_outline, size: 20),
             onPressed: () =>
                 Modular.to.pushNamed(ProfileEditRoute().path()),
-            child: const Text('Профіль'),
+            child: Text('accountMenu.profile'.tr()),
           ),
           MenuItemButton(
             leadingIcon: const Icon(Icons.sticky_note_2_outlined, size: 20),
