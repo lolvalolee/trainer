@@ -3,10 +3,10 @@ import '../../domain/models/point_type.dart';
 import '../services/point_type_api.dart';
 import 'auth_repository.dart';
 
-/// Джерело типів нагород (`/api/point-type/`).
+/// The point type source (`/api/point-type/`).
 ///
-/// Токен бере з [AuthRepository] перед кожним запитом — тож він завжди
-/// актуальний, як і в інших репозиторіях.
+/// The token is taken from [AuthRepository] before every request, so it is
+/// always current, as in the other repositories.
 class PointTypeRepository {
   PointTypeRepository({
     required PointTypeApi api,
@@ -20,7 +20,8 @@ class PointTypeRepository {
   Future<List<PointType>> fetchAll() =>
       _api.fetchPointTypes(accessToken: _auth.tokenOrThrow);
 
-  /// Створює тип нагороди з назвою [name] (вже зашифрованою, якщо треба).
+  /// Creates a point type with the name [name] (already encrypted when
+  /// needed).
   Future<PointType> create(
     LocalizedValue name,
     Map<String, dynamic> extraData,
@@ -31,7 +32,7 @@ class PointTypeRepository {
         extraData: extraData,
       );
 
-  /// Оновлює тип нагороди [pk]. `total_amount` сервер веде сам.
+  /// Updates the point type [pk]. `total_amount` is maintained by the server.
   Future<PointType> update(
     int pk,
     LocalizedValue name,

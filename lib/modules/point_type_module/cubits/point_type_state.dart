@@ -1,6 +1,6 @@
 part of 'point_type_cubit.dart';
 
-/// `sealed` — компілятор простежить, щоб `switch` обробив усі стани.
+/// `sealed` — the compiler checks that a `switch` handles every state.
 sealed class PointTypeState extends Equatable {
   const PointTypeState();
 
@@ -17,8 +17,8 @@ class PointTypeReady extends PointTypeState {
 
   final List<PointType> pointTypes;
 
-  /// Текст останньої невдалої дії (створення, видалення). Екран показує його
-  /// один раз через [PointTypeCubit.takeError]. `null` — помилок немає.
+  /// The last failed action's text (creating, deleting). The screen shows it
+  /// once through [PointTypeCubit.takeError]. `null` means no errors.
   final String? error;
 
   PointTypeReady withError(String? error) =>

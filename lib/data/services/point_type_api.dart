@@ -7,16 +7,17 @@ import 'api_error.dart';
 import 'auth_api.dart';
 import 'base_api.dart';
 
-/// Обгортка над `/api/point-type/`.
+/// A wrapper over `/api/point-type/`.
 ///
-/// Сервер віддає пагінований список, беремо `results`. `total_amount`
-/// обчислюється сервером і у формі відсутнє — назад його не надсилаємо.
+/// The server returns a paginated list; the `results` are used. `total_amount` is
+/// computed by the server and has no field in the form, so it is never sent
+/// back.
 class PointTypeApi extends BaseApi {
   PointTypeApi({super.dio, super.baseUrl});
 
   static const String _path = '/api/point-type/';
 
-  /// Завантажує першу сторінку типів нагород.
+  /// Loads the first page of point types.
   Future<List<PointType>> fetchPointTypes({required String accessToken}) async {
     try {
       final response = await dio.get<Map<String, dynamic>>(
@@ -31,14 +32,14 @@ class PointTypeApi extends BaseApi {
           PointType.fromJson(item),
       ];
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося завантажити типи нагород');
+      throw apiException(e, what: 'Could not load the point types');
     }
   }
 
-  /// Створює тип нагороди (`POST /api/point-type/`).
+  /// Creates a point type (`POST /api/point-type/`).
   ///
-  /// [name] — готовий `{value, keys}` (зашифрований, якщо вибрані ключі).
-  /// [extraData] — довільні поля; порожній словник усе одно надсилаємо.
+  /// [name] is a ready `{value, keys}` (encrypted when keys are chosen).
+  /// [extraData] holds the free-form fields; an empty map is sent anyway.
   Future<PointType> createPointType({
     required String accessToken,
     required LocalizedValue name,
@@ -55,17 +56,17 @@ class PointTypeApi extends BaseApi {
 
       final data = response.data;
       if (data == null) {
-        throw const AuthApiException('Сервер не повернув тип нагороди');
+        throw const AuthApiException('The server returned no point type');
       }
       return PointType.fromJson(data);
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося створити тип нагороди');
+      throw apiException(e, what: 'Could not create the point type');
     }
   }
 
-  /// Оновлює тип нагороди (`PUT /api/point-type/<pk>/`).
+  /// Updates a point type (`PUT /api/point-type/<pk>/`).
   ///
-  /// `total_amount` не надсилаємо — його веде сервер.
+  /// `total_amount` is not sent — the server maintains it.
   Future<PointType> updatePointType({
     required String accessToken,
     required int pk,
@@ -83,15 +84,15 @@ class PointTypeApi extends BaseApi {
 
       final data = response.data;
       if (data == null) {
-        throw const AuthApiException('Сервер не повернув тип нагороди');
+        throw const AuthApiException('The server returned no point type');
       }
       return PointType.fromJson(data);
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося оновити тип нагороди');
+      throw apiException(e, what: 'Could not update the point type');
     }
   }
 
-  /// Видаляє тип нагороди (`DELETE /api/point-type/<pk>/`).
+  /// Deletes a point type (`DELETE /api/point-type/<pk>/`).
   Future<void> deletePointType({
     required String accessToken,
     required int pk,
@@ -104,7 +105,7 @@ class PointTypeApi extends BaseApi {
         ),
       );
     } on DioException catch (e) {
-      throw apiException(e, what: 'Не вдалося видалити тип нагороди');
+      throw apiException(e, what: 'Could not delete the point type');
     }
   }
 }

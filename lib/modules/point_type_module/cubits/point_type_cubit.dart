@@ -8,9 +8,9 @@ import '../../../domain/models/point_type.dart';
 
 part 'point_type_state.dart';
 
-/// Список типів нагород (`GET /api/point-type/`).
+/// The point type list (`GET /api/point-type/`).
 ///
-/// Дії з екрана: створити (`POST …/`) і видалити (`DELETE …/<pk>/`).
+/// Screen actions: create (`POST …/`) and delete (`DELETE …/<pk>/`).
 class PointTypeCubit extends Cubit<PointTypeState> {
   PointTypeCubit({required PointTypeRepository repository})
       : _repository = repository,
@@ -18,14 +18,14 @@ class PointTypeCubit extends Cubit<PointTypeState> {
 
   final PointTypeRepository _repository;
 
-  /// Перечитує список. Якщо дані вже є — не скидаємо в `Loading`, щоб не
-  /// блимати спінером на кожному оновленні.
+  /// Reloads the list. When data is already there it is not reset to `Loading`,
+  /// so the spinner does not blink on every refresh.
   Future<void> load() async {
     if (state is! PointTypeReady) emit(const PointTypeLoading());
     await _reload();
   }
 
-  /// Текст останньої невдалої дії. Екран забирає його **один раз**.
+  /// The last failed action's text. The screen takes it **once**.
   String? takeError() {
     final current = state;
     if (current is! PointTypeReady || current.error == null) return null;
@@ -40,10 +40,10 @@ class PointTypeCubit extends Cubit<PointTypeState> {
     if (current is PointTypeReady) emit(current.withError(message));
   }
 
-  /// Створює тип нагороди. `false`, якщо сервер відмовив.
+  /// Creates a point type. `false` when the server refused.
   ///
-  /// [name] приходить уже зашифрованою (шифрує екран), [extraData] — довільні
-  /// поля з таба `extra_data`.
+  /// [name] arrives already encrypted (the screen encrypts it); [extraData] holds
+  /// the free-form fields from the `extra_data` tab.
   Future<bool> create(
     LocalizedValue name,
     Map<String, dynamic> extraData,
@@ -62,9 +62,9 @@ class PointTypeCubit extends Cubit<PointTypeState> {
     return true;
   }
 
-  /// Створює або оновлює тип нагороди (`id == null` → створення).
+  /// Creates or updates a point type (`id == null` means create).
   ///
-  /// Після успіху перечитує список. `false`, якщо сервер відмовив.
+  /// The list is reloaded on success. `false` when the server refused.
   Future<bool> save({
     int? id,
     required LocalizedValue name,
@@ -88,7 +88,8 @@ class PointTypeCubit extends Cubit<PointTypeState> {
     return true;
   }
 
-  /// Знаходить тип нагороди за [id] у поточному стані (список уже завантажено).
+  /// Finds a point type by [id] in the current state (the list is already
+  /// loaded).
   PointType? findById(int id) {
     final current = state;
     if (current is! PointTypeReady) return null;
@@ -98,7 +99,7 @@ class PointTypeCubit extends Cubit<PointTypeState> {
     return null;
   }
 
-  /// Видаляє тип нагороди [id]. `false`, якщо сервер відмовив.
+  /// Deletes the point type [id]. `false` when the server refused.
   Future<bool> delete(int id) async {
     try {
       await _repository.delete(id);

@@ -1,12 +1,12 @@
 import '../routes_interface.dart';
 
-/// Маршрути модуля типів нагород.
+/// The routes of the point type module.
 class PointTypeRoutesConfig {
   static const String route = '/';
   static const String moduleRoute = '/pointTypeModule/';
 }
 
-/// Список типів нагород. Сюди веде пункт «Награды → Point type».
+/// The point type list. The "rewards → point types" menu item leads here.
 class PointTypeListRoute extends RouteDestination {
   static const String scheme = '${PointTypeRoutesConfig.route}list';
 
@@ -14,17 +14,17 @@ class PointTypeListRoute extends RouteDestination {
   String path() => '${PointTypeRoutesConfig.moduleRoute}list';
 }
 
-/// Екран форми типу нагороди — спільний для створення й редагування.
+/// The point type form screen — shared by creating and editing.
 ///
-/// Без [pointTypeId] — створення; з ним — редагування (екран дістає тип зі
-/// стану кубіта за id). Як і у вправах, id їде **параметром шляху**, бо
-/// `arguments` у Modular очікує мапу, а не скаляр.
+/// Without [pointTypeId] it creates; with it it edits (the screen finds the type
+/// in the cubit state by id). As for exercises, the id travels as a **path
+/// parameter**, because Modular's `arguments` expects a map, not a scalar.
 class PointTypeFormRoute extends RouteDestination {
   PointTypeFormRoute({this.pointTypeId});
 
   final int? pointTypeId;
 
-  /// Шаблон для реєстрації маршруту (без префікса модуля).
+  /// The template used to register the route (without the module prefix).
   static const String createScheme = '${PointTypeRoutesConfig.route}form';
   static const String editScheme = '${PointTypeRoutesConfig.route}form/:id';
 

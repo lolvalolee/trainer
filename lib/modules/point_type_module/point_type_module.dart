@@ -9,9 +9,9 @@ import 'screens/point_type/point_type_form_screen.dart';
 import 'screens/point_type/point_type_screen.dart';
 import 'point_type_routes_config.dart';
 
-/// Фіча «типи нагород»: свій api, репозиторій, кубіт і екран-список.
+/// The point types feature: its own api, repository, cubit and list screen.
 ///
-/// Залежить від [AuthRepository] (з [CoreModule]) — щоб брати `access`-токен.
+/// It depends on [AuthRepository] (from [CoreModule]) for the `access` token.
 class PointTypeModule extends Module {
   @override
   List<Module> get imports => [CoreModule()];
