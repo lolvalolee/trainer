@@ -13,10 +13,11 @@ import '../../../notes_module/notes_routes_config.dart';
 import '../../cubits/training/training_cubit.dart';
 import '../../training_routes_config.dart';
 
-/// Екран списку тренувань.
+/// The training list screen.
 ///
-/// Раніше цей список жив на dashboard — тепер винесений окремо, а вхід сюди
-/// з бокового меню. Тягне стан із [TrainingCubit] і малює картки.
+/// The list used to live on the dashboard; now it is a screen of its own, opened
+/// from the side menu. It takes the state from [TrainingCubit] and draws the
+/// cards.
 class TrainingsListScreen extends StatefulWidget {
   const TrainingsListScreen({super.key});
 
@@ -30,9 +31,10 @@ class _TrainingsListScreenState extends State<TrainingsListScreen> {
   @override
   void initState() {
     super.initState();
-    // Вантажимо лише якщо даних ще немає. Після створення тренування
-    // `TrainingCubit.add` уже перечитав список (стан `Ready`) — тоді повторний
-    // запит зайвий і давав дубль при переході на цей екран.
+    // Load only when there is no data yet. After a training is created
+    // `TrainingCubit.add` has already reloaded the list (the `Ready` state) — a
+    // second request would be redundant and used to produce a duplicate when
+    // navigating here.
     if (_trainings.state is! TrainingReady) _trainings.load();
   }
 
@@ -54,7 +56,8 @@ class _TrainingsListScreenState extends State<TrainingsListScreen> {
       );
 }
 
-/// Список тренувань: тягне стан із [TrainingCubit] і малює картки.
+/// The training list: takes the state from [TrainingCubit] and draws the
+/// cards.
 class _TrainingsList extends StatelessWidget {
   const _TrainingsList();
 
@@ -83,21 +86,21 @@ class _TrainingsList extends StatelessWidget {
       );
 }
 
-/// Картка одного тренування. Клік веде на екран деталей, кнопка — на форму
-/// створення коментаря з привʼязкою до цього тренування.
+/// A single training card. A tap opens the details screen; the action icon
+/// opens the note form linked to this training.
 class _TrainingCard extends StatelessWidget {
   const _TrainingCard(this.training);
 
   final Training training;
 
-  /// Текст заголовка. Локалізація живе тут, а не в моделі: модель не має
-  /// доступу до `context`, тому повертає лише «сирі» дані, а переклад робить UI.
+  /// The title text. Localisation lives here rather than in the model: the model
+  /// has no `context`, so it returns raw data and the UI translates it.
   String get _title {
     if (training.hasEventTitle) return training.event!.title.text;
     return 'dashboard.todoTrainingName'.tr();
   }
 
-  /// Відкриває форму коментаря, привʼязаного до цього тренування.
+  /// Opens the note form linked to this training.
   void _comment(BuildContext context) {
     Modular.to.pushNamed(
       NoteCreateRoute().path(),
@@ -109,7 +112,7 @@ class _TrainingCard extends StatelessWidget {
     );
   }
 
-  /// Модальне вікно дій над тренуванням (шестерёнка). Поки там лише коментар.
+  /// The action dialog for a training. For now it holds the note item only.
   Future<void> _openActions(BuildContext context) async {
     final action = await showActionsDialog<_TrainingAction>(
       context,
@@ -148,7 +151,7 @@ class _TrainingCard extends StatelessWidget {
               ),
               IconButton(
                 icon: const Icon(Icons.settings_outlined),
-                tooltip: 'Настройки',
+                tooltip: 'common.settings'.tr(),
                 onPressed: () => _openActions(context),
               ),
               Icon(Icons.chevron_right, color: theme.colorScheme.outline),
@@ -160,5 +163,5 @@ class _TrainingCard extends StatelessWidget {
   }
 }
 
-/// Дії над тренуванням з модального вікна (шестерёнка).
+/// The actions available for a training from the action dialog.
 enum _TrainingAction { comment }

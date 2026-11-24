@@ -17,7 +17,8 @@
     "deleted": "Deleted",
     "close": "Close",
     "duration": "Duration",
-    "time": "Time"
+    "time": "Time",
+    "settings": "Settings"
   },
   "login": {
     "title": "Login",

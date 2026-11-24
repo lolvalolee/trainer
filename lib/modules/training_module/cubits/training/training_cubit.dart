@@ -7,10 +7,11 @@ import '../../../../domain/models/training.dart';
 
 part 'training_state.dart';
 
-/// Стан списку тренувань.
+/// The state of the training list.
 ///
-/// Грузиться тим, хто його відкрив (зараз — dashboard). Сам нічого не вирішує
-/// про UI: тягне дані й перекладає результат у стан.
+/// It is loaded by whoever opens it (the dashboard at the moment). It decides
+/// nothing about the UI itself: it pulls the data and turns the result into
+/// state.
 class TrainingCubit extends Cubit<TrainingState> {
   TrainingCubit({required TrainingRepository repository})
       : _repository = repository,
@@ -31,7 +32,7 @@ class TrainingCubit extends Cubit<TrainingState> {
     }
   }
 
-  /// Створює тренування і перечитує список. Повертає `true` при успіху.
+  /// Creates a training and reloads the list. Returns `true` on success.
   Future<bool> add({
     required List<Map<String, dynamic>> exercises,
     required Map<String, dynamic>? event,

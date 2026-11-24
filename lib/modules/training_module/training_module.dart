@@ -18,14 +18,14 @@ import 'screens/training_detail/training_detail_screen.dart';
 import 'screens/trainings_list/trainings_list_screen.dart';
 import 'training_routes_config.dart';
 
-/// Фіча «тренування».
+/// The trainings feature.
 ///
-/// Оголошує api, репозиторій і кубіти. Кубіт списку живе тут і використовується
-/// іншими екранами (dashboard), а кубіт деталей обслуговує власний екран
-/// [TrainingDetailScreen]. [EncryptionKeysModule] імпортовано заради
-/// `EncryptionKeysCubit` — його читає іконка ключів у панелі ([AppPage]).
-/// [ExercisesModule] — заради `ExercisesCubit`: у формі тренування ним
-/// обираємо вправу для додавання.
+/// Declares the api, the repository and the cubits. The list cubit lives here
+/// and is used by other screens (the dashboard); the details cubit serves its own
+/// screen, [TrainingDetailScreen]. [EncryptionKeysModule] is imported for
+/// `EncryptionKeysCubit`, which the keys icon in the app bar reads ([AppPage]).
+/// [ExercisesModule] is imported for `ExercisesCubit`: the training form uses it
+/// to pick an exercise to add.
 class TrainingModule extends Module {
   @override
   List<Module> get imports => [

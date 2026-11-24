@@ -7,10 +7,10 @@ import '../../../../domain/models/regular_event.dart';
 
 part 'regular_events_state.dart';
 
-/// Стан списку регулярних подій.
+/// The state of the regular events list.
 ///
-/// Лише тягне список із репозиторію й перекладає результат у стан. Потрібен
-/// формі тренування, щоб дати вибір регулярної події в табі «Подія».
+/// It only pulls the list from the repository and turns the result into state.
+/// The training form uses it to offer a regular event on its "Event" tab.
 class RegularEventsCubit extends Cubit<RegularEventsState> {
   RegularEventsCubit({required RegularEventRepository repository})
       : _repository = repository,
@@ -23,12 +23,13 @@ class RegularEventsCubit extends Cubit<RegularEventsState> {
     await _fetch(showLoading: true);
   }
 
-  /// Тихо перечитує список: без [RegularEventsLoading] і без
-  /// [RegularEventsFailed]. Кубіт — singleton, тож при повторному відкритті
-  /// форми у стані вже є список; показуємо його й підміняємо свіжим.
+  /// Reloads the list silently: no [RegularEventsLoading], no
+  /// [RegularEventsFailed]. The cubit is a singleton, so on reopening the form
+  /// the state already holds a list; it is shown and swapped for the fresh
+  /// one.
   Future<void> refresh() => _fetch(showLoading: false);
 
-  /// Спільний запит для [load] і [refresh].
+  /// The shared request for [load] and [refresh].
   Future<void> _fetch({required bool showLoading}) async {
     if (showLoading) emit(const RegularEventsLoading());
     try {

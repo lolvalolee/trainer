@@ -7,10 +7,11 @@ import '../../../../domain/models/training.dart';
 
 part 'training_detail_state.dart';
 
-/// Стан екрана деталей тренування.
+/// The state of the training details screen.
 ///
-/// Кубіт самодостатній: отримує id і тягне саме це тренування окремим
-/// запитом. Екран не знає, звідки беруться дані, — лише малює стан.
+/// The cubit is self-contained: it takes an id and pulls exactly that training
+/// with a request of its own. The screen does not know where the data comes
+/// from — it only draws the state.
 class TrainingDetailCubit extends Cubit<TrainingDetailState> {
   TrainingDetailCubit({required TrainingRepository repository})
       : _repository = repository,
@@ -23,12 +24,13 @@ class TrainingDetailCubit extends Cubit<TrainingDetailState> {
     await _reload(id);
   }
 
-  /// Позначає вправу виконаною на сервері й перечитує тренування.
+  /// Marks an exercise as done on the server and reloads the training.
   ///
-  /// Після `done` список змінюється (вправа стає виконаною), тож беремо свіжі
-  /// дані замість ручного оновлення полів — джерело правди лишається сервер.
-  /// Повертає `false`, якщо PATCH не вдався: стан не чіпаємо, щоб екран міг
-  /// показати повідомлення й лишити користувача на тій самій вправі.
+  /// After `done` the list changes (the exercise becomes done), so fresh data
+  /// is taken instead of updating the fields by hand — the server stays the
+  /// source of truth. Returns `false` when the `PATCH` failed: the state is not
+  /// touched, so the screen can show a message and leave the user on the same
+  /// exercise.
   Future<bool> markDone(int trainingId, TrainingExercise exercise) async {
     try {
       await _repository.markExerciseDone(exercise);
@@ -42,8 +44,8 @@ class TrainingDetailCubit extends Cubit<TrainingDetailState> {
     }
   }
 
-  /// Пропускає вправу: пише `skipped = 'on'` у `extra_data` і перечитує
-  /// тренування. `done` при цьому не змінюється.
+  /// Skips an exercise: writes `skipped = 'on'` into `extra_data` and reloads
+  /// the training. `done` is left as it was.
   Future<bool> markSkipped(int trainingId, TrainingExercise exercise) async {
     try {
       await _repository.markExerciseSkipped(exercise);

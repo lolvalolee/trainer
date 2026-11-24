@@ -1,6 +1,6 @@
 part of 'regular_events_cubit.dart';
 
-/// `sealed` — компілятор простежить, щоб `switch` обробив усі стани.
+/// `sealed` — the compiler checks that a `switch` handles every state.
 sealed class RegularEventsState extends Equatable {
   const RegularEventsState();
 
