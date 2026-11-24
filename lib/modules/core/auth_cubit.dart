@@ -11,11 +11,11 @@ import '../../domain/models/user.dart';
 
 part 'auth_state.dart';
 
-/// Стан авторизації для всього застосунку.
+/// The auth state for the whole app.
 ///
-/// Живе в `CoreModule` як синглтон: і заставка, і екран входу, і dashboard
-/// мають бачити той самий стан. Підписаний на репозиторій, тож єдине джерело
-/// правди — сховище, а не поля кубіта.
+/// It lives in `CoreModule` as a singleton: the splash screen, the login screen
+/// and the dashboard all see the same state. It subscribes to the repository, so
+/// the single source of truth is the storage rather than the cubit's fields.
 class AuthCubit extends Cubit<AuthState> {
   AuthCubit({
     required AuthRepository repository,
@@ -32,22 +32,24 @@ class AuthCubit extends Cubit<AuthState> {
   final ContentTypeRepository _contentTypes;
   late final StreamSubscription<AuthSession> _subscription;
 
-  /// Базова адреса сервера — щоб екран зібрав повний URL зображення профілю.
+  /// The server base address — so a screen can build the full profile image
+  /// URL.
   String get baseUrl => _repository.baseUrl;
 
-  /// `true`, если сессию снял сам сервер (отказ по токену), а не пользователь
-  /// через выход. `App` по этому флагу решает, вести на экран «сессия
-  /// истекла» или на форму входа.
+  /// `true` when the server dropped the session (a token rejection) rather than
+  /// the user signing out. `App` uses the flag to decide between the
+  /// "session expired" screen and the login form.
   bool get sessionExpired => _repository.sessionExpired;
 
-  /// Читає збережені токени. Викликається заставкою.
+  /// Reads the stored tokens. Called by the splash screen.
   Future<void> load() => _repository.load();
 
-  /// Вхід. Повертає `true` при успіху, щоб екран знав, куди йти далі.
+  /// Signs in. Returns `true` on success, so the screen knows where to go next.
   ///
-  /// Після успішного входу одразу тягне профіль — щоб на dashboard вже були
-  /// дані. Якщо профіль не завантажився, вхід усе одно вважається успішним:
-  /// токен є, а профіль можна довантажити окремим викликом.
+  /// After a successful sign-in the profile is pulled right away, so the
+  /// dashboard already has data. When the profile fails to load, the sign-in
+  /// still counts as successful: the token is there and the profile can be
+  /// fetched by a separate call.
   Future<bool> signIn({
     required String email,
     required String password,
@@ -65,26 +67,28 @@ class AuthCubit extends Cubit<AuthState> {
     }
 
     await loadProfile();
-    // Довідник типів контенту спільний для застосунку — тримаємо його готовим
-    // одразу після входу (на старті для вже залогіненого це робить заставка).
+    // The content type reference is shared by the app — it is kept ready right
+    // after signing in (for an already signed-in user the splash does it at
+    // start).
     await _loadContentTypes();
     return true;
   }
 
-  /// Тягне довідник типів контенту, не валячи вхід при невдачі: без нього
-  /// застосунок працює, лише привʼязка коментарів не спрацює.
+  /// Pulls the content type reference without breaking the sign-in on failure:
+  /// without it the app works, only comment binding will not.
   Future<void> _loadContentTypes() async {
     try {
       await _contentTypes.load();
     } catch (_) {
-      // Ігноруємо — довідник не критичний для входу.
+      // Ignored — the reference is not critical for signing in.
     }
   }
 
-  /// Завантажує профіль користувача і кладе його у стан.
+  /// Loads the user profile and puts it into the state.
   ///
-  /// Позначає стан як `busy`, поки триває запит, і пише текст помилки, якщо
-  /// сервер відмовив. Не кидає далі — помилка і є частиною стану.
+  /// The state is marked `busy` while the request runs, and the error text is
+  /// stored when the server refuses. Nothing is thrown further — the error is
+  /// part of the state.
   Future<void> loadProfile() async {
     emit(state.copyWith(busy: true, clearError: true));
     try {
@@ -102,7 +106,8 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
-  /// Оновлює профіль і кладе свіжу модель у стан. `true` при успіху.
+  /// Updates the profile and puts the fresh model into the state. `true` on
+  /// success.
   Future<bool> updateProfile({
     String? firstName,
     String? lastName,

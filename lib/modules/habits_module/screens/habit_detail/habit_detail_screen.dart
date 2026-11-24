@@ -13,11 +13,11 @@ import '../../../../widgets/app_core/deciphered_text.dart';
 import '../../cubits/habit_detail/habit_detail_cubit.dart';
 import '../../habits_routes_config.dart';
 
-/// Екран перегляду привычки: зверху назва, знизу три таби.
+/// The habit details screen: the name on top, three tabs below.
 ///
-/// Таби — «Результати», «Умови», «Коментарі». «Умови» вже показує дані з
-/// `/api/condition/`; решта табів поки заглушки — каркас готовий, достатньо
-/// замінити тіло відповідного таба.
+/// The tabs are results, conditions and comments. Conditions already show data
+/// from `/api/condition/`; the other tabs are placeholders for now — the frame
+/// is ready, only the body of each tab has to be replaced.
 class HabitDetailScreen extends StatefulWidget {
   const HabitDetailScreen({super.key, required this.habitId});
 
@@ -67,14 +67,14 @@ class _HabitDetailScreenState extends State<HabitDetailScreen> {
         ),
       );
 
-  /// Відкриває форму створення умови, після повернення освіжає список.
+  /// Opens the condition creation form and reloads the list on return.
   Future<void> _openCreateCondition(int habitId) async {
     await Modular.to.pushNamed(ConditionCreateRoute(habitId).path());
     if (mounted) _cubit.loadConditions(habitId);
   }
 }
 
-/// Тіло екрана: назва зверху + вміст табів під нею.
+/// The screen body: the name on top and the tab content below it.
 class _HabitBody extends StatelessWidget {
   const _HabitBody({
     required this.habit,
@@ -86,16 +86,16 @@ class _HabitBody extends StatelessWidget {
 
   final Habit habit;
 
-  /// Стан умов для таба «Умови».
+  /// The conditions state for the conditions tab.
   final HabitConditionsState conditions;
 
-  /// Пароль ключа за його назвою — щоб розшифрувати назву привычки.
+  /// The key password by key name — to decrypt the habit name.
   final String? Function(String name) passwordFor;
 
-  /// Повторити завантаження умов після помилки.
+  /// Reload the conditions after an error.
   final VoidCallback onRetryConditions;
 
-  /// Відкрити форму створення умови.
+  /// Open the condition creation form.
   final VoidCallback onAddCondition;
 
   @override
@@ -105,7 +105,7 @@ class _HabitBody extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Назва — зверху, над табами.
+        // The name is on top, above the tabs.
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 16),
           child: DecipheredText(
@@ -114,7 +114,7 @@ class _HabitBody extends StatelessWidget {
             emptyText: 'common.noName'.tr(),
           ),
         ),
-        // Таби — під назвою.
+        // The tabs sit under the name.
         TabBar(
           tabs: [
             Tab(text: 'habits.tabResults'.tr()),
@@ -122,7 +122,7 @@ class _HabitBody extends StatelessWidget {
             Tab(text: 'habits.tabComments'.tr()),
           ],
         ),
-        // Вміст табів — на решту висоти.
+        // The tab content fills the remaining height.
         Expanded(
           child: TabBarView(
             children: [
@@ -142,7 +142,7 @@ class _HabitBody extends StatelessWidget {
   }
 }
 
-/// Заглушка порожнього таба — поки вмісту немає.
+/// An empty tab placeholder — until there is content.
 class _TabPlaceholder extends StatelessWidget {
   const _TabPlaceholder();
 
@@ -150,7 +150,8 @@ class _TabPlaceholder extends StatelessWidget {
   Widget build(BuildContext context) => const SizedBox.shrink();
 }
 
-/// Таб «Умови»: список умов привычки зі станами завантаження/помилки/пусто.
+/// The conditions tab: the habit's condition list with loading, error and
+/// empty states.
 class _ConditionsTab extends StatelessWidget {
   const _ConditionsTab({
     required this.conditions,
@@ -161,19 +162,20 @@ class _ConditionsTab extends StatelessWidget {
 
   final HabitConditionsState conditions;
 
-  /// Пароль ключа за назвою — щоб розшифрувати назву обʼєкта умови.
+  /// The key password by name — to decrypt the condition object's name.
   final String? Function(String name) passwordFor;
 
-  /// Повторити завантаження після помилки.
+  /// Reload after an error.
   final VoidCallback onRetry;
 
-  /// Відкрити форму створення умови.
+  /// Open the condition creation form.
   final VoidCallback onAdd;
 
   @override
   Widget build(BuildContext context) => Column(
         children: [
-          // Кнопка створення — над списком, доступна в будь-якому стані.
+          // The create button sits above the list and is available in any
+          // state.
           Padding(
             padding: const EdgeInsets.only(top: 16),
             child: SizedBox(
@@ -217,7 +219,7 @@ class _ConditionsTab extends StatelessWidget {
       };
 }
 
-/// Картка однієї умови: назва обʼєкта, подія (`case`) і дія (`action`).
+/// A single condition card: the object name, the case and the action.
 class _ConditionCard extends StatelessWidget {
   const _ConditionCard(this.condition, {required this.passwordFor});
 
@@ -227,8 +229,8 @@ class _ConditionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    // Людиночитний опис умови (дія + подія/обʼєкт). Порожній — показуємо
-    // технічні коди, щоб картка не була зовсім порожньою.
+    // A human-readable condition description (action + case/object). When it is
+    // empty the raw codes are shown, so the card is not completely blank.
     final description = condition.description(passwordFor);
     final text = description.isEmpty
         ? '${condition.caseValue} → ${condition.action}'
