@@ -20,10 +20,14 @@ import 'package:flutter/material.dart';
 /// span of each breakpoint rather than five separate classes.
 ///
 /// The difference from Bootstrap that matters: cells are laid out **row by
-/// row** ([Wrap]) rather than in a strict grid, so a cell that does not fit
-/// the rest of the row moves to the next one instead of leaving a hole. That is
-/// why a span cannot exceed the number of columns of the current breakpoint —
-/// it is clamped to it.
+/// row**, so a cell that does not fit the rest of the row moves to the next one
+/// instead of leaving a hole. That is why a span cannot exceed the number of
+/// columns of the current breakpoint — it is clamped to it.
+///
+/// Cells of one row are always **as tall as the tallest of them**: a card with
+/// a two-line title does not make its neighbours shorter than itself. The rows
+/// are laid out by hand ([IntrinsicHeight] per row) rather than by a [Wrap]:
+/// `Wrap` measures each child on its own, so a row would come out ragged.
 class BootstrapGrid extends StatelessWidget {
   const BootstrapGrid({
     super.key,
@@ -55,20 +59,49 @@ class BootstrapGrid extends StatelessWidget {
             : ((available - spacing * (columns - 1)) / columns)
                 .clamp(0.0, available);
 
-        return Wrap(
-          spacing: spacing,
-          runSpacing: runSpacing,
+        // Width of a cell: its span's share of the row, gaps included.
+        double widthOf(Widget child) {
+          if (child is! BootstrapCol) return available; // col-12
+          final span = child.span(breakpoint);
+          return unit * span + spacing * (span - 1);
+        }
+
+        // Group the children into rows. A cell starts a row when the cells
+        // before it already fill the row's width.
+        final rows = <List<Widget>>[];
+        var row = <Widget>[];
+        var used = 0.0;
+        for (final child in children) {
+          final width = widthOf(child);
+          if (row.isNotEmpty && used + spacing + width > available + 0.01) {
+            rows.add(row);
+            row = <Widget>[];
+            used = 0;
+          }
+          row.add(child);
+          used += (row.length > 1 ? spacing : 0) + width;
+        }
+        if (row.isNotEmpty) rows.add(row);
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            for (final child in children)
-              if (child is BootstrapCol)
-                SizedBox(
-                  width: unit * child.span(breakpoint) +
-                      spacing * (child.span(breakpoint) - 1),
-                  child: child.child,
-                )
-              else
-                // A widget that is not a cell fills the whole row, like col-12.
-                SizedBox(width: available, child: child),
+            for (var i = 0; i < rows.length; i++) ...[
+              if (i > 0) SizedBox(height: runSpacing),
+              // IntrinsicHeight gives every cell of the row the height of the
+              // tallest one; `stretch` then makes the cards themselves fill it.
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var j = 0; j < rows[i].length; j++) ...[
+                      if (j > 0) SizedBox(width: spacing),
+                      SizedBox(width: widthOf(rows[i][j]), child: rows[i][j]),
+                    ],
+                  ],
+                ),
+              ),
+            ],
           ],
         );
       },

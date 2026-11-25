@@ -99,6 +99,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
       };
 
   /// The list of current-event cards.
+  ///
+  /// The same `col-sm-3` grid as the home-page cards: four events in a row on
+  /// a wide screen instead of one card per row.
   Widget _eventsList(List<Event> events) => Padding(
         padding: const EdgeInsets.only(bottom: 8),
         child: Column(
@@ -111,16 +114,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 style: Theme.of(context).textTheme.titleMedium,
               ),
             ),
-            for (final event in events)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: _EventCard(
-                  title: event.title,
-                  isRunning: event.isRunning,
-                  canceled: event.canceled,
-                  onSettings: () => _openEventActions(event),
-                ),
-              ),
+            BootstrapGrid(
+              children: [
+                for (final event in events)
+                  BootstrapCol(
+                    sm: 3,
+                    child: _EventCard(
+                      title: event.title,
+                      isRunning: event.isRunning,
+                      canceled: event.canceled,
+                      onSettings: () => _openEventActions(event),
+                    ),
+                  ),
+              ],
+            ),
           ],
         ),
       );
