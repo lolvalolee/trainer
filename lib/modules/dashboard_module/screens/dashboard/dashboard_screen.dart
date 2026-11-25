@@ -17,6 +17,7 @@ import '../../../../domain/models/user_status.dart';
 import '../../../../resources/constants.dart';
 import '../../../../widgets/app_core/actions_dialog.dart';
 import '../../../../widgets/app_core/app_page.dart';
+import '../../../../widgets/app_core/bootstrap_grid.dart';
 import '../../../../widgets/app_core/deciphered_text.dart';
 import '../../../core/auth_cubit.dart';
 import '../../../encryption_keys_module/cubits/encryption_keys_cubit.dart';
@@ -303,11 +304,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
       return Center(child: Text('dashboard.empty'.tr()));
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    // A Bootstrap-like grid: `sm: 3` is `col-sm-3`, so four cards fit a row
+    // on a wide screen instead of one card per row on a monitor.
+    return BootstrapGrid(
       children: [
-        for (final card in cards)
-          Padding(padding: const EdgeInsets.only(bottom: 10), child: card),
+        for (final card in cards) BootstrapCol(sm: 3, child: card),
       ],
     );
   }
