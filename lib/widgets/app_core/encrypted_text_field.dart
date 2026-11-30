@@ -370,6 +370,13 @@ class _EncryptedTextFieldState extends State<EncryptedTextField> {
         }
       });
     }
+    // `save` notified the vault's listeners, and that rebuild happened
+    // **before** the caller adds this key to `_selectedKeys`. Without a fresh
+    // report the form keeps the value from before the key was picked — the key
+    // is shown as selected and is not applied on save. The caller calls
+    // `_emit()` once more after adding the key; this one is for the case when
+    // the password was entered for an already selected key.
+    _emit();
     return true;
   }
 
