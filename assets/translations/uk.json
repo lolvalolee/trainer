@@ -218,6 +218,8 @@
     "title": "Приватні налаштування",
     "handlerRepo": "Git-репозиторій",
     "handlerRepoHint": "Формат: власник/назва, напр. octocat/Hello-World",
+    "notificationTransport": "Транспорти сповіщень",
+    "notificationTransportEmpty": "Транспортів сповіщень поки немає",
     "saved": "Збережено"
   },
   "rewards": {
@@ -417,6 +419,7 @@
     "formsLoadFailed": "Не вдалося завантажити форми",
     "contentTypesLoadFailed": "Не вдалося завантажити типи контенту",
     "pointsWriteOffFailed": "Не вдалося списати бали",
-    "privateSettingsRequestFailed": "Не вдалося виконати запит до приватних налаштувань"
+    "privateSettingsRequestFailed": "Не вдалося виконати запит до приватних налаштувань",
+    "transportsLoadFailed": "Не вдалося завантажити транспорти сповіщень"
   }
 }

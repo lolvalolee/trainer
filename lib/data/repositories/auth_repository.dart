@@ -112,6 +112,7 @@ class AuthRepository {
     String? firstName,
     String? lastName,
     String? telegramNickname,
+    String? nickname,
     String? timezone,
     String? language,
     List<int>? imageBytes,
@@ -122,6 +123,7 @@ class AuthRepository {
       firstName: firstName,
       lastName: lastName,
       telegramNickname: telegramNickname,
+      nickname: nickname,
       timezone: timezone,
       language: language,
       imageBytes: imageBytes,
@@ -144,3 +146,5 @@ class AuthRepository {
 
   Future<void> dispose() => _controller.close();
 }
+
+

@@ -35,14 +35,24 @@ class PrivateSettingsApi extends BaseApi {
   }
 
   /// Saves the changes (POST). Returns the updated record from the server.
+  ///
+  /// `notificationTransport` is the list of chosen transport ids — an empty
+  /// list clears the choice. `frontendFork` is sent as is: `null` clears it,
+  /// an absent value is not sent at all.
   Future<PrivateSettings> updateSettings({
     required String accessToken,
     required String handlerRepo,
+    required List<int> notificationTransport,
+    String? frontendFork,
   }) async {
     try {
       final response = await dio.post<Map<String, dynamic>>(
         url(_path),
-        data: {'handler_repo': handlerRepo},
+        data: {
+          'handler_repo': handlerRepo,
+          'notification_transport': notificationTransport,
+          if (frontendFork != null) 'frontend_fork': frontendFork,
+        },
         options: Options(
           headers: {'Authorization': 'Bearer $accessToken'},
         ),

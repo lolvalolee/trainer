@@ -6,6 +6,9 @@ after a fork.
 This file is **not a backlog**. What is done, what is left and what was
 deferred is the business of whoever works on the fork; keep it elsewhere.
 
+If this repository is a fork of `https://github.com/lolvalolee/trainer`, check
+whether the upstream has changes worth merging before working on a task.
+
 This is a **Flutter client for personal planning**: calendar events, habits,
 regular (repeating) events, trainings, exercises, notes, custom forms,
 conditions, rewards and reward point types, user statuses, scripts and API
@@ -226,14 +229,12 @@ feature — the list, the details, the form.
 UI strings come from `easy_localization` with three locales (`uk`, `en`, `ru`,
 English as fallback): `assets/translations/*.json`, read in code as
 `'common.add'.tr()`. The keys are shared, so **never delete or rename one** —
-266 call sites depend on them.
+a missing key is not a crash but the raw key shown on screen instead of the
+text.
 
-When a new string is needed, add a key to all three JSON files under the
-existing section names; a key present in one locale and missing in another is a
-bug. A key added only to code will throw at render time in the other locales.
-
-This is a client for one user's own data: it is not translated for a public
-audience, so keeping the three files in sync is enough — no new locales.
+The three JSON files are written by someone else and kept in sync by hand: a
+key present in one locale and missing in another stays untranslated in that
+locale, which is not a bug in the code.
 
 ## Boot and the first frame
 

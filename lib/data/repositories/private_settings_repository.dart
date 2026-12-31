@@ -19,7 +19,15 @@ class PrivateSettingsRepository {
   Future<PrivateSettings> fetchSettings() =>
       _api.fetchSettings(accessToken: _auth.tokenOrThrow);
 
-  Future<PrivateSettings> updateSettings({required String handlerRepo}) =>
+  Future<PrivateSettings> updateSettings({
+    required String handlerRepo,
+    required List<int> notificationTransport,
+    String? frontendFork,
+  }) =>
       _api.updateSettings(
-          accessToken: _auth.tokenOrThrow, handlerRepo: handlerRepo);
+        accessToken: _auth.tokenOrThrow,
+        handlerRepo: handlerRepo,
+        notificationTransport: notificationTransport,
+        frontendFork: frontendFork,
+      );
 }

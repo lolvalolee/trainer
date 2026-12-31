@@ -218,6 +218,8 @@
     "title": "Private settings",
     "handlerRepo": "Git repository",
     "handlerRepoHint": "Format: owner/name, e.g. octocat/Hello-World",
+    "notificationTransport": "Notification transports",
+    "notificationTransportEmpty": "No notification transports yet",
     "saved": "Saved"
   },
   "rewards": {
@@ -417,6 +419,7 @@
     "formsLoadFailed": "Could not load the forms",
     "contentTypesLoadFailed": "Could not load the content types",
     "pointsWriteOffFailed": "Could not write the points off",
-    "privateSettingsRequestFailed": "Could not complete the private settings request"
+    "privateSettingsRequestFailed": "Could not complete the private settings request",
+    "transportsLoadFailed": "Could not load the notification transports"
   }
 }

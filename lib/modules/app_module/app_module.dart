@@ -5,6 +5,8 @@ import '../../data/repositories/key_vault_repository.dart';
 import '../../data/repositories/settings_repository.dart';
 import '../core/auth_cubit.dart';
 import '../core_module.dart';
+import '../builds_module/builds_module.dart';
+import '../builds_module/builds_routes_config.dart';
 import '../calendar_module/calendar_module.dart';
 import '../calendar_module/calendar_routes_config.dart';
 import '../custom_form_module/custom_form_module.dart';
@@ -160,6 +162,11 @@ class AppModule extends Module {
     r.module(
       RewardRoutesConfig.moduleRoute,
       module: RewardModule(),
+      transition: TransitionType.rightToLeft,
+    );
+    r.module(
+      BuildsRoutesConfig.moduleRoute,
+      module: BuildsModule(),
       transition: TransitionType.rightToLeft,
     );
   }

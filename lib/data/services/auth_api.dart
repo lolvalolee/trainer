@@ -81,6 +81,7 @@ class AuthApi extends BaseApi {
     String? firstName,
     String? lastName,
     String? telegramNickname,
+    String? nickname,
     String? timezone,
     String? language,
     List<int>? imageBytes,
@@ -94,6 +95,7 @@ class AuthApi extends BaseApi {
                 'first_name': firstName,
                 'last_name': lastName,
                 'telegram_nickname': telegramNickname,
+                'nickname': nickname,
                 'timezone': timezone,
                 'language': language,
               }
@@ -101,6 +103,7 @@ class AuthApi extends BaseApi {
                 'first_name': firstName,
                 'last_name': lastName,
                 'telegram_nickname': telegramNickname,
+                'nickname': nickname,
                 'timezone': timezone,
                 'language': language,
                 'image': MultipartFile.fromBytes(
@@ -149,3 +152,4 @@ class AuthApiException implements Exception {
   @override
   String toString() => 'AuthApiException: $message';
 }
+

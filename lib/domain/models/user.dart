@@ -11,6 +11,7 @@ class User extends Equatable {
     this.firstName,
     this.lastName,
     this.telegramNickname,
+    this.nickname,
     this.telegramStatus,
     this.timezone,
     this.language,
@@ -24,6 +25,7 @@ class User extends Equatable {
         firstName: json['first_name'] as String?,
         lastName: json['last_name'] as String?,
         telegramNickname: json['telegram_nickname'] as String?,
+        nickname: json['nickname'] as String?,
         telegramStatus: json['telegram_status'] as String?,
         timezone: json['timezone'] as String?,
         language: json['language'] as String?,
@@ -34,6 +36,10 @@ class User extends Equatable {
   final String? firstName;
   final String? lastName;
   final String? telegramNickname;
+
+  /// The user's login name on the server: latin letters, digits, `-` and `_`.
+  /// Used in the fork subdomain (`~<nickname>.<host>`).
+  final String? nickname;
   final String? telegramStatus;
   final String? timezone;
   final String? language;
@@ -54,11 +60,11 @@ class User extends Equatable {
         firstName,
         lastName,
         telegramNickname,
+        nickname,
         telegramStatus,
         timezone,
         language,
         image,
       ];
 }
-
 

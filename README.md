@@ -1,7 +1,7 @@
 # Trainer
 
 A Flutter client for personal planning: calendar events, habits, regular
-events, trainings, exercises, notes, conditions, rewards, API keys and
+events, trainings, exercises, notes, conditions, rewards, API keys, scripts and
 encrypted fields.
 
 The project is meant to be **taken and adapted**, not continued as a product.

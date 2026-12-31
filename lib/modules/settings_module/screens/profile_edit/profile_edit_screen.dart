@@ -4,9 +4,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 import 'package:timezone/timezone.dart' as tz;
 
+import '../../../../domain/models/notification_transport.dart';
 import '../../../../domain/models/private_settings.dart';
 import '../../../../widgets/app_core/app_notice.dart';
 import '../../../../widgets/app_core/app_page.dart';
+import '../../../../widgets/app_core/transports_multi_select.dart';
 import '../../../core/auth_cubit.dart';
 import '../../../private_settings_module/cubits/private_settings_cubit.dart';
 import '../settings/settings_screen.dart';
@@ -54,7 +56,7 @@ class ProfileEditScreen extends StatelessWidget {
 /// The fields follow the `PATCH /api/profile/` contract:
 /// - `first_name`, `last_name` — text;
 /// - `telegram_nickname` — text;
-/// - `timezone` — a pick from the `timezone` zone list;
+/// - `timezone` — an autocomplete field over the `timezone` zone list;
 /// - `language` — a language pick (`uk`, `en`, `ru`);
 /// - `image` — the current one is shown; replacing the file is not supported
 ///   yet (there is no file picker package), so the field stays unchanged.
@@ -75,8 +77,9 @@ class _ProfileTabState extends State<_ProfileTab>
   late final TextEditingController _firstName;
   late final TextEditingController _lastName;
   late final TextEditingController _telegram;
+  late final TextEditingController _nickname;
+  late final TextEditingController _timezone;
 
-  String? _timezone;
   String? _language;
 
   bool _saving = false;
@@ -91,7 +94,8 @@ class _ProfileTabState extends State<_ProfileTab>
     _firstName = TextEditingController(text: user?.firstName ?? '');
     _lastName = TextEditingController(text: user?.lastName ?? '');
     _telegram = TextEditingController(text: user?.telegramNickname ?? '');
-    _timezone = user?.timezone;
+    _nickname = TextEditingController(text: user?.nickname ?? '');
+    _timezone = TextEditingController(text: user?.timezone ?? '');
     _language = user?.language;
   }
 
@@ -100,6 +104,8 @@ class _ProfileTabState extends State<_ProfileTab>
     _firstName.dispose();
     _lastName.dispose();
     _telegram.dispose();
+    _nickname.dispose();
+    _timezone.dispose();
     super.dispose();
   }
 
@@ -111,12 +117,17 @@ class _ProfileTabState extends State<_ProfileTab>
 
   Future<void> _save() async {
     if (_saving) return;
+    if (!_nicknameValid) {
+      AppNotice.error('settings.nicknameInvalid'.tr());
+      return;
+    }
     setState(() => _saving = true);
     final ok = await _auth.updateProfile(
       firstName: _firstName.text.trim(),
       lastName: _lastName.text.trim(),
       telegramNickname: _telegramValue,
-      timezone: _timezone,
+      nickname: _nicknameValue,
+      timezone: _timezoneValue,
       language: _language,
     );
     if (!mounted) return;
@@ -133,6 +144,31 @@ class _ProfileTabState extends State<_ProfileTab>
   /// `telegram_nickname`: an empty string (or whitespace only) becomes `null`,
   /// so the server resets the field instead of storing an empty string.
   String? get _telegramValue => _orNull(_telegram.text);
+
+  /// `nickname`: latin letters, digits, `-` and `_`. An empty string becomes
+  /// `null` (the server resets the field); anything else is refused before
+  /// the request is made.
+  static final RegExp _nicknamePattern = RegExp(r'^[a-z0-9_-]+$');
+
+  String? get _nicknameValue => _orNull(_nickname.text);
+
+  bool get _nicknameValid {
+    final value = _nicknameValue;
+    return value == null || _nicknamePattern.hasMatch(value);
+  }
+
+  /// `timezone`: an empty field is sent as `null`, so the server resets the
+  /// zone. When the zone list is available, only a known zone name is
+  /// accepted — an arbitrary string would be stored and silently break the
+  /// datetime offsets. An uninitialised database (an empty list) leaves the
+  /// value alone instead of wiping it.
+  String? get _timezoneValue {
+    final trimmed = _timezone.text.trim();
+    if (trimmed.isEmpty) return null;
+    final zones = _zones;
+    if (zones.isEmpty || zones.contains(trimmed)) return trimmed;
+    return _auth.state.user?.timezone;
+  }
 
   /// The full URL of the current profile image (the server sends a relative
   /// path).
@@ -160,14 +196,6 @@ class _ProfileTabState extends State<_ProfileTab>
     return BlocBuilder<AuthCubit, AuthState>(
       bloc: _auth,
       builder: (context, state) {
-        // The chosen zone may be missing from the list (uninitialised
-        // database) — it is added so the dropdown does not crash on an unknown
-        // value.
-        final zoneItems = {
-          if (_timezone != null) _timezone!,
-          ..._zones,
-        }.toList();
-
         return Column(
           children: [
             Expanded(
@@ -199,19 +227,18 @@ class _ProfileTabState extends State<_ProfileTab>
                       ),
                     ),
                     const SizedBox(height: 16),
-                    DropdownButtonFormField<String>(
-                      initialValue: _timezone,
-                      items: [
-                        for (final zone in zoneItems)
-                          DropdownMenuItem(value: zone, child: Text(zone)),
-                      ],
-                      isExpanded: true,
+                    TextField(
+                      controller: _nickname,
+                      autocorrect: false,
                       decoration: InputDecoration(
-                        labelText: 'settings.timezone'.tr(),
+                        labelText: 'settings.nickname'.tr(),
+                        hintText: 'nickname',
                       ),
-                      onChanged: zoneItems.isEmpty
-                          ? null
-                          : (v) => setState(() => _timezone = v),
+                    ),
+                    const SizedBox(height: 16),
+                    _TimezoneAutocomplete(
+                      controller: _timezone,
+                      zones: _zones,
                     ),
                     const SizedBox(height: 16),
                     DropdownButtonFormField<String>(
@@ -243,6 +270,97 @@ class _ProfileTabState extends State<_ProfileTab>
   }
 }
 
+/// Autocomplete for the profile `timezone` field.
+///
+/// The zone list is the `timezone` package database — a few hundred names like
+/// `Europe/Kyiv`. While typing, the dropdown shows the matching zones
+/// (case-insensitive substring match); tapping one fills the field. The text
+/// itself is free to edit — the value is validated on save, not while typing,
+/// so a half-typed name does not wipe the choice.
+class _TimezoneAutocomplete extends StatefulWidget {
+  const _TimezoneAutocomplete({
+    required this.controller,
+    required this.zones,
+  });
+
+  /// The text controller of the field (the zone name, or empty).
+  final TextEditingController controller;
+
+  /// The zone names to suggest.
+  final List<String> zones;
+
+  @override
+  State<_TimezoneAutocomplete> createState() => _TimezoneAutocompleteState();
+}
+
+class _TimezoneAutocompleteState extends State<_TimezoneAutocomplete> {
+  final FocusNode _focusNode = FocusNode();
+
+  @override
+  void dispose() {
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  /// The zones matching [query]. The query is matched case-insensitively by
+  /// substring; an empty query offers everything (the first ones show while
+  /// the field is only focused).
+  Iterable<String> _options(TextEditingValue value) {
+    final query = value.text.trim().toLowerCase();
+    return [
+      for (final zone in widget.zones)
+        if (query.isEmpty || zone.toLowerCase().contains(query)) zone,
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) => Autocomplete<String>(
+        // The parent's controller is the source of truth: the field is read on
+        // save from it, and the selection from the list lands in it. Both
+        // must be passed together — RawAutocomplete requires a focus node when
+        // a controller is given.
+        textEditingController: widget.controller,
+        focusNode: _focusNode,
+        displayStringForOption: (zone) => zone,
+        optionsBuilder: _options,
+        onSelected: (zone) => widget.controller.text = zone,
+        fieldViewBuilder: (context, controller, focusNode, onSubmitted) =>
+            TextField(
+              controller: controller,
+              focusNode: focusNode,
+              autocorrect: false,
+              onSubmitted: (_) => onSubmitted(),
+              decoration: InputDecoration(
+                labelText: 'settings.timezone'.tr(),
+                hintText: 'Europe/Kyiv',
+                suffixIcon: const Icon(Icons.search),
+              ),
+            ),
+        optionsViewBuilder: (context, onSelected, options) => Align(
+          alignment: Alignment.topLeft,
+          child: Material(
+            elevation: 4,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 280, maxWidth: 360),
+              child: ListView.builder(
+                padding: EdgeInsets.zero,
+                shrinkWrap: true,
+                itemCount: options.length,
+                itemBuilder: (context, index) {
+                  final zone = options.elementAt(index);
+                  return ListTile(
+                    dense: true,
+                    title: Text(zone),
+                    onTap: () => onSelected(zone),
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
 /// The private settings tab: editing the single record with its own button.
 class _PrivateSettingsTab extends StatefulWidget {
   const _PrivateSettingsTab();
@@ -256,7 +374,14 @@ class _PrivateSettingsTabState extends State<_PrivateSettingsTab>
   final PrivateSettingsCubit _cubit = Modular.get<PrivateSettingsCubit>();
 
   final _handlerRepo = TextEditingController();
+  final _frontendFork = TextEditingController();
   bool _busy = false;
+
+  /// The chosen notification transport ids (kept in the order of the tap).
+  final List<int> _transports = [];
+
+  /// All notification transports from the directory.
+  List<NotificationTransport> _transportOptions = const [];
 
   /// Whether the field was already filled from the server, so repeated `Ready`
   /// states (e.g. after saving) do not overwrite what was typed.
@@ -269,24 +394,57 @@ class _PrivateSettingsTabState extends State<_PrivateSettingsTab>
   void initState() {
     super.initState();
     _cubit.load();
+    _loadTransports();
   }
 
   @override
   void dispose() {
     _handlerRepo.dispose();
+    _frontendFork.dispose();
     super.dispose();
   }
 
-  void _prefillOnce(String value) {
+  Future<void> _loadTransports() async {
+    final transports = await _cubit.loadTransports();
+    if (!mounted) return;
+    setState(() => _transportOptions = transports);
+  }
+
+  void _prefillOnce(PrivateSettings settings) {
     if (_prefilled) return;
     _prefilled = true;
-    _handlerRepo.text = value;
+    _handlerRepo.text = settings.handlerRepo;
+    _frontendFork.text = settings.frontendFork ?? '';
+    _transports
+      ..clear()
+      ..addAll(settings.notificationTransport);
+  }
+
+  /// An empty string is sent as `null`, so the server clears the field.
+  String? get _frontendForkOrNull {
+    final trimmed = _frontendFork.text.trim();
+    return trimmed.isEmpty ? null : trimmed;
+  }
+
+  /// Toggles a transport: adds it (at the end) or removes it.
+  void _toggleTransport(NotificationTransport transport) {
+    setState(() {
+      if (_transports.contains(transport.id)) {
+        _transports.remove(transport.id);
+      } else {
+        _transports.add(transport.id);
+      }
+    });
   }
 
   Future<void> _save() async {
     if (_busy) return;
     setState(() => _busy = true);
-    final ok = await _cubit.save(handlerRepo: _handlerRepo.text.trim());
+    final ok = await _cubit.save(
+      handlerRepo: _handlerRepo.text.trim(),
+      notificationTransport: _transports,
+      frontendFork: _frontendForkOrNull,
+    );
     if (!mounted) return;
     setState(() => _busy = false);
     if (ok) {
@@ -327,7 +485,7 @@ class _PrivateSettingsTabState extends State<_PrivateSettingsTab>
   }
 
   Widget _form(PrivateSettings settings) {
-    _prefillOnce(settings.handlerRepo);
+    _prefillOnce(settings);
     return Column(
       children: [
         Expanded(
@@ -348,6 +506,29 @@ class _PrivateSettingsTabState extends State<_PrivateSettingsTab>
               Text(
                 'settings.handlerRepoHint'.tr(),
                 style: Theme.of(context).textTheme.labelSmall,
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: _frontendFork,
+                autocorrect: false,
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) => _save(),
+                decoration: InputDecoration(
+                  labelText: 'privateSettings.frontendFork'.tr(),
+                  hintText: 'owner/repository',
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'privateSettings.frontendForkHint'.tr(),
+                style: Theme.of(context).textTheme.labelSmall,
+              ),
+              const SizedBox(height: 16),
+              TransportsMultiSelect(
+                label: 'privateSettings.notificationTransport'.tr(),
+                options: _transportOptions,
+                selected: _transports,
+                onToggle: _toggleTransport,
               ),
             ],
           ),

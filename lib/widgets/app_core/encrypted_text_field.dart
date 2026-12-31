@@ -361,11 +361,19 @@ class _EncryptedTextFieldState extends State<EncryptedTextField> {
     );
     if (password == null) return false;
     await _keyVault.save(key.name, password);
-    // The password is here — the title may have become editable.
+    // The password is here — the value may have become editable.
+    //
+    // Only the text of an **existing** value is restored here. When creating
+    // there is no `initialValue`, `_initialText` stays `null`, and the old
+    // `_text.text = _initialText ?? ''` wiped what the user had typed before
+    // picking the key.
     if (mounted) {
       setState(() {
-        if (_initialText == null && _canEdit) {
-          _initialText = widget.initialValue?.deciphered(_keyVault.passwordFor);
+        if (_initialText == null &&
+            _canEdit &&
+            widget.initialValue != null) {
+          _initialText =
+              widget.initialValue!.deciphered(_keyVault.passwordFor);
           _text.text = _initialText ?? '';
         }
       });

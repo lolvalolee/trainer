@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 #
-# Builds Flutter web and lays the result out into the Django project new_v2:
-#   - index.html    -> new_v2/templates/<HTML_NAME>
-#   - other files   -> new_v2/static_dir/<STATIC_SUBDIR>/
+# Builds Flutter web and lays the result out into the Django project
+# calendar-backend:
+#   - index.html    -> calendar-backend/templates/<HTML_NAME>
+#   - other files   -> calendar-backend/static_dir/<STATIC_SUBDIR>/
 #
 # The assets inside the bundle (JS, canvaskit, AssetManifest) are tied to
 # --base-href, because Flutter generates those paths in dozens of files and in
@@ -28,7 +29,7 @@ Options:
   --static-subdir NAME   The subfolder inside static_dir. Default: flutter
   --html-name NAME       The template name inside templates.
                          Default: flutter_app.html
-  --django-dir PATH      The path to the Django project. Default: ../new_v2
+  --django-dir PATH      The path to the Django project. Default: ../calendar-backend
   --api-url URL          The API address (/api/... and the WebSocket go there).
                          Empty (the default) — requests to the same host as the
                          page: that is what works behind ngrok/a proxy and in
@@ -74,7 +75,7 @@ PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 # ---- settings: argument > environment variable > default ----
 STATIC_SUBDIR="${ARG_STATIC_SUBDIR:-${STATIC_SUBDIR:-flutter}}"
 HTML_NAME="${ARG_HTML_NAME:-${HTML_NAME:-flutter_app.html}}"
-DJANGO_DIR="${ARG_DJANGO_DIR:-${DJANGO_DIR:-$PROJECT_DIR/../new_v2}}"
+DJANGO_DIR="${ARG_DJANGO_DIR:-${DJANGO_DIR:-$PROJECT_DIR/../calendar-backend}}"
 # BASE_URL: when set by neither an argument nor a variable, default from
 # STATIC_SUBDIR.
 BASE_URL="${ARG_BASE_URL:-${BASE_URL:-/static/$STATIC_SUBDIR/}}"

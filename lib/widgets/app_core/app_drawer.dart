@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
 import '../../modules/api_keys_module/api_keys_routes_config.dart';
+import '../../modules/builds_module/builds_routes_config.dart';
 import '../../modules/calendar_module/calendar_routes_config.dart';
 import '../../modules/conditions_module/conditions_routes_config.dart';
 import '../../modules/custom_form_module/custom_form_routes_config.dart';
@@ -223,5 +224,10 @@ List<_DrawerItem> get _toolItems => [
         Icons.description_outlined,
         'customForms.title'.tr(),
         CustomFormsListRoute().path(),
+      ),
+      _DrawerItem(
+        Icons.build_outlined,
+        'builds.title'.tr(),
+        BuildsListRoute().path(),
       ),
     ];
